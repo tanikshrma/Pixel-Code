@@ -59,6 +59,11 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/',
   },
+  icons: {
+    icon: '/images/logo-transparent.png',
+    shortcut: '/images/logo-transparent.png',
+    apple: '/images/Logo.jpeg',
+  },
   robots: {
     index: true,
     follow: true,
@@ -94,6 +99,7 @@ const structuredData = {
   url: STUDIO_CONFIG.siteUrl,
   telephone: STUDIO_CONFIG.whatsappDisplay,
   slogan: STUDIO_CONFIG.tagline,
+  logo: `${STUDIO_CONFIG.siteUrl}/images/Logo.jpeg`,
   image: `${STUDIO_CONFIG.siteUrl}/images/hero_studio_visual_1797694259883.jpg`,
   contactPoint: {
     '@type': 'ContactPoint',

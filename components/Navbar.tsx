@@ -69,7 +69,7 @@ export default function Navbar() {
           className="shrink-0 whitespace-nowrap focus-visible:outline-offset-4"
           aria-label="Pixel & Code — Home"
         >
-          <BrandMark size="sm" />
+          <BrandMark size="sm" showTagline />
         </Link>
 
         {/* Desktop Route Navigation */}

@@ -9,14 +9,14 @@ import Footer from '@/components/Footer';
 export const metadata: Metadata = {
   title: 'Our Work — Pixel & Code',
   description:
-    'Explore all 13 real client website projects by Pixel & Code across event campaigns, healthcare e-commerce, art communities, political branding, astrology, and hospitality.',
+    'Explore all 13 live website projects by Pixel & Code across event campaigns, healthcare e-commerce, art communities, political branding, astrology, and hospitality.',
   alternates: {
     canonical: '/work',
   },
   openGraph: {
     title: 'Our Work — Pixel & Code',
     description:
-      'Explore all 13 real client website projects by Pixel & Code across event campaigns, healthcare e-commerce, art communities, political branding, astrology, and hospitality.',
+      'Explore all 13 live website projects by Pixel & Code across event campaigns, healthcare e-commerce, art communities, political branding, astrology, and hospitality.',
     url: '/work',
     type: 'website',
   },
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Our Work — Pixel & Code',
     description:
-      'Explore all 13 real client website projects by Pixel & Code across event campaigns, healthcare e-commerce, art communities, political branding, astrology, and hospitality.',
+      'Explore all 13 live website projects by Pixel & Code across event campaigns, healthcare e-commerce, art communities, political branding, astrology, and hospitality.',
   },
 };
 

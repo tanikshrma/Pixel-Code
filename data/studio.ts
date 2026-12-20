@@ -60,45 +60,40 @@ export const WHY_WORK_WITH_US: WhyPoint[] = [
   },
 ];
 
-export interface TestimonialItem {
-  id: string;
-  quote: string;
-  authorLabel: string;
-  roleLabel: string;
-  projectLabel: string;
-  isPlaceholder: boolean;
+export interface CommitmentItem {
+  number: string;
+  title: string;
+  description: string;
+  highlight: string;
 }
 
-/**
- * Editable placeholder entries.
- * Replace these with verified client quotes, names, and roles once collected.
- */
-export const TESTIMONIALS: TestimonialItem[] = [
+export const FREELANCE_COMMITMENTS: CommitmentItem[] = [
   {
-    id: 'slot-1',
-    quote:
-      'Replace this editable slot with a genuine quote describing the design process, communication, and final website outcome from your client.',
-    authorLabel: 'Client Name (Editable Placeholder)',
-    roleLabel: 'Founder / Owner · Company Name',
-    projectLabel: 'Website Design & Development',
-    isPlaceholder: true,
+    number: '01',
+    title: 'Direct One-on-One Work',
+    description:
+      'You speak directly with the person designing and coding your website—no account managers, no delays, and clear updates at every stage.',
+    highlight: 'Zero Middlemen',
   },
   {
-    id: 'slot-2',
-    quote:
-      'Add verified feedback from a completed e-commerce or hospitality project here once your client approves publication.',
-    authorLabel: 'Client Name (Editable Placeholder)',
-    roleLabel: 'Role · Business Name',
-    projectLabel: 'E-commerce / Brand Website',
-    isPlaceholder: true,
+    number: '02',
+    title: 'Upfront Scope & Pricing',
+    description:
+      'Before anything starts, we agree on pages, features, timeline, and budget in writing so there are no surprises later.',
+    highlight: 'Transparent Process',
   },
   {
-    id: 'slot-3',
-    quote:
-      'Use this slot to share an authentic remark on responsiveness, attention to detail, or launch support from a past engagement.',
-    authorLabel: 'Client Name (Editable Placeholder)',
-    roleLabel: 'Role · Organization',
-    projectLabel: 'Website Redesign',
-    isPlaceholder: true,
+    number: '03',
+    title: 'Live Work You Can Inspect',
+    description:
+      'Instead of empty promises, judge the craft directly—browse live websites across events, e-commerce, hospitality, and community brands.',
+    highlight: 'Proof Over Promises',
+  },
+  {
+    number: '04',
+    title: 'Post-Launch Support',
+    description:
+      'After your site goes live, you get thorough mobile and desktop checks plus support for small fixes and smooth handover.',
+    highlight: 'Reliable Handover',
   },
 ];

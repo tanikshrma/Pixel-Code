@@ -236,7 +236,7 @@ export default function SelectedWork({
             <p className="flex items-center gap-2">
               <ExternalLink className="h-3.5 w-3.5 text-[#F5B942]" aria-hidden="true" />
               <span>
-                All {PROJECTS.length} projects are real client builds. Click &ldquo;View Project&rdquo; to open live deployments in a new tab.
+                All {PROJECTS.length} projects are live website builds. Click &ldquo;View Project&rdquo; to open live deployments in a new tab.
               </span>
             </p>
             {showHeaderLink ? (

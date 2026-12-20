@@ -4,6 +4,7 @@ import About from '@/components/About';
 import Services from '@/components/Services';
 import FeaturedWork from '@/components/FeaturedWork';
 import WhyWorkWithUs from '@/components/WhyWorkWithUs';
+import ClientCommitments from '@/components/ClientCommitments';
 import CtaBanner from '@/components/CtaBanner';
 import Footer from '@/components/Footer';
 
@@ -17,6 +18,7 @@ export default function HomePage() {
         <Services />
         <FeaturedWork />
         <WhyWorkWithUs />
+        <ClientCommitments />
         <CtaBanner
           eyebrow="Let's Work Together"
           heading="Have a website idea ready to"
@@ -24,6 +26,7 @@ export default function HomePage() {
           description="Whether you need a brand website, an event campaign page, or an online store, we design and build experiences made to last."
           primaryLabel="Start a Conversation"
           primaryHref="/contact"
+          surface="canvas"
         />
       </main>
       <Footer />
