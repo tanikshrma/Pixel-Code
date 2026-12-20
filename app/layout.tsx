@@ -1,27 +1,39 @@
 import type { Metadata } from 'next';
-import { DM_Sans, IBM_Plex_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import MotionProvider from '@/components/MotionProvider';
 import FloatingActions from '@/components/FloatingActions';
 import { STUDIO_CONFIG } from '@/lib/studio-config';
 
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
+const plusJakarta = localFont({
+  src: './fonts/plus-jakarta-sans-200-800.woff2',
+  weight: '200 800',
+  style: 'normal',
   variable: '--font-plus-jakarta',
   display: 'swap',
 });
 
-const dmSans = DM_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+const dmSans = localFont({
+  src: './fonts/dm-sans-100-1000.woff2',
+  weight: '100 1000',
+  style: 'normal',
   variable: '--font-dm-sans',
   display: 'swap',
 });
 
-const ibmPlexMono = IBM_Plex_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
+const ibmPlexMono = localFont({
+  src: [
+    {
+      path: './fonts/ibm-plex-mono-400.woff2',
+      weight: '400',
+      style: 'normal',
+    },
+    {
+      path: './fonts/ibm-plex-mono-500.woff2',
+      weight: '500',
+      style: 'normal',
+    },
+  ],
   variable: '--font-ibm-plex-mono',
   display: 'swap',
 });
