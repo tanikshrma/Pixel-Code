@@ -25,6 +25,7 @@ const PROJECT_TYPES = [
   'WordPress Development',
   'E-commerce Solutions',
   'Landing Page Design',
+  'Responsive Website Design',
   'Website Redesign',
 ];
 
@@ -63,8 +64,22 @@ const INITIAL_FORM: EnquiryPayload = {
   projectDetails: '',
 };
 
-export default function ContactSection() {
-  const [form, setForm] = useState<EnquiryPayload>(INITIAL_FORM);
+interface ContactSectionProps {
+  initialService?: string;
+}
+
+export default function ContactSection({
+  initialService,
+}: ContactSectionProps = {}) {
+  const validInitialService =
+    initialService && PROJECT_TYPES.includes(initialService)
+      ? initialService
+      : INITIAL_FORM.projectType;
+
+  const [form, setForm] = useState<EnquiryPayload>({
+    ...INITIAL_FORM,
+    projectType: validInitialService,
+  });
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [result, setResult] = useState<SubmitResult>({ kind: 'idle' });
   const [copied, setCopied] = useState(false);

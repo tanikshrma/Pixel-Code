@@ -15,6 +15,7 @@ const ALLOWED_PROJECT_TYPES = [
   'WordPress Development',
   'E-commerce Solutions',
   'Landing Page Design',
+  'Responsive Website Design',
   'Website Redesign',
 ];
 

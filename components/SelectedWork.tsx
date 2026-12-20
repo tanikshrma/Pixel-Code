@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
-import { ArrowRight, ArrowUpRight, ExternalLink, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ExternalLink } from 'lucide-react';
 import {
   PROJECT_FILTERS,
   PROJECTS,
@@ -32,8 +32,6 @@ export default function SelectedWork({
     activeFilter === 'All'
       ? PROJECTS
       : PROJECTS.filter((project) => project.filterGroup === activeFilter);
-
-  const isFelixFiltered = activeFilter === 'Event & Campaign';
 
   return (
     <section
@@ -103,43 +101,6 @@ export default function SelectedWork({
             })}
           </div>
         </Reveal>
-
-        {/* Cohesive Felix Plaza Series Callout Banner (shown on All or Event & Campaign) */}
-        {(activeFilter === 'All' || isFelixFiltered) && (
-          <Reveal delay={0.12} className="mt-8">
-            <div className="relative overflow-hidden border border-[#F5B942]/30 bg-gradient-to-r from-[#14120A] via-[#121212] to-[#14120A] p-5 sm:p-6 lg:p-7">
-              <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
-                <div className="flex items-start gap-4">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-[#F5B942]/40 bg-[#F5B942]/10 text-[#F5B942]">
-                    <Sparkles className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2 text-[11px] font-mono tracking-wider text-[#F5B942] uppercase">
-                      <span>Featured Client Suite</span>
-                      <span aria-hidden="true">·</span>
-                      <span>
-                        {PROJECTS.filter((p) => p.isFelixPlaza).length} Campaign Websites
-                      </span>
-                    </div>
-                    <h3 className="mt-1 font-display text-lg font-semibold text-[#F5F5F5] lg:text-xl">
-                      Felix Plaza — Events &amp; Campaign Landing Pages
-                    </h3>
-                    <p className="mt-1.5 max-w-2xl text-[14px] leading-relaxed text-[#A1A1A1]">
-                      Pixel &amp; Code engineered a complete family of event and festival portals for Felix Plaza,
-                      handling high-volume registrations, live schedules, and visitor pass booking.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-2">
-                  <span className="text-[12px] font-medium text-[#D4D4D4]">
-                    {PROJECTS.filter((p) => p.isFelixPlaza).length} Campaign Pages
-                  </span>
-                </div>
-              </div>
-            </div>
-          </Reveal>
-        )}
 
         {/* Clean, Modern, Agency-Style Portfolio Grid */}
         <div className="mt-10 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
@@ -227,7 +188,7 @@ export default function SelectedWork({
                         className="inline-flex min-h-[38px] items-center gap-2 bg-[#F5B942] px-3.5 py-1.5 text-[12.5px] font-semibold text-[#0B0B0B] whitespace-nowrap transition-colors hover:bg-[#F7C966]"
                         aria-label={`View live website for ${project.title} (opens in a new tab)`}
                       >
-                        <span>View Live Website</span>
+                        <span>View Project</span>
                         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </a>
                     ) : (
@@ -236,7 +197,7 @@ export default function SelectedWork({
                         onClick={() => setSelectedProject(project)}
                         className="inline-flex min-h-[38px] cursor-pointer items-center gap-2 bg-[#F5B942] px-3.5 py-1.5 text-[12.5px] font-semibold text-[#0B0B0B] whitespace-nowrap transition-colors hover:bg-[#F7C966]"
                       >
-                        <span>Explore Showcase</span>
+                        <span>View Project</span>
                         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     )}
@@ -275,7 +236,7 @@ export default function SelectedWork({
             <p className="flex items-center gap-2">
               <ExternalLink className="h-3.5 w-3.5 text-[#F5B942]" aria-hidden="true" />
               <span>
-                All {PROJECTS.length} projects are real client builds. Click &ldquo;View Live Website&rdquo; to open live deployments in a new tab.
+                All {PROJECTS.length} projects are real client builds. Click &ldquo;View Project&rdquo; to open live deployments in a new tab.
               </span>
             </p>
             {showHeaderLink ? (

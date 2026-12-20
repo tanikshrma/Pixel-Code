@@ -4,11 +4,11 @@ import BrandMark from '@/components/BrandMark';
 import { buildWhatsAppUrl, STUDIO_CONFIG } from '@/lib/studio-config';
 
 const FOOTER_LINKS = [
-  { label: 'Home', href: '/#home' },
-  { label: 'Our Work', href: '/#work' },
-  { label: 'Services', href: '/#services' },
-  { label: 'About', href: '/#about' },
-  { label: 'Contact', href: '/#contact' },
+  { label: 'Home', href: '/' },
+  { label: 'Our Work', href: '/work' },
+  { label: 'Services', href: '/services' },
+  { label: 'About', href: '/about' },
+  { label: 'Contact', href: '/contact' },
 ];
 
 export default function Footer() {
@@ -28,7 +28,7 @@ export default function Footer() {
           >
             {FOOTER_LINKS.map((link) => (
               <Link
-                key={link.label}
+                key={link.href}
                 href={link.href}
                 className="transition-colors hover:text-[#F5F5F5]"
               >

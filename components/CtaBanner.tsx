@@ -1,0 +1,84 @@
+import Link from 'next/link';
+import { ArrowRight, MessageCircle } from 'lucide-react';
+import Reveal from '@/components/Reveal';
+import { buildWhatsAppUrl } from '@/lib/studio-config';
+
+interface CtaBannerProps {
+  eyebrow?: string;
+  heading?: string;
+  accentWord?: string;
+  description?: string;
+  primaryLabel?: string;
+  primaryHref?: string;
+  showWhatsApp?: boolean;
+  surface?: 'canvas' | 'surface';
+}
+
+export default function CtaBanner({
+  eyebrow = 'Start a Project',
+  heading = 'Ready to build something',
+  accentWord = 'thoughtful?',
+  description = 'Tell us about your website goals, timeline, or idea. We respond directly within 24 hours with a clear next step.',
+  primaryLabel = 'Start Your Project',
+  primaryHref = '/contact',
+  showWhatsApp = true,
+  surface = 'surface',
+}: CtaBannerProps) {
+  const bgClass = surface === 'surface' ? 'bg-[#111111]' : 'bg-[#0B0B0B]';
+  const whatsappUrl = buildWhatsAppUrl();
+
+  return (
+    <section
+      aria-label="Call to action"
+      className={`border-t border-white/10 ${bgClass} py-20 lg:py-24`}
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+        <Reveal>
+          <div className="relative overflow-hidden border border-white/12 bg-[#161616] p-8 sm:p-12 lg:p-16">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#F5B942]/8 blur-3xl"
+            />
+            <div className="relative flex flex-col justify-between gap-10 lg:flex-row lg:items-end">
+              <div className="max-w-2xl">
+                <div className="mb-4 flex items-center gap-3 text-[12px] font-medium tracking-[0.12em] text-[#A1A1A1] uppercase">
+                  <span className="h-px w-6 bg-[#F5B942]" aria-hidden="true" />
+                  <span>{eyebrow}</span>
+                </div>
+                <h2 className="font-display text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.08] font-semibold tracking-[-0.025em] text-[#F5F5F5]">
+                  {heading}{' '}
+                  <span className="text-[#F5B942]">{accentWord}</span>
+                </h2>
+                <p className="mt-5 max-w-xl text-[15.5px] leading-[1.7] text-[#B3B3B3]">
+                  {description}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 shrink-0">
+                <Link
+                  href={primaryHref}
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2.5 bg-[#F5B942] px-7 py-3.5 text-[14px] font-semibold text-[#0B0B0B] whitespace-nowrap transition-colors duration-200 hover:bg-[#F7C966]"
+                >
+                  <span>{primaryLabel}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+
+                {showWhatsApp ? (
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[48px] items-center justify-center gap-2.5 border border-white/20 bg-transparent px-6 py-3.5 text-[14px] font-medium text-[#F5F5F5] whitespace-nowrap transition-colors duration-200 hover:border-[#25D366] hover:text-[#25D366]"
+                  >
+                    <MessageCircle className="h-4 w-4 text-[#25D366]" aria-hidden="true" />
+                    <span>WhatsApp Us</span>
+                  </a>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}

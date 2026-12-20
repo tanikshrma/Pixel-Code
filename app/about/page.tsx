@@ -1,23 +1,24 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
 import Navbar from '@/components/Navbar';
+import PageHeader from '@/components/PageHeader';
 import About from '@/components/About';
 import Process from '@/components/Process';
 import WhyWorkWithUs from '@/components/WhyWorkWithUs';
+import CtaBanner from '@/components/CtaBanner';
+import Reveal from '@/components/Reveal';
 import Footer from '@/components/Footer';
 
 export const metadata: Metadata = {
   title: 'About — Pixel & Code',
   description:
-    'Learn more about Pixel & Code, an independent creative web studio crafting modern, responsive websites for businesses and brands.',
+    'Learn about Pixel & Code, an independent creative web studio crafting thoughtful, responsive websites with direct founder collaboration.',
   alternates: {
     canonical: '/about',
   },
   openGraph: {
     title: 'About — Pixel & Code',
     description:
-      'Learn more about Pixel & Code, an independent creative web studio crafting modern, responsive websites for businesses and brands.',
+      'Learn about Pixel & Code, an independent creative web studio crafting thoughtful, responsive websites with direct founder collaboration.',
     url: '/about',
     type: 'website',
   },
@@ -25,56 +26,107 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'About — Pixel & Code',
     description:
-      'Learn more about Pixel & Code, an independent creative web studio crafting modern, responsive websites for businesses and brands.',
+      'Learn about Pixel & Code, an independent creative web studio crafting thoughtful, responsive websites with direct founder collaboration.',
   },
 };
+
+const EXPERTISE_PILLARS = [
+  {
+    index: '01',
+    title: 'Visual Strategy & UI Craft',
+    description:
+      'Strong typography, deliberate spacing, and calm editorial hierarchy that make your brand immediately legible and credible.',
+  },
+  {
+    index: '02',
+    title: 'Modern Front-End Engineering',
+    description:
+      'Clean Next.js, React, and WordPress builds optimized for speed, accessibility, SEO structure, and long-term maintainability.',
+  },
+  {
+    index: '03',
+    title: 'Conversion & User Clarity',
+    description:
+      'Every section, form, and button is structured to reduce friction—whether visitors are booking a pass, browsing products, or sending an inquiry.',
+  },
+];
 
 export default function AboutPage() {
   return (
     <div className="min-h-screen bg-[#0B0B0B] text-[#F5F5F5]">
       <Navbar />
-      <main className="pt-28">
-        <div className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-10">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-[13px] font-medium text-[#A1A1A1] transition-colors hover:text-[#F5B942]"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Back to Home</span>
-          </Link>
-          <h1 className="mt-8 font-display text-[clamp(2.25rem,4.4vw,3.75rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-[#F5F5F5]">
-            Independent by Design. <span className="text-[#F5B942]">Built for Clarity.</span>
-          </h1>
-          <p className="mt-5 max-w-2xl text-[16.5px] leading-[1.7] text-[#A1A1A1]">
-            We work directly with founders, small businesses, and growing brands
-            to design and build websites that feel intentional, perform reliably,
-            and stay easy to navigate across every screen.
-          </p>
-        </div>
+      <main>
+        <PageHeader
+          eyebrow="About Pixel & Code"
+          title="Independent by Design."
+          accent="Built for Clarity."
+          description="We work directly with founders, small businesses, and growing brands to design and build websites that feel intentional, perform reliably, and stay easy to navigate across every screen."
+          meta={[
+            { label: 'Studio Model', value: 'Independent' },
+            { label: 'Philosophy', value: 'Clarity First' },
+            { label: 'Client Projects', value: '13+' },
+            { label: 'Communication', value: 'Direct' },
+          ]}
+          action={{ label: 'Work With Us', href: '/contact' }}
+        />
 
         <About showCta={false} />
+
+        {/* Expertise Pillars */}
+        <section
+          aria-labelledby="expertise-heading"
+          className="border-t border-white/10 bg-[#111111] py-20 lg:py-24"
+        >
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+            <Reveal>
+              <div className="max-w-2xl">
+                <div className="mb-4 flex items-center gap-3 text-[12px] font-medium tracking-[0.12em] text-[#A1A1A1] uppercase">
+                  <span className="h-px w-6 bg-[#F5B942]" aria-hidden="true" />
+                  <span>Our Expertise</span>
+                </div>
+                <h2
+                  id="expertise-heading"
+                  className="font-display text-[clamp(2rem,3.4vw,3rem)] leading-[1.1] font-semibold tracking-[-0.025em] text-[#F5F5F5]"
+                >
+                  Where Design Meets Reliable Code
+                </h2>
+              </div>
+            </Reveal>
+
+            <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+              {EXPERTISE_PILLARS.map((pillar, idx) => (
+                <Reveal key={pillar.index} delay={idx * 0.06} className="h-full">
+                  <div className="flex h-full flex-col justify-between border border-white/10 bg-[#0B0B0B] p-7">
+                    <div>
+                      <span className="font-mono text-[12px] text-[#F5B942] tabular-nums">
+                        {pillar.index}
+                      </span>
+                      <h3 className="mt-5 font-display text-xl font-semibold tracking-tight text-[#F5F5F5]">
+                        {pillar.title}
+                      </h3>
+                      <p className="mt-3 text-[14.5px] leading-[1.68] text-[#A1A1A1]">
+                        {pillar.description}
+                      </p>
+                    </div>
+                    <div className="mt-8 h-px w-10 bg-[#F5B942]/50" />
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <Process />
         <WhyWorkWithUs />
 
-        <section className="border-t border-white/10 bg-[#111111] py-16">
-          <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-10">
-            <div>
-              <h2 className="font-display text-2xl font-semibold text-[#F5F5F5]">
-                Ready to start a conversation?
-              </h2>
-              <p className="mt-2 text-[15px] text-[#A1A1A1]">
-                Tell us about your website idea and we&apos;ll help shape the next step.
-              </p>
-            </div>
-            <Link
-              href="/#contact"
-              className="inline-flex min-h-[48px] shrink-0 items-center gap-2 bg-[#F5B942] px-6 py-3 text-[14px] font-semibold text-[#0B0B0B] whitespace-nowrap transition-colors hover:bg-[#F7C966]"
-            >
-              <span>Let&apos;s Talk</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
-        </section>
+        <CtaBanner
+          eyebrow="Start a Conversation"
+          heading="Ready to build something you're"
+          accentWord="proud of?"
+          description="Tell us about your website idea and we'll help shape the clearest path from concept to launch."
+          primaryLabel="Contact Us"
+          primaryHref="/contact"
+        />
       </main>
       <Footer />
     </div>

@@ -1,12 +1,10 @@
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
-import SelectedWork from '@/components/SelectedWork';
-import Services from '@/components/Services';
 import About from '@/components/About';
-import Process from '@/components/Process';
+import Services from '@/components/Services';
+import FeaturedWork from '@/components/FeaturedWork';
 import WhyWorkWithUs from '@/components/WhyWorkWithUs';
-import Testimonials from '@/components/Testimonials';
-import ContactSection from '@/components/ContactSection';
+import CtaBanner from '@/components/CtaBanner';
 import Footer from '@/components/Footer';
 
 export default function HomePage() {
@@ -15,13 +13,18 @@ export default function HomePage() {
       <Navbar />
       <main>
         <Hero />
-        <SelectedWork />
-        <Services />
         <About />
-        <Process />
+        <Services />
+        <FeaturedWork />
         <WhyWorkWithUs />
-        <Testimonials />
-        <ContactSection />
+        <CtaBanner
+          eyebrow="Let's Work Together"
+          heading="Have a website idea ready to"
+          accentWord="bring to life?"
+          description="Whether you need a brand website, an event campaign page, or an online store, we design and build experiences made to last."
+          primaryLabel="Start a Conversation"
+          primaryHref="/contact"
+        />
       </main>
       <Footer />
     </div>

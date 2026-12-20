@@ -229,7 +229,7 @@ export default async function ProjectDetailPage({
                   Need a similar website built for your brand or event? Let&apos;s discuss your timeline and scope.
                 </p>
                 <Link
-                  href="/#contact"
+                  href="/contact"
                   className="mt-5 inline-flex min-h-[46px] items-center gap-2 border border-white/20 px-5 py-2.5 text-[13.5px] font-medium text-[#F5F5F5] transition-colors hover:border-[#F5B942] hover:text-[#F5B942]"
                 >
                   <span>Start Your Project</span>
