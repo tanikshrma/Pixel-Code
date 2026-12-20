@@ -72,11 +72,11 @@ export default function Hero() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-9 flex flex-wrap items-center gap-4"
+              className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
             >
               <Link
                 href="/contact"
-                className="inline-flex min-h-[48px] items-center gap-2.5 bg-[#F5B942] px-7 py-3.5 text-[14px] font-semibold text-[#0B0B0B] whitespace-nowrap transition-colors duration-200 hover:bg-[#F7C966]"
+                className="inline-flex min-h-[50px] w-full items-center justify-center gap-2.5 bg-[#F5B942] px-7 py-3.5 text-[14px] font-semibold text-[#0B0B0B] whitespace-nowrap transition-colors duration-200 hover:bg-[#F7C966] sm:w-auto"
               >
                 <span>Start Your Project</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -84,7 +84,7 @@ export default function Hero() {
 
               <Link
                 href="/work"
-                className="inline-flex min-h-[48px] items-center gap-2.5 border border-white/20 bg-[#0B0B0B]/55 px-7 py-3.5 text-[14px] font-medium text-[#F5F5F5] whitespace-nowrap backdrop-blur-sm transition-colors duration-200 hover:border-[#F5B942] hover:text-[#F5B942]"
+                className="inline-flex min-h-[50px] w-full items-center justify-center gap-2.5 border border-white/20 bg-[#0B0B0B]/55 px-7 py-3.5 text-[14px] font-medium text-[#F5F5F5] whitespace-nowrap backdrop-blur-sm transition-colors duration-200 hover:border-[#F5B942] hover:text-[#F5B942] sm:w-auto"
               >
                 <span>Explore Our Work</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

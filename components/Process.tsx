@@ -8,7 +8,7 @@ export default function Process() {
       aria-labelledby="process-heading"
       className="border-t border-white/10 bg-[#111111] py-20 lg:py-28"
     >
-      <div className="mx-auto max-w-7xl px-6 lg:px-10">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         <Reveal>
           <div className="max-w-2xl">
             <div className="mb-4 flex items-center gap-3 text-[12px] font-medium tracking-[0.12em] text-[#A1A1A1] uppercase">

@@ -7,7 +7,7 @@ export default function WhyWorkWithUs() {
       aria-labelledby="why-heading"
       className="border-t border-white/10 bg-[#0B0B0B] py-20 lg:py-24"
     >
-      <div className="mx-auto max-w-7xl px-6 lg:px-10">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           <Reveal className="lg:col-span-4">
             <div className="mb-4 flex items-center gap-3 text-[12px] font-medium tracking-[0.12em] text-[#A1A1A1] uppercase">

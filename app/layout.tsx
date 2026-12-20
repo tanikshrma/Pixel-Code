@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import './globals.css';
 import MotionProvider from '@/components/MotionProvider';
 import FloatingActions from '@/components/FloatingActions';
+import Preloader from '@/components/Preloader';
 import { STUDIO_CONFIG } from '@/lib/studio-config';
 
 const plusJakarta = localFont({
@@ -101,6 +102,11 @@ const structuredData = {
   slogan: STUDIO_CONFIG.tagline,
   logo: `${STUDIO_CONFIG.siteUrl}/images/Logo.jpeg`,
   image: `${STUDIO_CONFIG.siteUrl}/images/hero_studio_visual_1797694259883.jpg`,
+  sameAs: [
+    STUDIO_CONFIG.instagramUrl,
+    STUDIO_CONFIG.facebookUrl,
+    STUDIO_CONFIG.whatsappChannelUrl,
+  ],
   contactPoint: {
     '@type': 'ContactPoint',
     telephone: STUDIO_CONFIG.whatsappDisplay,
@@ -128,6 +134,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
         <MotionProvider>
+          <Preloader />
           {children}
           <FloatingActions />
         </MotionProvider>

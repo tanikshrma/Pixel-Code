@@ -9,12 +9,12 @@ export const STUDIO_CONFIG = {
   whatsappNumber: '919882219766',
   whatsappDisplay: '+91 98822 19766',
   whatsappBaseUrl: 'https://wa.me/919882219766',
+  whatsappChannelUrl: 'https://whatsapp.com/channel/0029VbDys1KHltYHDEixFy12',
   notificationEmail:
     process.env.STUDIO_NOTIFICATION_EMAIL || 'taniksharma2000@gmail.com',
-  /**
-   * Optional profile URLs (e.g. "https://instagram.com/yourhandle").
-   */
-  instagramUrl: '',
+  instagramUrl:
+    'https://www.instagram.com/pixelcode.me?bqrl=MXgwYzgybzNhaHFnYw==',
+  facebookUrl: 'https://www.facebook.com/share/1KEJ3YejJH/',
   linkedinUrl: '',
   copyrightYear: 2026,
 } as const;

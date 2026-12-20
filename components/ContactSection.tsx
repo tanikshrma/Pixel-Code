@@ -4,11 +4,14 @@ import { useState, type FormEvent } from 'react';
 import {
   AlertCircle,
   ArrowRight,
+  ArrowUpRight,
   Check,
   CheckCircle2,
   Copy,
+  Facebook,
+  Instagram,
   MessageCircle,
-  Share2,
+  Radio,
 } from 'lucide-react';
 import {
   buildWhatsAppUrl,
@@ -265,39 +268,62 @@ export default function ContactSection({
                 </span>
               </a>
 
-              {STUDIO_CONFIG.instagramUrl || STUDIO_CONFIG.linkedinUrl ? (
-                <div className="flex flex-wrap items-center justify-between gap-4 py-4 text-[14px]">
-                  <span className="inline-flex items-center gap-3 text-[#A1A1A1]">
-                    <Share2
-                      className="h-4 w-4 text-[#F5B942]"
-                      aria-hidden="true"
-                    />
-                    <span>Social</span>
-                  </span>
-                  <div className="flex items-center gap-5">
-                    {STUDIO_CONFIG.instagramUrl ? (
-                      <a
-                        href={STUDIO_CONFIG.instagramUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[#E5E5E5] transition-colors hover:text-[#F5B942]"
-                      >
-                        Instagram
-                      </a>
-                    ) : null}
-                    {STUDIO_CONFIG.linkedinUrl ? (
-                      <a
-                        href={STUDIO_CONFIG.linkedinUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[#E5E5E5] transition-colors hover:text-[#F5B942]"
-                      >
-                        LinkedIn
-                      </a>
-                    ) : null}
-                  </div>
-                </div>
-              ) : null}
+              <a
+                href={STUDIO_CONFIG.whatsappChannelUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-[52px] items-center justify-between gap-4 py-4 text-[14.5px] text-[#E5E5E5] transition-colors hover:text-[#25D366]"
+              >
+                <span className="inline-flex min-w-0 items-center gap-3">
+                  <Radio
+                    className="h-4 w-4 shrink-0 text-[#25D366]"
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">WhatsApp Channel</span>
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-1 text-[12px] text-[#A1A1A1]">
+                  <span>Follow</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </a>
+
+              <a
+                href={STUDIO_CONFIG.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-[52px] items-center justify-between gap-4 py-4 text-[14.5px] text-[#E5E5E5] transition-colors hover:text-[#F5B942]"
+              >
+                <span className="inline-flex min-w-0 items-center gap-3">
+                  <Instagram
+                    className="h-4 w-4 shrink-0 text-[#F5B942]"
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">@pixelcode.me</span>
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-1 text-[12px] text-[#A1A1A1]">
+                  <span>Instagram</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </a>
+
+              <a
+                href={STUDIO_CONFIG.facebookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-[52px] items-center justify-between gap-4 py-4 text-[14.5px] text-[#E5E5E5] transition-colors hover:text-[#F5B942]"
+              >
+                <span className="inline-flex min-w-0 items-center gap-3">
+                  <Facebook
+                    className="h-4 w-4 shrink-0 text-[#F5B942]"
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">Pixel &amp; Code</span>
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-1 text-[12px] text-[#A1A1A1]">
+                  <span>Facebook</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </a>
             </div>
           </Reveal>
 
@@ -437,7 +463,7 @@ export default function ContactSection({
                   />
                 </div>
 
-                <div className="sm:col-span-2">
+                <div>
                   <ThemedSelect
                     id="enquiry-budget"
                     name="budgetRange"

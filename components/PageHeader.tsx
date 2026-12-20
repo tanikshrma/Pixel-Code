@@ -50,7 +50,7 @@ export default function PageHeader({
             {action ? (
               <Link
                 href={action.href}
-                className="inline-flex min-h-[48px] w-fit shrink-0 items-center gap-2.5 bg-[#F5B942] px-6 py-3 text-[14px] font-semibold text-[#0B0B0B] whitespace-nowrap transition-colors hover:bg-[#F7C966]"
+                className="inline-flex min-h-[48px] w-full shrink-0 items-center justify-center gap-2.5 bg-[#F5B942] px-6 py-3 text-[14px] font-semibold text-[#0B0B0B] whitespace-nowrap transition-colors hover:bg-[#F7C966] sm:w-fit"
               >
                 <span>{action.label}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

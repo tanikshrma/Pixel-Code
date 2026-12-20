@@ -14,7 +14,7 @@ export default function About({ showCta = true }: AboutProps) {
       aria-labelledby="about-heading"
       className="border-t border-white/10 bg-[#0B0B0B] py-20 lg:py-28"
     >
-      <div className="mx-auto max-w-7xl px-6 lg:px-10">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-14">
           {/* Studio Workspace Visual */}
           <Reveal className="lg:col-span-6">

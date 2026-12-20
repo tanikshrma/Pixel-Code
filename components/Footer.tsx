@@ -1,5 +1,11 @@
 import Link from 'next/link';
-import { MessageCircle } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Facebook,
+  Instagram,
+  MessageCircle,
+  Radio,
+} from 'lucide-react';
 import BrandMark from '@/components/BrandMark';
 import { buildWhatsAppUrl, STUDIO_CONFIG } from '@/lib/studio-config';
 
@@ -11,38 +17,48 @@ const FOOTER_LINKS = [
   { label: 'Contact', href: '/contact' },
 ];
 
+const SOCIAL_LINKS = [
+  {
+    label: 'Instagram',
+    href: STUDIO_CONFIG.instagramUrl,
+    icon: Instagram,
+    hoverClass: 'hover:border-[#F5B942]/60 hover:text-[#F5B942]',
+  },
+  {
+    label: 'Facebook',
+    href: STUDIO_CONFIG.facebookUrl,
+    icon: Facebook,
+    hoverClass: 'hover:border-[#F5B942]/60 hover:text-[#F5B942]',
+  },
+  {
+    label: 'WhatsApp Channel',
+    href: STUDIO_CONFIG.whatsappChannelUrl,
+    icon: Radio,
+    hoverClass: 'hover:border-[#25D366]/60 hover:text-[#25D366]',
+  },
+];
+
 export default function Footer() {
   const whatsappUrl = buildWhatsAppUrl();
 
   return (
     <footer className="border-t border-white/10 bg-[#0B0B0B]">
-      <div className="mx-auto max-w-7xl px-4 pt-12 pb-28 sm:px-6 sm:pb-16 lg:px-10 lg:py-14">
-        <div className="flex flex-col items-start justify-between gap-10 md:flex-row md:items-center">
-          <Link href="/" aria-label="Pixel & Code — Home">
-            <BrandMark showTagline />
-          </Link>
-
-          <nav
-            aria-label="Footer navigation"
-            className="flex flex-wrap items-center gap-x-6 gap-y-3 text-[13.5px] text-[#A1A1A1]"
-          >
-            {FOOTER_LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="transition-colors hover:text-[#F5F5F5]"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-
-          <div className="flex flex-wrap items-center gap-5 text-[13.5px] text-[#A1A1A1]">
+      <div className="mx-auto max-w-7xl px-4 pt-14 pb-28 sm:px-6 sm:pb-16 lg:px-10 lg:py-16">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8">
+          {/* Brand Column */}
+          <div className="md:col-span-5">
+            <Link href="/" aria-label="Pixel & Code — Home" className="inline-flex">
+              <BrandMark showTagline />
+            </Link>
+            <p className="mt-5 max-w-sm text-[14px] leading-[1.7] text-[#A1A1A1]">
+              Independent creative web studio designing and building modern,
+              responsive websites for businesses, events, and growing brands.
+            </p>
             <a
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 font-mono text-[13px] text-[#E5E5E5] transition-colors hover:text-[#25D366] tabular-nums"
+              className="mt-5 inline-flex min-h-[42px] items-center gap-2.5 border border-white/15 bg-[#111111] px-4 py-2 font-mono text-[13px] text-[#E5E5E5] transition-colors hover:border-[#25D366] hover:text-[#25D366] tabular-nums"
             >
               <MessageCircle
                 className="h-4 w-4 text-[#25D366]"
@@ -50,32 +66,61 @@ export default function Footer() {
               />
               <span>{STUDIO_CONFIG.whatsappDisplay}</span>
             </a>
+          </div>
 
-            {STUDIO_CONFIG.instagramUrl ? (
-              <a
-                href={STUDIO_CONFIG.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="transition-colors hover:text-[#F5B942]"
-              >
-                Instagram
-              </a>
-            ) : null}
+          {/* Pages Column */}
+          <div className="md:col-span-3">
+            <h2 className="font-mono text-[11px] tracking-[0.14em] text-[#7A7A7A] uppercase">
+              Pages
+            </h2>
+            <nav
+              aria-label="Footer navigation"
+              className="mt-4 flex flex-col gap-2.5 text-[14px] text-[#A1A1A1]"
+            >
+              {FOOTER_LINKS.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="w-fit transition-colors hover:text-[#F5B942]"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
 
-            {STUDIO_CONFIG.linkedinUrl ? (
-              <a
-                href={STUDIO_CONFIG.linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="transition-colors hover:text-[#F5B942]"
-              >
-                LinkedIn
-              </a>
-            ) : null}
+          {/* Social & Community Column */}
+          <div className="md:col-span-4">
+            <h2 className="font-mono text-[11px] tracking-[0.14em] text-[#7A7A7A] uppercase">
+              Follow &amp; Connect
+            </h2>
+            <div className="mt-4 flex flex-col gap-2.5">
+              {SOCIAL_LINKS.map((social) => {
+                const Icon = social.icon;
+                return (
+                  <a
+                    key={social.label}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`group flex min-h-[44px] items-center justify-between border border-white/10 bg-[#111111] px-4 py-2.5 text-[13.5px] font-medium text-[#E5E5E5] transition-colors ${social.hoverClass}`}
+                  >
+                    <span className="inline-flex items-center gap-3">
+                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{social.label}</span>
+                    </span>
+                    <ArrowUpRight
+                      className="h-3.5 w-3.5 text-[#7A7A7A] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      aria-hidden="true"
+                    />
+                  </a>
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-6 text-[12.5px] text-[#7A7A7A] sm:flex-row sm:items-center">
+        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-6 text-[12.5px] text-[#7A7A7A] sm:flex-row sm:items-center">
           <p>
             &copy; {STUDIO_CONFIG.copyrightYear} {STUDIO_CONFIG.name}. All
             Rights Reserved.

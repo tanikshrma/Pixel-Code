@@ -109,7 +109,7 @@ export default function ProjectVisual({
               }}
               className="block h-auto w-full translate-y-0 transition-transform ease-in-out will-change-transform group-hover:translate-y-[min(0px,calc(100cqh-100%))] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
             />
-            <div className="pointer-events-none absolute right-2.5 bottom-2.5 border border-white/15 bg-[#0B0B0B]/80 px-2 py-0.5 font-mono text-[10px] text-[#E5E5E5] opacity-90 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-0">
+            <div className="pointer-events-none absolute right-2.5 bottom-2.5 hidden border border-white/15 bg-[#0B0B0B]/80 px-2 py-0.5 font-mono text-[10px] text-[#E5E5E5] opacity-90 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-0 md:block">
               Hover to scroll
             </div>
           </div>

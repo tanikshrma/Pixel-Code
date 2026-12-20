@@ -7,7 +7,7 @@ export default function NotFound() {
   return (
     <div className="flex min-h-screen flex-col justify-between bg-[#0B0B0B] text-[#F5F5F5]">
       <Navbar />
-      <main className="flex flex-1 flex-col items-center justify-center px-6 pt-32 pb-20 text-center">
+      <main className="flex flex-1 flex-col items-center justify-center px-4 pt-32 pb-20 text-center sm:px-6">
         <span className="font-mono text-xs font-semibold tracking-[0.14em] text-[#F5B942] uppercase">
           404 · Page Not Found
         </span>
