@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUp, MessageCircle } from 'lucide-react';
-import { buildWhatsAppUrl, STUDIO_CONFIG } from '@/lib/studio-config';
+import { ArrowUp } from 'lucide-react';
 
 export default function FloatingActions() {
   const [showBackToTop, setShowBackToTop] = useState(false);
@@ -27,14 +26,12 @@ export default function FloatingActions() {
     });
   };
 
-  const whatsappUrl = buildWhatsAppUrl();
-
   return (
     <div
       aria-label="Quick actions"
       className="fixed right-4 bottom-4 z-40 flex flex-col items-center gap-3 sm:right-6 sm:bottom-6"
     >
-      {/* Back to Top Button (directly above WhatsApp, shown only after scroll) */}
+      {/* Back to Top Button */}
       <AnimatePresence>
         {showBackToTop ? (
           <motion.div
@@ -61,29 +58,6 @@ export default function FloatingActions() {
           </motion.div>
         ) : null}
       </AnimatePresence>
-
-      {/* WhatsApp Floating Circular Button */}
-      <div className="group relative">
-        <span
-          role="tooltip"
-          className="pointer-events-none absolute top-1/2 right-full mr-3 hidden -translate-y-1/2 border border-white/15 bg-[#111111] px-3 py-1.5 text-[12px] font-medium whitespace-nowrap text-[#F5F5F5] opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100 sm:block"
-        >
-          Chat on WhatsApp · {STUDIO_CONFIG.whatsappDisplay}
-        </span>
-        <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Chat on WhatsApp at ${STUDIO_CONFIG.whatsappDisplay}`}
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_26px_rgba(37,211,102,0.35)] transition-[transform,background-color,box-shadow] duration-200 hover:scale-105 hover:bg-[#20BD5A] hover:shadow-[0_12px_30px_rgba(37,211,102,0.45)] active:scale-95 sm:h-[52px] sm:w-[52px]"
-        >
-          <MessageCircle
-            className="h-6 w-6"
-            strokeWidth={2}
-            aria-hidden="true"
-          />
-        </a>
-      </div>
     </div>
   );
 }

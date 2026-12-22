@@ -25,7 +25,7 @@ function escapeHtml(str: string): string {
  */
 function buildOwnerEmail(payload: EnquiryPayload) {
   const digits = payload.phone.replace(/\D/g, '');
-  const waUrl = `https://wa.me/${digits || STUDIO_CONFIG.whatsappNumber}`;
+  const phoneUrl = `tel:${digits ? `+${digits}` : STUDIO_CONFIG.phoneRaw}`;
   const mailtoUrl = `mailto:${encodeURIComponent(payload.email)}?subject=${encodeURIComponent(
     `Re: Your Pixel & Code project enquiry (${payload.projectType})`
   )}`;
@@ -80,9 +80,9 @@ function buildOwnerEmail(payload: EnquiryPayload) {
             </td>
           </tr>
           <tr>
-            <td style="padding:8px 0;color:#A1A1A1;font-weight:500;">Phone / WhatsApp:</td>
+            <td style="padding:8px 0;color:#A1A1A1;font-weight:500;">Phone Number:</td>
             <td style="padding:8px 0;">
-              <a href="${waUrl}" style="color:#25D366;text-decoration:none;font-weight:500;">${escapeHtml(payload.phone)}</a>
+              <a href="${phoneUrl}" style="color:#F5B942;text-decoration:none;font-weight:500;">${escapeHtml(payload.phone)}</a>
             </td>
           </tr>
           <tr>
@@ -116,9 +116,9 @@ function buildOwnerEmail(payload: EnquiryPayload) {
               </a>
             </td>
             <td style="width:12px;"></td>
-            <td style="border-radius:4px;background-color:#25D366;">
-              <a href="${waUrl}" target="_blank" style="display:inline-block;padding:12px 22px;font-size:13.5px;font-weight:700;color:#FFFFFF;text-decoration:none;border-radius:4px;">
-                Chat on WhatsApp
+            <td style="border-radius:4px;border:1px solid rgba(255,255,255,0.25);">
+              <a href="${phoneUrl}" style="display:inline-block;padding:12px 22px;font-size:13.5px;font-weight:700;color:#FFFFFF;text-decoration:none;border-radius:4px;">
+                Call Client
               </a>
             </td>
           </tr>
@@ -152,7 +152,7 @@ function buildOwnerEmail(payload: EnquiryPayload) {
     payload.projectDetails,
     ``,
     `Reply to client: ${payload.email}`,
-    `WhatsApp link: ${waUrl}`,
+    `Call client: ${payload.phone}`,
   ].join('\n');
 
   return { html, text };
@@ -162,7 +162,7 @@ function buildOwnerEmail(payload: EnquiryPayload) {
  * Builds HTML and text content for the Client/Visitor auto-acknowledgment email.
  */
 function buildClientEmail(payload: EnquiryPayload) {
-  const directWhatsAppUrl = STUDIO_CONFIG.whatsappBaseUrl;
+  const directPhoneUrl = STUDIO_CONFIG.phoneTel;
 
   const html = `
 <!DOCTYPE html>
@@ -214,7 +214,7 @@ function buildClientEmail(payload: EnquiryPayload) {
               <strong>Direct Response within 24 Hours:</strong> We will get back to you with our recommended approach, timeline, and an initial estimate.
             </li>
             <li>
-              <strong>Discovery &amp; Plan:</strong> If helpful, we will set up a quick 15-minute discovery chat to align on design style and milestones.
+              <strong>Discovery &amp; Plan:</strong> If helpful, we will set up a quick 15-minute discovery call to align on design style and milestones.
             </li>
           </ol>
         </div>
@@ -242,7 +242,7 @@ function buildClientEmail(payload: EnquiryPayload) {
                 : ''
             }
             <tr>
-              <td style="padding:4px 0;color:#8E8E8E;">Phone / WA:</td>
+              <td style="padding:4px 0;color:#8E8E8E;">Phone:</td>
               <td style="padding:4px 0;color:#FFFFFF;">${escapeHtml(payload.phone)}</td>
             </tr>
           </table>
@@ -251,16 +251,12 @@ function buildClientEmail(payload: EnquiryPayload) {
           </div>
         </div>
 
-        <p style="margin:20px 0 24px;font-size:14px;line-height:1.7;color:#A1A1A1;">
-          Need a fast response or want to send additional files? You can chat directly with our lead designer and developer on WhatsApp.
-        </p>
-
         <!-- Call to action button -->
-        <table role="presentation" border="0" cellspacing="0" cellpadding="0">
+        <table role="presentation" border="0" cellspacing="0" cellpadding="0" style="margin-top:24px;">
           <tr>
-            <td style="border-radius:4px;background-color:#25D366;">
-              <a href="${directWhatsAppUrl}" target="_blank" style="display:inline-block;padding:12px 24px;font-size:14px;font-weight:700;color:#FFFFFF;text-decoration:none;border-radius:4px;">
-                Chat on WhatsApp (+91 98822 19766)
+            <td style="border-radius:4px;background-color:#F5B942;">
+              <a href="${directPhoneUrl}" style="display:inline-block;padding:12px 24px;font-size:14px;font-weight:700;color:#0B0B0B;text-decoration:none;border-radius:4px;">
+                Call Direct (+91 98822 19766)
               </a>
             </td>
             <td style="width:12px;"></td>
@@ -278,7 +274,7 @@ function buildClientEmail(payload: EnquiryPayload) {
     <tr>
       <td style="padding:24px 32px;background-color:#0B0B0B;border-top:1px solid rgba(255,255,255,0.08);font-size:12.5px;line-height:1.6;color:#7A7A7A;">
         <strong style="color:#D4D4D4;">Pixel &amp; Code</strong> · Independent Creative Web Studio<br>
-        WhatsApp: <a href="${directWhatsAppUrl}" style="color:#25D366;text-decoration:none;">+91 98822 19766</a> · Website: <a href="${STUDIO_CONFIG.siteUrl}" style="color:#F5B942;text-decoration:none;">${STUDIO_CONFIG.siteUrl}</a><br>
+        Phone: <a href="${directPhoneUrl}" style="color:#F5B942;text-decoration:none;">+91 98822 19766</a> · Email: <a href="mailto:${STUDIO_CONFIG.email}" style="color:#F5B942;text-decoration:none;">${STUDIO_CONFIG.email}</a> · Website: <a href="${STUDIO_CONFIG.siteUrl}" style="color:#F5B942;text-decoration:none;">${STUDIO_CONFIG.siteUrl}</a><br>
         <span style="font-size:11px;color:#555555;display:inline-block;margin-top:6px;">You received this automated confirmation because you submitted a project enquiry on Pixel &amp; Code.</span>
       </td>
     </tr>
@@ -295,7 +291,7 @@ function buildClientEmail(payload: EnquiryPayload) {
     `WHAT HAPPENS NEXT:`,
     `1. We review your requirements and design ideas.`,
     `2. We will get back to you within 24 business hours with our proposed approach and estimate.`,
-    `3. If you have urgent questions, message us on WhatsApp at +91 98822 19766.`,
+    `3. If you have urgent questions, call us directly at +91 98822 19766.`,
     ``,
     `YOUR ENQUIRY SUMMARY:`,
     `- Service: ${payload.projectType}`,
@@ -303,7 +299,8 @@ function buildClientEmail(payload: EnquiryPayload) {
     `- Business: ${payload.businessName || 'Not specified'}`,
     `- Details: ${payload.projectDetails}`,
     ``,
-    `Chat on WhatsApp: ${directWhatsAppUrl}`,
+    `Phone: +91 98822 19766`,
+    `Email: ${STUDIO_CONFIG.email}`,
     `Website: ${STUDIO_CONFIG.siteUrl}`,
     ``,
     `Warm regards,`,

@@ -1,15 +1,15 @@
 /**
  * Studio contact & social configuration.
- * All direct contact flows use WhatsApp exclusively (+91 98822 19766).
+ * Professional email & phone contact without WhatsApp.
  */
 export const STUDIO_CONFIG = {
   name: 'Pixel & Code',
   tagline: 'Think it. Design it. Build it.',
   siteUrl: process.env.APP_URL?.replace(/\/$/, '') || 'https://pixelandcode.studio',
-  whatsappNumber: '919882219766',
-  whatsappDisplay: '+91 98822 19766',
-  whatsappBaseUrl: 'https://wa.me/919882219766',
-  whatsappChannelUrl: 'https://whatsapp.com/channel/0029VbDys1KHltYHDEixFy12',
+  phoneDisplay: '+91 98822 19766',
+  phoneTel: 'tel:+919882219766',
+  phoneRaw: '9882219766',
+  email: 'taniksharma2000@gmail.com',
   notificationEmail:
     process.env.STUDIO_NOTIFICATION_EMAIL || 'taniksharma2000@gmail.com',
   instagramUrl:
@@ -29,24 +29,61 @@ export interface EnquiryPayload {
   projectDetails: string;
 }
 
+export const DEFAULT_SERVICE_BUDGETS: Record<string, string[]> = {
+  'Website Design': [
+    '₹5,000 – ₹10,000',
+    '₹10,000 – ₹20,000',
+    '₹20,000+',
+  ],
+  'Website Development': [
+    '₹10,000 – ₹20,000',
+    '₹20,000 – ₹35,000',
+    '₹35,000+',
+  ],
+  'WordPress Development': [
+    '₹5,000 – ₹10,000',
+    '₹10,000 – ₹20,000',
+    '₹20,000+',
+  ],
+  'Landing Page Design': [
+    '₹3,000 – ₹7,000',
+    '₹7,000 – ₹12,000',
+    '₹12,000+',
+  ],
+  'E-commerce Website Development': [
+    '₹15,000 – ₹25,000',
+    '₹25,000 – ₹40,000',
+    '₹40,000+',
+  ],
+  'E-commerce Solutions': [
+    '₹15,000 – ₹25,000',
+    '₹25,000 – ₹40,000',
+    '₹40,000+',
+  ],
+  'Responsive Website Design': [
+    '₹3,000 – ₹7,000',
+    '₹7,000 – ₹12,000',
+    '₹12,000+',
+  ],
+  'Website Redesign': [
+    '₹5,000 – ₹10,000',
+    '₹10,000 – ₹20,000',
+    '₹20,000+',
+  ],
+};
+
 export function formatEnquiryBrief(data: EnquiryPayload): string {
   return [
-    `Hi ${STUDIO_CONFIG.name}, I'd like to discuss a website project.`,
-    '',
-    `Name: ${data.name}`,
+    `Project Enquiry for ${STUDIO_CONFIG.name}`,
+    '====================================',
+    `Client Name: ${data.name}`,
     `Email: ${data.email}`,
-    `Phone / WhatsApp: ${data.phone}`,
-    `Business Name: ${data.businessName || 'Not provided'}`,
-    `Project Type: ${data.projectType}`,
-    `Budget Range: ${data.budgetRange}`,
+    `Phone: ${data.phone}`,
+    `Business: ${data.businessName || 'Not specified'}`,
+    `Service: ${data.projectType}`,
+    `Budget: ${data.budgetRange}`,
     '',
-    'Project Details:',
+    'Project Scope & Details:',
     data.projectDetails,
   ].join('\n');
-}
-
-export function buildWhatsAppUrl(data?: EnquiryPayload): string {
-  const defaultMessage = `Hi ${STUDIO_CONFIG.name}, I'd like to discuss a website project.`;
-  const text = data ? formatEnquiryBrief(data) : defaultMessage;
-  return `${STUDIO_CONFIG.whatsappBaseUrl}?text=${encodeURIComponent(text)}`;
 }

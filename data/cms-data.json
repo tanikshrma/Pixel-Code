@@ -1,0 +1,801 @@
+{
+  "version": 1,
+  "adminUser": {
+    "email": "taniksharma2000@gmail.com",
+    "name": "Tanik Sharma",
+    "pin": "pixelcode2026",
+    "tokenSecret": "pixel-code-jwt-secret-2026-production"
+  },
+  "settings": {
+    "siteName": "Pixel & Code",
+    "tagline": "Think it. Design it. Build it.",
+    "siteUrl": "https://ais-dev-4s4gyej4pvyqm4iosdo6bk-391469685599.asia-southeast1.run.app",
+    "phoneDisplay": "+91 98822 19766",
+    "phoneTel": "tel:+919882219766",
+    "email": "taniksharma2000@gmail.com",
+    "instagramUrl": "https://www.instagram.com/pixelcode.me?bqrl=MXgwYzgybzNhaHFnYw==",
+    "facebookUrl": "https://www.facebook.com/share/1KEJ3YejJH/",
+    "copyrightYear": 2026,
+    "header": {
+      "ctaText": "Start Your Project",
+      "ctaLink": "/contact",
+      "tagline": "Think it. Design it. Build it."
+    },
+    "footer": {
+      "description": "Independent creative web studio designing and building modern, responsive websites for businesses, events, and growing brands.",
+      "copyright": "© 2026 Pixel & Code. All Rights Reserved."
+    },
+    "seo": {
+      "defaultTitle": "Pixel & Code — Web Design & Modern Frontend Development Studio",
+      "titleTemplate": "%s — Pixel & Code",
+      "defaultDescription": "Pixel & Code is an independent web studio by Tanik Sharma specializing in bespoke websites, event landing pages, WordPress development, and responsive digital experiences.",
+      "ogImage": "/images/hero_studio_visual_1797694259883.jpg"
+    }
+  },
+  "services": [
+    {
+      "id": "website-design",
+      "number": "01",
+      "slug": "website-design",
+      "title": "Website Design",
+      "shortTitle": "Website Design",
+      "description": "Modern, intuitive, and visually engaging website experiences tailored to your brand.",
+      "detailedDescription": "We craft bespoke visual systems that balance clarity, hierarchy, and unmistakable brand character. From wireframes and typography systems to polished high-fidelity interfaces, every layout is designed to build instant trust and guide visitors smoothly toward action.",
+      "idealFor": "Growing brands, founders, studios, and businesses launching a new digital presence.",
+      "deliverables": [
+        "Discovery & visual direction",
+        "Information architecture & wireframing",
+        "Custom desktop & mobile UI design",
+        "Design system, typography & color tokens"
+      ],
+      "ctaLabel": "Start a Design Project",
+      "contactServiceValue": "Website Design",
+      "iconKey": "monitor",
+      "order": 1,
+      "published": true,
+      "budgetOptions": [
+        {
+          "id": "b-website-design-0",
+          "label": "₹5,000 – ₹10,000",
+          "enabled": true,
+          "order": 1
+        },
+        {
+          "id": "b-website-design-1",
+          "label": "₹10,000 – ₹20,000",
+          "enabled": true,
+          "order": 2
+        },
+        {
+          "id": "b-website-design-2",
+          "label": "₹20,000+",
+          "enabled": true,
+          "order": 3
+        }
+      ]
+    },
+    {
+      "id": "website-development",
+      "number": "02",
+      "slug": "website-development",
+      "title": "Website Development",
+      "shortTitle": "Website Development",
+      "description": "Responsive, fast, and functional websites built with clean, modern web technologies.",
+      "detailedDescription": "Great design deserves dependable engineering. We build production-ready websites with semantic markup, smooth subtle interactions, fast load performance, SEO foundations, and clean codebases that remain straightforward to maintain and scale.",
+      "idealFor": "Businesses seeking custom-coded marketing sites, portals, or multi-page platforms.",
+      "deliverables": [
+        "Modern React / Next.js front-end build",
+        "Contact forms, integrations & API wiring",
+        "Performance & Core Web Vitals optimization",
+        "Technical SEO metadata & deployment setup"
+      ],
+      "ctaLabel": "Plan Your Build",
+      "contactServiceValue": "Website Development",
+      "iconKey": "code",
+      "order": 2,
+      "published": true,
+      "budgetOptions": [
+        {
+          "id": "b-website-development-0",
+          "label": "₹10,000 – ₹20,000",
+          "enabled": true,
+          "order": 1
+        },
+        {
+          "id": "b-website-development-1",
+          "label": "₹20,000 – ₹35,000",
+          "enabled": true,
+          "order": 2
+        },
+        {
+          "id": "b-website-development-2",
+          "label": "₹35,000+",
+          "enabled": true,
+          "order": 3
+        }
+      ]
+    },
+    {
+      "id": "wordpress-development",
+      "number": "03",
+      "slug": "wordpress-development",
+      "title": "WordPress Development",
+      "shortTitle": "WordPress Development",
+      "description": "Flexible, custom-styled WordPress websites built to be effortless for your team to manage.",
+      "detailedDescription": "When your team wants full editorial independence without sacrificing visual polish, we deliver streamlined WordPress builds. Clean page structures, custom styling, fast assets, and intuitive editing workflows let you publish updates confidently without relying on bloated templates.",
+      "idealFor": "Service businesses, blogs, organizations, and teams updating content regularly.",
+      "deliverables": [
+        "Custom theme styling & block layouts",
+        "Easy-to-edit CMS content architecture",
+        "Speed, security & backup configuration",
+        "Editor walkthrough & handover support"
+      ],
+      "ctaLabel": "Discuss WordPress Setup",
+      "contactServiceValue": "WordPress Development",
+      "iconKey": "layers",
+      "order": 3,
+      "published": true,
+      "budgetOptions": [
+        {
+          "id": "b-wordpress-development-0",
+          "label": "₹5,000 – ₹10,000",
+          "enabled": true,
+          "order": 1
+        },
+        {
+          "id": "b-wordpress-development-1",
+          "label": "₹10,000 – ₹20,000",
+          "enabled": true,
+          "order": 2
+        },
+        {
+          "id": "b-wordpress-development-2",
+          "label": "₹20,000+",
+          "enabled": true,
+          "order": 3
+        }
+      ]
+    },
+    {
+      "id": "landing-page-design",
+      "number": "04",
+      "slug": "landing-page-design",
+      "title": "Landing Page Design",
+      "shortTitle": "Landing Page Design",
+      "description": "Conversion-focused landing pages engineered for product launches, events, and campaigns.",
+      "detailedDescription": "Whether you are promoting a seasonal event, launching a service, or capturing leads from paid campaigns, we structure every headline, proof point, and call-to-action to minimize friction and convert visitor attention into real inquiries or registrations.",
+      "idealFor": "Event campaigns, ad funnels, product launches, and workshop registrations.",
+      "deliverables": [
+        "Conversion-first section strategy",
+        "High-impact visual storytelling & hero design",
+        "Registration, booking, or lead-capture forms",
+        "Fast launch-ready deployment & analytics hooks"
+      ],
+      "ctaLabel": "Launch a Campaign Page",
+      "contactServiceValue": "Landing Page Design",
+      "iconKey": "zap",
+      "order": 4,
+      "published": true,
+      "budgetOptions": [
+        {
+          "id": "b-landing-page-design-0",
+          "label": "₹3,000 – ₹7,000",
+          "enabled": true,
+          "order": 1
+        },
+        {
+          "id": "b-landing-page-design-1",
+          "label": "₹7,000 – ₹12,000",
+          "enabled": true,
+          "order": 2
+        },
+        {
+          "id": "b-landing-page-design-2",
+          "label": "₹12,000+",
+          "enabled": true,
+          "order": 3
+        }
+      ]
+    },
+    {
+      "id": "ecommerce-website-development",
+      "number": "05",
+      "slug": "ecommerce-website-development",
+      "title": "E-commerce Website Development",
+      "shortTitle": "E-commerce Development",
+      "description": "Online stores designed around clear product discovery and smooth checkout experiences.",
+      "detailedDescription": "We build calm, trustworthy online storefronts that put your products front and center. Thoughtful category navigation, clear product storytelling, mobile-friendly carts, and seamless checkout integration help turn browsers into repeat customers.",
+      "idealFor": "D2C brands, wellness & healthcare stores, artisans, and retail businesses selling online.",
+      "deliverables": [
+        "Storefront UI & product catalogue structure",
+        "Search, filtering, wishlist & cart flows",
+        "Shopify or checkout platform integration",
+        "Mobile-first product & checkout optimization"
+      ],
+      "ctaLabel": "Build Your Online Store",
+      "contactServiceValue": "E-commerce Solutions",
+      "iconKey": "shopping-bag",
+      "order": 5,
+      "published": true,
+      "budgetOptions": [
+        {
+          "id": "b-ecommerce-website-development-0",
+          "label": "₹15,000 – ₹25,000",
+          "enabled": true,
+          "order": 1
+        },
+        {
+          "id": "b-ecommerce-website-development-1",
+          "label": "₹25,000 – ₹40,000",
+          "enabled": true,
+          "order": 2
+        },
+        {
+          "id": "b-ecommerce-website-development-2",
+          "label": "₹40,000+",
+          "enabled": true,
+          "order": 3
+        }
+      ]
+    },
+    {
+      "id": "responsive-website-design",
+      "number": "06",
+      "slug": "responsive-website-design",
+      "title": "Responsive Website Design",
+      "shortTitle": "Responsive Design",
+      "description": "Fluid, mobile-first layouts crafted to look sharp and feel effortless on every screen size.",
+      "detailedDescription": "Your audience moves seamlessly between phones, tablets, laptops, and wide desktop displays. We design and refine every breakpoint intentionally—adjusting spacing, typography scale, image framing, and touch targets so nothing feels cramped, clipped, or neglected.",
+      "idealFor": "New builds and existing websites struggling with mobile usability or layout overflow.",
+      "deliverables": [
+        "Mobile-first breakpoint architecture",
+        "Fluid typography & touch-friendly navigation",
+        "Cross-device QA & layout overflow fixes",
+        "Responsive media sizing & image optimization"
+      ],
+      "ctaLabel": "Upgrade Responsiveness",
+      "contactServiceValue": "Responsive Website Design",
+      "iconKey": "smartphone",
+      "order": 6,
+      "published": true,
+      "budgetOptions": [
+        {
+          "id": "b-responsive-website-design-0",
+          "label": "₹3,000 – ₹7,000",
+          "enabled": true,
+          "order": 1
+        },
+        {
+          "id": "b-responsive-website-design-1",
+          "label": "₹7,000 – ₹12,000",
+          "enabled": true,
+          "order": 2
+        },
+        {
+          "id": "b-responsive-website-design-2",
+          "label": "₹12,000+",
+          "enabled": true,
+          "order": 3
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "paris-lights-christmas-nights",
+      "slug": "paris-lights-christmas-nights",
+      "index": "01",
+      "title": "Paris Lights Christmas Nights",
+      "category": "Event & Campaign Websites",
+      "filterGroup": "Event & Campaign",
+      "clientBrand": "Felix Plaza",
+      "isFelixPlaza": true,
+      "shortDescription": "Festive Christmas campaign landing page featuring complimentary entry pass booking, curated holiday highlights, event schedules, and weekend carnival showcases.",
+      "overview": "Designed and developed for Felix Plaza, Paris Lights & Christmas Nights brings a warm crimson-and-gold holiday celebration to life online. The landing page pairs a festive illustrated hero with an inline complimentary entry pass reservation form, Santa & Santarina meet-and-greet spotlights, curated activity highlights, date-based event filters, and Christmas Carnival weekend schedules.",
+      "focusAreas": [
+        "Cohesive festive crimson, evergreen, and warm gold visual identity across every section",
+        "Inline complimentary entry pass reservation form with guest count and activity selection",
+        "Date-filtered event lineup and dedicated Christmas Carnival weekend showcase"
+      ],
+      "deliverables": [
+        "Event Landing Page",
+        "Reservation Form UI",
+        "Responsive Web Development"
+      ],
+      "liveUrl": "https://pl-christmas-felix.vercel.app",
+      "domain": "pl-christmas-felix.vercel.app",
+      "screenshotSlotPath": "public/images/paris-lights-christmas-nights.webp",
+      "imageSrc": "/images/paris-lights-christmas-nights.webp",
+      "imageWidth": 1440,
+      "imageHeight": 3797,
+      "isFullPageScreenshot": true,
+      "accentTone": "#C8292F",
+      "visualTheme": "felix-paris",
+      "order": 1,
+      "published": true
+    },
+    {
+      "id": "christmas-doggie-bazaar",
+      "slug": "christmas-doggie-bazaar",
+      "index": "02",
+      "title": "Christmas Doggie Bazaar",
+      "category": "Event & Campaign Websites",
+      "filterGroup": "Event & Campaign",
+      "clientBrand": "Felix Plaza",
+      "isFelixPlaza": true,
+      "shortDescription": "Holiday pet festival landing page for Felix Plaza × Doggie Bazaar with complimentary pass reservations, event highlights, rides, and festive stall showcases.",
+      "overview": "Created for Felix Plaza’s Christmas Party with Furry Friends in collaboration with Doggie Bazaar, this festive campaign page blends playful holiday warmth with clear event registration. Visitors can reserve complimentary passes with guest and pet counts, preview the featured event card, and explore merry rides, gourmet dog treats, activities, and pet merchandise stalls.",
+      "focusAreas": [
+        "Warm festive burgundy, cream, and evergreen holiday art direction for pet families",
+        "Streamlined reservation form capturing guests, pets, activity interests, and WhatsApp updates",
+        "Clean highlight grid covering Merry Rides, Christmas Treats, Exciting Activities, and Festive Stalls"
+      ],
+      "deliverables": [
+        "Campaign Landing Page",
+        "Pet Registration UI",
+        "Front-End Development"
+      ],
+      "liveUrl": "https://felix-doggie-bazaar.vercel.app",
+      "domain": "felix-doggie-bazaar.vercel.app",
+      "screenshotSlotPath": "public/images/christmas-doggie-bazaar.webp",
+      "imageSrc": "/images/christmas-doggie-bazaar.webp",
+      "imageWidth": 1440,
+      "imageHeight": 2343,
+      "isFullPageScreenshot": true,
+      "accentTone": "#9E1F24",
+      "visualTheme": "felix-doggie",
+      "order": 2,
+      "published": true
+    },
+    {
+      "id": "christmas-carnival",
+      "slug": "christmas-carnival",
+      "index": "03",
+      "title": "Christmas Carnival",
+      "category": "Event & Campaign Websites",
+      "filterGroup": "Event & Campaign",
+      "clientBrand": "Felix Plaza",
+      "isFelixPlaza": true,
+      "shortDescription": "Festive holiday shopping and carnival landing page with live countdown timer, complimentary entry pass registration, and structured event details.",
+      "overview": "Built for Felix Plaza in Sector 82A, Gurugram, the Christmas Carnival landing page captures a joyful winter market atmosphere in rich crimson, evergreen, and gold. It opens with a live event countdown timer, illustrated cabin and reindeer visuals, an inline complimentary pass reservation form, and organized carnival date and timing cards.",
+      "focusAreas": [
+        "Illustrated festive hero anchored by a live countdown timer and crisp holiday typography",
+        "Side-by-side reservation form and emerald carnival details panel for rapid mobile conversions",
+        "Cohesive seasonal styling aligned across the entire Felix Plaza campaign suite"
+      ],
+      "deliverables": [
+        "Festival Website",
+        "Countdown & Registration UI",
+        "Responsive Development"
+      ],
+      "liveUrl": "https://felix-christmas-carnival.vercel.app",
+      "domain": "felix-christmas-carnival.vercel.app",
+      "screenshotSlotPath": "public/images/christmas-carnival.webp",
+      "imageSrc": "/images/christmas-carnival.webp",
+      "imageWidth": 1440,
+      "imageHeight": 3272,
+      "isFullPageScreenshot": true,
+      "accentTone": "#1F513B",
+      "visualTheme": "felix-carnival",
+      "order": 3,
+      "published": true
+    },
+    {
+      "id": "dandiya-festival",
+      "slug": "dandiya-festival",
+      "index": "04",
+      "title": "Dandiya Festival",
+      "category": "Event & Campaign Websites",
+      "filterGroup": "Event & Campaign",
+      "clientBrand": "Felix Plaza",
+      "isFelixPlaza": true,
+      "shortDescription": "Nav-Utsav cultural festival registration page featuring complimentary entry pass booking, venue directions, timings, and festive highlight cards.",
+      "overview": "Designed for Felix Plaza’s grand Nav-Utsav Dandiya Festival in Sector 82A, Gurugram, this landing page pairs traditional patterned maroon textures and bright marquee artwork with clear event utility. Visitors can reserve digital entry passes in seconds, preview the festival banner, view timings and Google Maps directions, and browse Dandiya, Flea Market, Food, and Fun highlights.",
+      "focusAreas": [
+        "Ornamental marquee hero layered over subtle deep maroon cultural motif patterns",
+        "Instant digital entry pass registration form with attendee count and WhatsApp opt-in",
+        "Structured event logistics panel covering dates, timings, directions, parking, and security"
+      ],
+      "deliverables": [
+        "Cultural Festival Portal",
+        "Digital Pass Registration UI",
+        "Responsive Development"
+      ],
+      "liveUrl": "https://felix-plaza-dandiya-festival.vercel.app",
+      "domain": "felix-plaza-dandiya-festival.vercel.app",
+      "screenshotSlotPath": "public/images/dandiya-festival.webp",
+      "imageSrc": "/images/dandiya-festival.webp",
+      "imageWidth": 1440,
+      "imageHeight": 1913,
+      "isFullPageScreenshot": true,
+      "accentTone": "#D9932B",
+      "visualTheme": "felix-dandiya",
+      "order": 4,
+      "published": true
+    },
+    {
+      "id": "shinobi-experience",
+      "slug": "shinobi-experience",
+      "index": "05",
+      "title": "Shinobi Experience",
+      "category": "Event & Campaign Websites",
+      "filterGroup": "Event & Campaign",
+      "clientBrand": "Felix Plaza",
+      "isFelixPlaza": true,
+      "shortDescription": "Dark, high-energy Naruto Saga meet-and-greet event landing page for Felix Plaza with complimentary pass booking and curated ninja activity cards.",
+      "overview": "Built for Felix Plaza’s Ultimate Shinobi Experience (Naruto Saga Meet & Greet) in Sector 82A, Gurugram, this dark cinematic campaign page combines dramatic ember lighting and crisp white-and-amber typography with a fast complimentary entry pass reservation form and a numbered gathering breakdown across Workshops, Fun Games, Self Defence, and Exciting Challenges.",
+      "focusAreas": [
+        "High-impact dark anime event visual direction with warm golden amber CTAs",
+        "Inline complimentary reservation flow featuring guest count and WhatsApp update toggle",
+        "Structured 4-card gathering overview highlighting workshops, games, self defence, and challenges"
+      ],
+      "deliverables": [
+        "Event Landing Page",
+        "Registration Form UI",
+        "Campaign Design"
+      ],
+      "liveUrl": "https://felix-plaza-shinobi-landing.vercel.app/",
+      "domain": "felix-plaza-shinobi-landing.vercel.app",
+      "screenshotSlotPath": "public/images/shinobi-experience.webp",
+      "imageSrc": "/images/shinobi-experience.webp",
+      "imageWidth": 1440,
+      "imageHeight": 2190,
+      "isFullPageScreenshot": true,
+      "accentTone": "#F5B942",
+      "visualTheme": "felix-shinobi",
+      "order": 5,
+      "published": true
+    },
+    {
+      "id": "raas-rhythm",
+      "slug": "raas-rhythm",
+      "index": "06",
+      "title": "Raas Rhythm",
+      "category": "Event & Campaign Websites",
+      "filterGroup": "Event & Campaign",
+      "clientBrand": "Felix Plaza",
+      "isFelixPlaza": true,
+      "shortDescription": "Bhajan Jamming live music landing page for Felix Plaza featuring Team Rahasya, event details, and complimentary entry pass booking.",
+      "overview": "Designed for Felix Plaza’s Raas Rhythm evening of devotion and live music in Sector 82A, Gurugram (featuring Team Rahasya), this deep emerald-and-gold campaign page pairs classical geometric linework with a prominent complimentary entry pass reservation form and featured artist spotlight.",
+      "focusAreas": [
+        "Deep emerald green, ivory, and antique gold visual identity rooted in devotional warmth",
+        "Clean side-by-side complimentary pass reservation form and featured artist showcase",
+        "Concise event logistics including date, venue, and headline performer details in the hero"
+      ],
+      "deliverables": [
+        "Event Landing Page",
+        "Reservation Form UI",
+        "Responsive Web Development"
+      ],
+      "liveUrl": "https://raas-rhythm-registration-felix.vercel.app",
+      "domain": "raas-rhythm-registration-felix.vercel.app",
+      "screenshotSlotPath": "public/images/raas-rhythm.webp",
+      "imageSrc": "/images/raas-rhythm.webp",
+      "imageWidth": 1440,
+      "imageHeight": 2322,
+      "isFullPageScreenshot": true,
+      "accentTone": "#1B4D35",
+      "visualTheme": "felix-raas",
+      "order": 6,
+      "published": true
+    },
+    {
+      "id": "marichi-healthcare",
+      "slug": "marichi-healthcare",
+      "index": "07",
+      "title": "Marichi Healthcare",
+      "category": "E-commerce / Healthcare Website",
+      "filterGroup": "Healthcare & E-com",
+      "clientBrand": "Marichi Healthcare",
+      "isFelixPlaza": false,
+      "shortDescription": "Classical Ayurveda e-commerce storefront featuring formulation search, category navigation, wishlist, cart, and pan-India Shopify checkout.",
+      "overview": "Marichi Healthcare presents classical Ayurvedic formulations in a calm, trustworthy online storefront. Pairing deep botanical green and warm cream surfaces, it includes live product search, structured category browsing, bestsellers, wishlist and bag flows, order tracking, and transparent trust highlights for direct pan-India orders.",
+      "focusAreas": [
+        "Calm botanical palette of deep forest green and warm sand reinforcing purity and trust",
+        "Full e-commerce shopping UX with search bar, category menus, wishlist, bag, and track order",
+        "Clear product storytelling highlighting classical Ayurveda formulations and direct Shopify checkout"
+      ],
+      "deliverables": [
+        "E-commerce Storefront",
+        "Product Catalogue UI",
+        "Responsive Web Development"
+      ],
+      "liveUrl": "https://marichi-healthcare.vercel.app",
+      "domain": "marichi-healthcare.vercel.app",
+      "screenshotSlotPath": "public/images/marichi-healthcare.webp",
+      "imageSrc": "/images/marichi-healthcare.webp",
+      "imageWidth": 1440,
+      "imageHeight": 5471,
+      "isFullPageScreenshot": true,
+      "accentTone": "#1A4329",
+      "visualTheme": "marichi",
+      "order": 7,
+      "published": true
+    },
+    {
+      "id": "koastal-art-club",
+      "slug": "koastal-art-club",
+      "index": "08",
+      "title": "Koastal Art Club",
+      "category": "Art Club / Community Websites",
+      "filterGroup": "Art & Community",
+      "clientBrand": "Koastal Art Club",
+      "isFelixPlaza": false,
+      "shortDescription": "Editorial coastal art workshop website created for Koastal Art Club × Marquis Beach Resort, showcasing sessions, schedules, gallery, and spot booking.",
+      "overview": "Crafted for Koastal Art Club’s coastal workshops in Goa, this warm editorial website blends deep evergreen serif typography, sunlit sand neutrals, and terracotta accents. Visitors can explore weekly Wednesday & Saturday workshops, browse the gallery, inquire about private sessions, and book their creative spot right from the hero.",
+      "focusAreas": [
+        "Sunlit coastal editorial identity pairing deep forest green, cream, and warm terracotta",
+        "Clear navigation across Workshops, Schedule, Gallery, Private Workshops, and Contact",
+        "Beginner-friendly workshop storytelling tailored for resort guests and travelers"
+      ],
+      "deliverables": [
+        "Community Website",
+        "Art Direction",
+        "Workshop Booking Experience"
+      ],
+      "liveUrl": "https://koastal.vercel.app",
+      "domain": "koastal.vercel.app",
+      "screenshotSlotPath": "public/images/koastal-art-club.webp",
+      "imageSrc": "/images/koastal-art-club.webp",
+      "imageWidth": 1440,
+      "imageHeight": 9493,
+      "isFullPageScreenshot": true,
+      "accentTone": "#1F5A4B",
+      "visualTheme": "koastal-club",
+      "order": 8,
+      "published": true
+    },
+    {
+      "id": "koastal-x-zostel",
+      "slug": "koastal-x-zostel",
+      "index": "09",
+      "title": "Koastal X Zostel – Landing Page",
+      "category": "Art Club / Community Websites",
+      "filterGroup": "Art & Community",
+      "clientBrand": "Koastal × Zostel",
+      "isFelixPlaza": false,
+      "shortDescription": "Collaborative Art & Craft Workshop booking page by Zostel and Koastal Art Club with coastal editorial styling and inline spot reservation.",
+      "overview": "A co-branded landing page uniting Zostel and Koastal Art Club for weekly beginner-friendly Art & Craft Workshops by Koyal Moulisha. Designed in airy sea-glass blue, warm sand, and terracotta script typography, it makes checking schedules and booking a workshop spot effortless on any screen.",
+      "focusAreas": [
+        "Soft coastal wash backdrop paired with dark teal serif and warm terracotta script accents",
+        "Clear session details highlighting weekly Friday schedule and included workshop materials",
+        "Split reservation form and artisan studio preview card for frictionless signups"
+      ],
+      "deliverables": [
+        "Co-Branded Landing Page",
+        "Workshop Booking UI",
+        "Visual Identity"
+      ],
+      "liveUrl": "https://zostel-koastal-art-club-registratio.vercel.app",
+      "domain": "zostel-koastal-art-club-registratio.vercel.app",
+      "screenshotSlotPath": "public/images/koastal-x-zostel.webp",
+      "imageSrc": "/images/koastal-x-zostel.webp",
+      "imageWidth": 1440,
+      "imageHeight": 2318,
+      "isFullPageScreenshot": true,
+      "accentTone": "#D96B43",
+      "visualTheme": "koastal-zostel",
+      "order": 9,
+      "published": true
+    },
+    {
+      "id": "jj-singh-politician",
+      "slug": "jj-singh-politician",
+      "index": "10",
+      "title": "J.J. Singh Political Website",
+      "category": "Political / Personal Branding",
+      "filterGroup": "Political & Personal",
+      "clientBrand": "J.J. Singh",
+      "isFelixPlaza": false,
+      "shortDescription": "Multilingual civic leadership portal for Ward No. 35, Chandigarh featuring public engagement profiles, ward issues, activities, and citizen contact.",
+      "overview": "Built for J.J. Singh representing Ward No. 35 (Sectors 48, 49, 50 & 63, Chandigarh), this civic portal offers seamless switching between English, Hindi, and Punjabi. It pairs respectful leadership photography and Indian tricolor accents with organized sections for public issues, activities, photo galleries, and direct constituent outreach.",
+      "focusAreas": [
+        "Clean multilingual public-service interface supporting English, Hindi, and Punjabi",
+        "Structured navigation covering About, Ward 35, Public Issues, Activities, Gallery, and Contact",
+        "Direct Share Your Concern call-to-action and accessible ward contact bar across every view"
+      ],
+      "deliverables": [
+        "Political Portal",
+        "Multilingual UI",
+        "Constituent Outreach Flow"
+      ],
+      "liveUrl": "https://jj-singh-politician.vercel.app",
+      "domain": "jj-singh-politician.vercel.app",
+      "screenshotSlotPath": "public/images/jj-singh-politician.webp",
+      "imageSrc": "/images/jj-singh-politician.webp",
+      "imageWidth": 1440,
+      "imageHeight": 9971,
+      "isFullPageScreenshot": true,
+      "accentTone": "#136A34",
+      "visualTheme": "jj-singh",
+      "order": 10,
+      "published": true
+    },
+    {
+      "id": "lakish-political-landing",
+      "slug": "lakish-political-landing",
+      "index": "11",
+      "title": "Lakish Political Landing Page",
+      "category": "Political / Personal Branding",
+      "filterGroup": "Political & Personal",
+      "clientBrand": "Lakish",
+      "isFelixPlaza": false,
+      "shortDescription": "Multilingual municipal campaign website for Ward No. 32, Chandigarh featuring polling countdown, election info, public updates, and citizen concern submission.",
+      "overview": "Designed for Lakish’s municipal corporation campaign in Ward No. 32 (Sectors 44 & 51, Chandigarh), this high-clarity civic portal supports English, Hindi, and Punjabi languages. It features a live polling day countdown, candidate and symbol highlights, civic priority marquee, ward information, voting guides, and direct concern submission.",
+      "focusAreas": [
+        "High-contrast deep navy, saffron, and gold campaign styling with crisp multilingual switching",
+        "Hero polling countdown card, candidate alliance details, and election symbol visibility",
+        "Dedicated flows for Share Your Concern, Public Updates, Ward Information, and Voting Info"
+      ],
+      "deliverables": [
+        "Campaign Website",
+        "Multilingual UI",
+        "Civic Engagement Portal"
+      ],
+      "liveUrl": "https://www.lakishk.in/",
+      "domain": "www.lakishk.in",
+      "screenshotSlotPath": "public/images/lakish-political-landing.webp",
+      "imageSrc": "/images/lakish-political-landing.webp",
+      "imageWidth": 1440,
+      "imageHeight": 13626,
+      "isFullPageScreenshot": true,
+      "accentTone": "#F97316",
+      "visualTheme": "lakish",
+      "order": 11,
+      "published": true
+    },
+    {
+      "id": "jyotish-now",
+      "slug": "jyotish-now",
+      "index": "12",
+      "title": "Jyotish Now",
+      "category": "Astrology / Spiritual",
+      "filterGroup": "Astrology & Spiritual",
+      "clientBrand": "Jyotish Now",
+      "isFelixPlaza": false,
+      "shortDescription": "Vedic astrology and spiritual consultation platform featuring personalized Kundli calculators, service cards, zodiac guides, videos, and testimonials.",
+      "overview": "Jyotish Now brings Vedic astrological wisdom into a structured, trustworthy digital platform. Built with deep maroon and warm gold accents, it features an authoritative hero, categorized consultation service cards, an interactive free Kundli calculator, Sade Sati & Match Making report tools, zodiac sign explorer, embedded YouTube cosmic wisdom videos, and client testimonials.",
+      "focusAreas": [
+        "Deep maroon, ivory, and warm gold visual identity reinforcing authority and trust",
+        "Comprehensive service grid covering horoscope analysis, Kundli, Vastu, and career guidance",
+        "Interactive Free Kundli calculator, zodiac explorer, video library, and consultation booking"
+      ],
+      "deliverables": [
+        "Spiritual Web Platform",
+        "Kundli Calculator UI",
+        "Consultation Booking Flow"
+      ],
+      "liveUrl": "https://jyotishnow.com",
+      "domain": "jyotishnow.com",
+      "screenshotSlotPath": "public/images/jyotish-now.webp",
+      "imageSrc": "/images/jyotish-now.webp",
+      "imageWidth": 1440,
+      "imageHeight": 10479,
+      "isFullPageScreenshot": true,
+      "accentTone": "#8B1E1E",
+      "visualTheme": "jyotish-now",
+      "order": 12,
+      "published": true
+    },
+    {
+      "id": "royal-haveli",
+      "slug": "royal-haveli",
+      "index": "13",
+      "title": "Royal Haveli",
+      "category": "Restaurant / Hospitality",
+      "filterGroup": "Restaurant & Hospitality",
+      "clientBrand": "Royal Haveli",
+      "isFelixPlaza": false,
+      "shortDescription": "Fine Indian dining and heritage restaurant website featuring warm champagne-gold typography, brand storytelling, menu discovery, and table booking.",
+      "overview": "A dark, atmospheric dining website crafted for Royal Haveli to celebrate the royal flavors of India. Framed by its illuminated heritage storefront photography, clean champagne-gold serif typography, and focused Home / Menu / Contact navigation, the experience guides guests directly to Discover Menu and Book a Table.",
+      "focusAreas": [
+        "Dark luxury hospitality aesthetic pairing moody storefront imagery with champagne gold accents",
+        "Effortless navigation centered on menu exploration, restaurant story, and instant table booking",
+        "Refined editorial spacing across dining story, culinary highlights, and guest inquiries"
+      ],
+      "deliverables": [
+        "Restaurant Website",
+        "Table Booking Experience",
+        "Menu Presentation"
+      ],
+      "liveUrl": "https://royalhavelisj.com",
+      "domain": "royalhavelisj.com",
+      "screenshotSlotPath": "public/images/royal-haveli.webp",
+      "imageSrc": "/images/royal-haveli.webp",
+      "imageWidth": 1440,
+      "imageHeight": 6543,
+      "isFullPageScreenshot": true,
+      "accentTone": "#D5BC94",
+      "visualTheme": "royal-haveli",
+      "order": 13,
+      "published": true
+    }
+  ],
+  "enquiries": [
+    {
+      "id": "enq-sample-1",
+      "name": "Sahil Verma",
+      "email": "sahil.verma@example.com",
+      "phone": "+91 98765 43210",
+      "businessName": "Verma Organic Foods",
+      "projectType": "E-commerce Website Development",
+      "budgetRange": "₹25,000 – ₹40,000",
+      "projectDetails": "We are launching an organic grocery direct-to-consumer store with 25 product lines. We need custom Shopify or Next.js storefront with clean aesthetic and fast mobile checkout.",
+      "status": "New",
+      "internalNotes": "Client reached out via web form. High priority, scheduled review call for tomorrow.",
+      "createdAt": "2026-12-22T03:44:47.894Z",
+      "updatedAt": "2026-12-22T03:44:47.894Z"
+    },
+    {
+      "id": "enq-sample-2",
+      "name": "Rohan Mehra",
+      "email": "rohan@studiomehra.in",
+      "phone": "+91 98112 34567",
+      "businessName": "Studio Mehra Interiors",
+      "projectType": "Website Design",
+      "budgetRange": "₹10,000 – ₹20,000",
+      "projectDetails": "Looking for a clean, minimal portfolio site for our architecture studio showcasing completed residential projects with high-res photography.",
+      "status": "Contacted",
+      "internalNotes": "Shared portfolio PDF and discussed wireframing timeline.",
+      "createdAt": "2026-12-20T08:44:47.894Z",
+      "updatedAt": "2026-12-21T08:44:47.894Z"
+    }
+  ],
+  "pages": {
+    "home": {
+      "hero": {
+        "eyebrow": "Web Design & Development Studio",
+        "titleStart": "Crafting Modern Websites with",
+        "titleHighlight": "Precision & Character",
+        "description": "Pixel & Code is an independent web studio led by Tanik Sharma. We design and build distinctive websites, conversion-focused landing pages, and responsive web platforms that turn visitors into clients.",
+        "primaryCtaText": "Explore Selected Work",
+        "primaryCtaLink": "/work",
+        "secondaryCtaText": "Start Your Project",
+        "secondaryCtaLink": "/contact"
+      },
+      "stats": [
+        {
+          "label": "Projects Delivered",
+          "value": "13+"
+        },
+        {
+          "label": "Client Focus",
+          "value": "100% Direct"
+        },
+        {
+          "label": "Average Turnaround",
+          "value": "7-14 Days"
+        },
+        {
+          "label": "Mobile Optimization",
+          "value": "100%"
+        }
+      ],
+      "sectionsVisibility": {
+        "hero": true,
+        "stats": true,
+        "featuredWork": true,
+        "services": true,
+        "commitments": true,
+        "process": true,
+        "cta": true
+      }
+    },
+    "about": {
+      "eyebrow": "About Pixel & Code",
+      "title": "Built with Intention,",
+      "accent": "Delivered with Craft.",
+      "intro": "Pixel & Code is an independent web design and development studio founded by Tanik Sharma. We combine creative direction with meticulous front-end engineering to build websites that feel effortless to navigate and hard to forget.",
+      "story": "We started Pixel & Code with a simple belief: businesses deserve websites built around their unique voice, not bloated templates or impersonal agency layers. When you collaborate with us, you work directly with the person designing every frame and writing every line of code.",
+      "mission": "Our mission is to help founders, local businesses, creators, and ambitious brands command trust online through purposeful typography, rock-solid responsiveness, and modern design standards."
+    },
+    "contact": {
+      "eyebrow": "Contact & Inquiries",
+      "title": "Let's Talk About",
+      "accent": "Your Next Website.",
+      "description": "Share your project requirements using the inquiry form below, or reach out directly by phone or email for a fast response from Tanik Sharma.",
+      "phone": "+91 98822 19766",
+      "email": "taniksharma2000@gmail.com"
+    }
+  }
+}

@@ -15,6 +15,8 @@ interface ThemedSelectProps {
   name: string;
   label: string;
   required?: boolean;
+  disabled?: boolean;
+  placeholder?: string;
   value: string;
   options: string[];
   onChange: (value: string) => void;
@@ -26,6 +28,8 @@ export default function ThemedSelect({
   name,
   label,
   required = false,
+  disabled = false,
+  placeholder = 'Select an option',
   value,
   options,
   onChange,
@@ -123,20 +127,32 @@ export default function ThemedSelect({
         ref={buttonRef}
         id={id}
         type="button"
+        disabled={disabled}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-labelledby={`${labelId} ${id}`}
         aria-controls={listboxId}
         aria-describedby={error ? `${id}-error` : undefined}
-        onClick={() => (open ? setOpen(false) : openMenu())}
-        onKeyDown={handleKeyDown}
-        className={`mt-2 flex w-full cursor-pointer items-center justify-between gap-3 border bg-[#0B0B0B] px-4 py-3 text-left text-[14.5px] text-[#F5F5F5] transition-colors duration-200 focus-visible:outline-none ${
-          open
-            ? 'border-[#F5B942]'
-            : 'border-white/15 hover:border-white/30 focus:border-[#F5B942]'
+        onClick={() => {
+          if (disabled) return;
+          if (open) setOpen(false);
+          else openMenu();
+        }}
+        onKeyDown={(e) => {
+          if (disabled) return;
+          handleKeyDown(e);
+        }}
+        className={`mt-2 flex w-full items-center justify-between gap-3 border bg-[#0B0B0B] px-4 py-3 text-left text-[14.5px] transition-colors duration-200 focus-visible:outline-none ${
+          disabled
+            ? 'cursor-not-allowed border-white/8 text-[#666666] opacity-60'
+            : open
+              ? 'cursor-pointer border-[#F5B942] text-[#F5F5F5]'
+              : 'cursor-pointer border-white/15 text-[#F5F5F5] hover:border-white/30 focus:border-[#F5B942]'
         }`}
       >
-        <span className="truncate">{value}</span>
+        <span className={`truncate ${!value ? 'text-[#7A7A7A]' : 'text-[#F5F5F5]'}`}>
+          {value || placeholder}
+        </span>
         <ChevronDown
           aria-hidden="true"
           className={`h-4 w-4 shrink-0 transition-transform duration-200 ${

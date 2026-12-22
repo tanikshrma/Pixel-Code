@@ -1,31 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
-  buildWhatsAppUrl,
   formatEnquiryBrief,
   type EnquiryPayload,
+  DEFAULT_SERVICE_BUDGETS,
 } from '@/lib/studio-config';
 import { sendEnquiryEmails } from '@/lib/email-service';
+import { recordEnquiry, getDynamicServiceBudgets } from '@/lib/cms';
 
 const PHONE_RE = /^[+\d\s()-]{8,20}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-const ALLOWED_PROJECT_TYPES = [
-  'Website Design',
-  'Website Development',
-  'WordPress Development',
-  'E-commerce Solutions',
-  'Landing Page Design',
-  'Responsive Website Design',
-  'Website Redesign',
-];
-
-const ALLOWED_BUDGETS = [
-  'Under $1,000',
-  '$1,000 – $2,500',
-  '$2,500 – $5,000',
-  '$5,000+',
-  'Not sure yet',
-];
 
 function clean(value: unknown, maxLen: number): string {
   if (typeof value !== 'string') return '';
@@ -48,8 +31,8 @@ export async function POST(req: NextRequest) {
     email: clean(body.email, 160).toLowerCase(),
     phone: clean(body.phone, 40),
     businessName: clean(body.businessName, 140),
-    projectType: clean(body.projectType, 80),
-    budgetRange: clean(body.budgetRange, 80),
+    projectType: clean(body.projectType, 100),
+    budgetRange: clean(body.budgetRange, 100),
     projectDetails: clean(body.projectDetails, 2500),
   };
 
@@ -63,17 +46,35 @@ export async function POST(req: NextRequest) {
   }
   const digits = payload.phone.replace(/\D/g, '');
   if (!PHONE_RE.test(payload.phone) || digits.length < 8 || digits.length > 15) {
-    fieldErrors.phone = 'Please enter a valid phone or WhatsApp number.';
+    fieldErrors.phone = 'Please enter a valid contact phone number.';
   }
-  if (!ALLOWED_PROJECT_TYPES.includes(payload.projectType)) {
-    fieldErrors.projectType = 'Please select a project type.';
+  if (!payload.projectType) {
+    fieldErrors.projectType = 'Please select a service / project type.';
   }
-  if (!ALLOWED_BUDGETS.includes(payload.budgetRange)) {
-    fieldErrors.budgetRange = 'Please select an estimated budget range.';
+  if (!payload.budgetRange) {
+    fieldErrors.budgetRange = 'Please select a budget range.';
   }
   if (payload.projectDetails.length < 15) {
     fieldErrors.projectDetails =
       'Please share at least a short sentence about your project (15+ characters).';
+  }
+
+  // Validate budget belongs to selected service
+  let serviceBudgets: Record<string, string[]> = DEFAULT_SERVICE_BUDGETS;
+  try {
+    const dynamicBudgets = await getDynamicServiceBudgets();
+    if (Object.keys(dynamicBudgets).length > 0) {
+      serviceBudgets = dynamicBudgets;
+    }
+  } catch (err) {
+    console.warn('[ContactAPI] Error fetching dynamic budgets:', err);
+  }
+
+  const allowedForService = serviceBudgets[payload.projectType];
+  if (allowedForService && allowedForService.length > 0) {
+    if (!allowedForService.includes(payload.budgetRange)) {
+      fieldErrors.budgetRange = `Please select an estimated budget for ${payload.projectType}.`;
+    }
   }
 
   if (Object.keys(fieldErrors).length > 0) {
@@ -87,13 +88,29 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const formattedBrief = formatEnquiryBrief(payload);
-  const whatsappUrl = buildWhatsAppUrl(payload);
+  // 1. Store in CMS database for Admin Dashboard
+  let savedEnquiryId = '';
+  try {
+    const saved = await recordEnquiry({
+      name: payload.name,
+      email: payload.email,
+      phone: payload.phone,
+      businessName: payload.businessName,
+      projectType: payload.projectType,
+      budgetRange: payload.budgetRange,
+      projectDetails: payload.projectDetails,
+    });
+    savedEnquiryId = saved.id;
+  } catch (cmsErr) {
+    console.error('[ContactAPI] Failed to record enquiry in CMS:', cmsErr);
+  }
 
-  // Send notification email to studio owner and confirmation to client
+  const formattedBrief = formatEnquiryBrief(payload);
+
+  // 2. Send email notification to studio owner and confirmation to client
   const emailResult = await sendEnquiryEmails(payload);
 
-  // Forward to an optional server webhook if configured
+  // 3. Optional webhook if configured
   const webhookUrl = process.env.CONTACT_WEBHOOK_URL;
   if (webhookUrl && /^https:\/\//i.test(webhookUrl)) {
     try {
@@ -102,6 +119,7 @@ export async function POST(req: NextRequest) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...payload,
+          enquiryId: savedEnquiryId,
           formattedBrief,
           emailDelivery: emailResult,
           receivedAt: new Date().toISOString(),
@@ -112,27 +130,12 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  if (emailResult.success) {
-    return NextResponse.json({
-      ok: true,
-      delivery: 'sent',
-      emailStatus: emailResult.simulated ? 'simulated' : 'delivered',
-      ownerEmail: emailResult.ownerEmail,
-      clientEmail: emailResult.clientEmail,
-      whatsappUrl,
-      brief: formattedBrief,
-      message: `Thank you, ${payload.name}! Your enquiry has been received. A confirmation email has been sent to ${payload.email}, and we will get back to you within 24 hours.`,
-    });
-  }
-
-  // Fallback if SMTP fails: inquiry is safe and ready to send via WhatsApp
   return NextResponse.json({
     ok: true,
-    delivery: 'whatsapp_ready',
-    emailStatus: 'failed',
-    brief: formattedBrief,
-    whatsappUrl,
-    message:
-      'Your enquiry has been formatted and ready. Tap below to send your pre-filled brief directly to Pixel & Code on WhatsApp.',
+    delivery: 'sent',
+    enquiryId: savedEnquiryId,
+    emailStatus: emailResult.success ? (emailResult.simulated ? 'simulated' : 'delivered') : 'logged',
+    clientEmail: payload.email,
+    message: `Thank you, ${payload.name}! Your enquiry has been received. A confirmation has been sent to ${payload.email}, and Tanik Sharma will review your brief within 24 hours.`,
   });
 }

@@ -3,11 +3,11 @@ import {
   ArrowUpRight,
   Facebook,
   Instagram,
-  MessageCircle,
-  Radio,
+  Mail,
+  Phone,
 } from 'lucide-react';
 import BrandMark from '@/components/BrandMark';
-import { buildWhatsAppUrl, STUDIO_CONFIG } from '@/lib/studio-config';
+import { STUDIO_CONFIG } from '@/lib/studio-config';
 
 const FOOTER_LINKS = [
   { label: 'Home', href: '/' },
@@ -15,6 +15,7 @@ const FOOTER_LINKS = [
   { label: 'Services', href: '/services' },
   { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
+  { label: 'Admin CMS', href: '/admin' },
 ];
 
 const SOCIAL_LINKS = [
@@ -31,16 +32,14 @@ const SOCIAL_LINKS = [
     hoverClass: 'hover:border-[#F5B942]/60 hover:text-[#F5B942]',
   },
   {
-    label: 'WhatsApp Channel',
-    href: STUDIO_CONFIG.whatsappChannelUrl,
-    icon: Radio,
-    hoverClass: 'hover:border-[#25D366]/60 hover:text-[#25D366]',
+    label: 'Email Us',
+    href: `mailto:${STUDIO_CONFIG.email}`,
+    icon: Mail,
+    hoverClass: 'hover:border-[#F5B942]/60 hover:text-[#F5B942]',
   },
 ];
 
 export default function Footer() {
-  const whatsappUrl = buildWhatsAppUrl();
-
   return (
     <footer className="border-t border-white/10 bg-[#0B0B0B]">
       <div className="mx-auto max-w-7xl px-4 pt-14 pb-28 sm:px-6 sm:pb-16 lg:px-10 lg:py-16">
@@ -54,18 +53,28 @@ export default function Footer() {
               Independent creative web studio designing and building modern,
               responsive websites for businesses, events, and growing brands.
             </p>
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-5 inline-flex min-h-[42px] items-center gap-2.5 border border-white/15 bg-[#111111] px-4 py-2 font-mono text-[13px] text-[#E5E5E5] transition-colors hover:border-[#25D366] hover:text-[#25D366] tabular-nums"
-            >
-              <MessageCircle
-                className="h-4 w-4 text-[#25D366]"
-                aria-hidden="true"
-              />
-              <span>{STUDIO_CONFIG.whatsappDisplay}</span>
-            </a>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <a
+                href={STUDIO_CONFIG.phoneTel}
+                className="inline-flex min-h-[42px] items-center gap-2.5 border border-white/15 bg-[#111111] px-4 py-2 font-mono text-[13px] text-[#E5E5E5] transition-colors hover:border-[#F5B942] hover:text-[#F5B942] tabular-nums"
+              >
+                <Phone
+                  className="h-3.5 w-3.5 text-[#F5B942]"
+                  aria-hidden="true"
+                />
+                <span>{STUDIO_CONFIG.phoneDisplay}</span>
+              </a>
+              <a
+                href={`mailto:${STUDIO_CONFIG.email}`}
+                className="inline-flex min-h-[42px] items-center gap-2.5 border border-white/15 bg-[#111111] px-4 py-2 text-[13px] text-[#E5E5E5] transition-colors hover:border-[#F5B942] hover:text-[#F5B942]"
+              >
+                <Mail
+                  className="h-3.5 w-3.5 text-[#F5B942]"
+                  aria-hidden="true"
+                />
+                <span>{STUDIO_CONFIG.email}</span>
+              </a>
+            </div>
           </div>
 
           {/* Pages Column */}
@@ -101,12 +110,12 @@ export default function Footer() {
                   <a
                     key={social.label}
                     href={social.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    target={social.href.startsWith('http') ? '_blank' : undefined}
+                    rel={social.href.startsWith('http') ? 'noopener noreferrer' : undefined}
                     className={`group flex min-h-[44px] items-center justify-between border border-white/10 bg-[#111111] px-4 py-2.5 text-[13.5px] font-medium text-[#E5E5E5] transition-colors ${social.hoverClass}`}
                   >
                     <span className="inline-flex items-center gap-3">
-                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <Icon className="h-4 w-4 shrink-0 text-[#F5B942]" aria-hidden="true" />
                       <span>{social.label}</span>
                     </span>
                     <ArrowUpRight

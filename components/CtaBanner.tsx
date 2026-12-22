@@ -1,7 +1,7 @@
 import Link from 'next/link';
-import { ArrowRight, MessageCircle } from 'lucide-react';
+import { ArrowRight, Phone } from 'lucide-react';
 import Reveal from '@/components/Reveal';
-import { buildWhatsAppUrl } from '@/lib/studio-config';
+import { STUDIO_CONFIG } from '@/lib/studio-config';
 
 interface CtaBannerProps {
   eyebrow?: string;
@@ -10,7 +10,8 @@ interface CtaBannerProps {
   description?: string;
   primaryLabel?: string;
   primaryHref?: string;
-  showWhatsApp?: boolean;
+  secondaryLabel?: string;
+  secondaryHref?: string;
   surface?: 'canvas' | 'surface';
 }
 
@@ -21,11 +22,11 @@ export default function CtaBanner({
   description = 'Tell us about your website goals, timeline, or idea. We respond directly within 24 hours with a clear next step.',
   primaryLabel = 'Start Your Project',
   primaryHref = '/contact',
-  showWhatsApp = true,
+  secondaryLabel = STUDIO_CONFIG.phoneDisplay,
+  secondaryHref = STUDIO_CONFIG.phoneTel,
   surface = 'surface',
 }: CtaBannerProps) {
   const bgClass = surface === 'surface' ? 'bg-[#111111]' : 'bg-[#0B0B0B]';
-  const whatsappUrl = buildWhatsAppUrl();
 
   return (
     <section
@@ -63,15 +64,13 @@ export default function CtaBanner({
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
 
-                {showWhatsApp ? (
+                {secondaryHref ? (
                   <a
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 border border-white/20 bg-transparent px-6 py-3.5 text-[14px] font-medium text-[#F5F5F5] whitespace-nowrap transition-colors duration-200 hover:border-[#25D366] hover:text-[#25D366] sm:w-auto"
+                    href={secondaryHref}
+                    className="inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 border border-white/20 bg-transparent px-6 py-3.5 text-[14px] font-medium text-[#F5F5F5] whitespace-nowrap transition-colors duration-200 hover:border-[#F5B942] hover:text-[#F5B942] sm:w-auto"
                   >
-                    <MessageCircle className="h-4 w-4 text-[#25D366]" aria-hidden="true" />
-                    <span>WhatsApp Us</span>
+                    <Phone className="h-4 w-4 text-[#F5B942]" aria-hidden="true" />
+                    <span>{secondaryLabel}</span>
                   </a>
                 ) : null}
               </div>

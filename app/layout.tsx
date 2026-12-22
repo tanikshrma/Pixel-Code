@@ -98,20 +98,19 @@ const structuredData = {
   name: STUDIO_CONFIG.name,
   description: SITE_DESCRIPTION,
   url: STUDIO_CONFIG.siteUrl,
-  telephone: STUDIO_CONFIG.whatsappDisplay,
+  telephone: STUDIO_CONFIG.phoneDisplay,
   slogan: STUDIO_CONFIG.tagline,
   logo: `${STUDIO_CONFIG.siteUrl}/images/Logo.jpeg`,
   image: `${STUDIO_CONFIG.siteUrl}/images/hero_studio_visual_1797694259883.jpg`,
   sameAs: [
     STUDIO_CONFIG.instagramUrl,
     STUDIO_CONFIG.facebookUrl,
-    STUDIO_CONFIG.whatsappChannelUrl,
   ],
   contactPoint: {
     '@type': 'ContactPoint',
-    telephone: STUDIO_CONFIG.whatsappDisplay,
+    telephone: STUDIO_CONFIG.phoneDisplay,
     contactType: 'customer service',
-    url: STUDIO_CONFIG.whatsappBaseUrl,
+    email: STUDIO_CONFIG.email,
   },
 };
 

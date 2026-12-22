@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Clock, MessageCircle, ShieldCheck } from 'lucide-react';
+import { Clock, Phone, ShieldCheck } from 'lucide-react';
 import { STUDIO_CONFIG } from '@/lib/studio-config';
 import Navbar from '@/components/Navbar';
 import PageHeader from '@/components/PageHeader';
@@ -10,14 +10,14 @@ import Footer from '@/components/Footer';
 export const metadata: Metadata = {
   title: 'Contact — Pixel & Code',
   description:
-    'Start your website project with Pixel & Code. Submit a project inquiry online or chat directly on WhatsApp at +91 98822 19766.',
+    'Start your website project with Pixel & Code. Submit a project inquiry online or call us directly at +91 98822 19766.',
   alternates: {
     canonical: '/contact',
   },
   openGraph: {
     title: 'Contact — Pixel & Code',
     description:
-      'Start your website project with Pixel & Code. Submit a project inquiry online or chat directly on WhatsApp at +91 98822 19766.',
+      'Start your website project with Pixel & Code. Submit a project inquiry online or call us directly at +91 98822 19766.',
     url: '/contact',
     type: 'website',
   },
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Contact — Pixel & Code',
     description:
-      'Start your website project with Pixel & Code. Submit a project inquiry online or chat directly on WhatsApp at +91 98822 19766.',
+      'Start your website project with Pixel & Code. Submit a project inquiry online or call us directly at +91 98822 19766.',
   },
 };
 
@@ -41,9 +41,9 @@ const INQUIRY_HIGHLIGHTS = [
       'Every project brief is reviewed personally with a thoughtful reply within one business day.',
   },
   {
-    icon: MessageCircle,
-    title: 'Direct WhatsApp Access',
-    description: `Prefer a quick conversation? Reach us directly on WhatsApp at ${STUDIO_CONFIG.whatsappDisplay}.`,
+    icon: Phone,
+    title: 'Direct Phone Access',
+    description: `Prefer a quick conversation? Speak with us directly at ${STUDIO_CONFIG.phoneDisplay}.`,
   },
   {
     icon: ShieldCheck,
@@ -64,7 +64,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
           eyebrow="Contact & Inquiries"
           title="Let's Talk About"
           accent="Your Next Website."
-          description="Share your project requirements using the inquiry form below, or reach out directly on WhatsApp for a fast conversation with Pixel & Code."
+          description="Share your project requirements using the inquiry form below, or call us directly for a fast conversation about your goals."
         />
 
         {/* Business Inquiry Highlights Strip */}

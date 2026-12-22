@@ -9,13 +9,13 @@ import {
   ArrowUpRight,
   Facebook,
   Instagram,
+  Mail,
   Menu,
-  MessageCircle,
-  Radio,
+  Phone,
   X,
 } from 'lucide-react';
 import BrandMark from '@/components/BrandMark';
-import { buildWhatsAppUrl, STUDIO_CONFIG } from '@/lib/studio-config';
+import { STUDIO_CONFIG } from '@/lib/studio-config';
 
 const NAV_ITEMS = [
   { label: 'Home', href: '/', index: '01' },
@@ -37,7 +37,6 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [openForPath, setOpenForPath] = useState<string | null>(null);
   const mobileOpen = openForPath === pathname;
-  const directWhatsAppUrl = buildWhatsAppUrl();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -264,17 +263,15 @@ export default function Navbar() {
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <a
-                  href={directWhatsAppUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={STUDIO_CONFIG.phoneTel}
                   onClick={() => setOpenForPath(null)}
-                  className="inline-flex min-h-[50px] items-center justify-center gap-2 border border-[#25D366]/40 bg-[#0B0B0B] px-5 py-3 text-[14px] font-medium text-[#E5E5E5] transition-colors hover:border-[#25D366] hover:text-[#25D366]"
+                  className="inline-flex min-h-[50px] items-center justify-center gap-2 border border-[#F5B942]/40 bg-[#0B0B0B] px-5 py-3 text-[14px] font-medium text-[#E5E5E5] transition-colors hover:border-[#F5B942] hover:text-[#F5B942]"
                 >
-                  <MessageCircle
-                    className="h-4 w-4 text-[#25D366]"
+                  <Phone
+                    className="h-4 w-4 text-[#F5B942]"
                     aria-hidden="true"
                   />
-                  <span>{STUDIO_CONFIG.whatsappDisplay}</span>
+                  <span>{STUDIO_CONFIG.phoneDisplay}</span>
                 </a>
               </div>
 
@@ -283,6 +280,13 @@ export default function Navbar() {
                   Connect
                 </span>
                 <div className="flex flex-wrap items-center gap-4 text-[13px] text-[#D4D4D4]">
+                  <a
+                    href={`mailto:${STUDIO_CONFIG.email}`}
+                    className="inline-flex items-center gap-1.5 transition-colors hover:text-[#F5B942]"
+                  >
+                    <Mail className="h-3.5 w-3.5 text-[#F5B942]" aria-hidden="true" />
+                    <span>Email Us</span>
+                  </a>
                   <a
                     href={STUDIO_CONFIG.instagramUrl}
                     target="_blank"
@@ -301,16 +305,6 @@ export default function Navbar() {
                   >
                     <Facebook className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Facebook</span>
-                    <ArrowUpRight className="h-3 w-3 text-[#666666]" aria-hidden="true" />
-                  </a>
-                  <a
-                    href={STUDIO_CONFIG.whatsappChannelUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 transition-colors hover:text-[#25D366]"
-                  >
-                    <Radio className="h-3.5 w-3.5 text-[#25D366]" aria-hidden="true" />
-                    <span>WA Channel</span>
                     <ArrowUpRight className="h-3 w-3 text-[#666666]" aria-hidden="true" />
                   </a>
                 </div>
