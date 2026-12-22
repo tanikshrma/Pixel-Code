@@ -1,100 +1,109 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, Save, Sliders } from 'lucide-react';
 import type { CmsPages } from '@/lib/cms';
+import {
+  BTN_PRIMARY,
+  INPUT_CLASS,
+  LABEL_CLASS,
+  ToggleSwitch,
+} from './AdminPrimitives';
 
 interface AdminPagesProps {
   pages: CmsPages;
   onSavePages: (pages: CmsPages) => Promise<void>;
 }
 
+const HOME_SECTION_LABELS: Array<{ key: string; label: string; hint: string }> = [
+  { key: 'hero', label: 'Hero banner', hint: 'Main headline, description, and primary buttons' },
+  { key: 'stats', label: 'Studio metrics', hint: 'Horizontal highlight numbers under the hero' },
+  { key: 'featuredWork', label: 'Featured work', hint: 'Curated showcase projects on the homepage' },
+  { key: 'services', label: 'Services overview', hint: 'Summary grid of your six core offerings' },
+  { key: 'commitments', label: 'Why work with us', hint: 'Direct collaboration and trust points' },
+  { key: 'process', label: 'Working process', hint: 'Four-step project delivery workflow' },
+  { key: 'cta', label: 'Bottom call to action', hint: 'Final contact invitation banner' },
+];
+
 export default function AdminPages({ pages, onSavePages }: AdminPagesProps) {
-  const [activeSubTab, setActiveSubTab] = useState<'home' | 'about' | 'contact'>('home');
+  const [activeTab, setActiveTab] = useState<'home' | 'about' | 'contact'>('home');
   const [state, setState] = useState<CmsPages>(pages);
   const [saving, setSaving] = useState(false);
-  const [savedSuccess, setSavedSuccess] = useState(false);
 
   const handleSave = async () => {
     setSaving(true);
-    setSavedSuccess(false);
     await onSavePages(state);
     setSaving(false);
-    setSavedSuccess(true);
-    setTimeout(() => setSavedSuccess(false), 2500);
   };
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-[900px] px-5 py-7 sm:px-8 sm:py-8">
       {/* Header */}
-      <div className="border border-white/10 bg-[#111111] p-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F5B942]">
-              <Sliders className="h-3.5 w-3.5" />
-              <span>Page Content Editor</span>
-            </div>
-            <h1 className="mt-1 font-display text-[22px] font-semibold text-[#F5F5F5]">
-              Website Copy &amp; Section Visibility
-            </h1>
-            <p className="text-[13px] text-[#A1A1A1]">
-              Edit hero headlines, company mission, stats, and visibility toggles across public pages.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3">
-            {savedSuccess && (
-              <span className="flex items-center gap-1.5 text-[12px] text-emerald-400 font-mono">
-                <Check className="h-4 w-4" />
-                <span>Saved to CMS!</span>
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={saving}
-              className="inline-flex cursor-pointer items-center gap-2 bg-[#F5B942] px-5 py-2 text-[13px] font-semibold text-[#0B0B0B] hover:bg-[#F7C966] transition-colors disabled:opacity-60"
-            >
-              <Save className="h-4 w-4" />
-              <span>{saving ? 'Saving...' : 'Save All Changes'}</span>
-            </button>
-          </div>
+      <div className="flex flex-col justify-between gap-4 pb-6 sm:flex-row sm:items-end">
+        <div>
+          <h1 className="font-display text-[26px] font-semibold tracking-[-0.02em] text-[#EDEDEF]">
+            Pages
+          </h1>
+          <p className="mt-1 text-[14px] text-[#8E8E93]">
+            Update headings, studio copy, and visible sections across your site.
+          </p>
         </div>
+
+        <button
+          type="button"
+          disabled={saving}
+          onClick={handleSave}
+          className={BTN_PRIMARY}
+        >
+          {saving ? 'Saving...' : 'Save changes'}
+        </button>
       </div>
 
-      {/* Sub Tabs */}
-      <div className="flex gap-2 border-b border-white/10 pb-3">
-        {(['home', 'about', 'contact'] as const).map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            onClick={() => setActiveSubTab(tab)}
-            className={`px-4 py-2 text-[13px] font-medium border uppercase tracking-wider font-mono transition-colors cursor-pointer ${
-              activeSubTab === tab
-                ? 'border-[#F5B942] bg-[#161616] text-[#F5B942]'
-                : 'border-white/10 bg-[#111111] text-[#A1A1A1] hover:text-[#F5F5F5]'
-            }`}
-          >
-            {tab === 'home'
-              ? 'Home Page (/)'
-              : tab === 'about'
-              ? 'About Page (/about)'
-              : 'Contact Page (/contact)'}
-          </button>
-        ))}
+      {/* Segmented Page Tabs */}
+      <div className="flex items-center gap-1 border-y border-white/[0.07] py-2.5">
+        {(
+          [
+            { id: 'home', label: 'Home' },
+            { id: 'about', label: 'About' },
+            { id: 'contact', label: 'Contact' },
+          ] as const
+        ).map((tab) => {
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`h-8 cursor-pointer rounded-[6px] px-3 text-[13px] font-medium transition-colors ${
+                active
+                  ? 'bg-white/[0.09] text-[#EDEDEF]'
+                  : 'text-[#8E8E93] hover:bg-white/[0.04] hover:text-[#D4D4D8]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
 
       {/* Home Editor */}
-      {activeSubTab === 'home' && (
-        <div className="space-y-6">
-          <div className="border border-white/10 bg-[#111111] p-6 space-y-4">
-            <h2 className="font-display text-[16px] font-semibold text-[#F5F5F5] border-b border-white/10 pb-3">
-              Home Hero Section
-            </h2>
+      {activeTab === 'home' ? (
+        <div className="mt-8 space-y-10">
+          <section className="space-y-5">
+            <div>
+              <h2 className="font-display text-[15px] font-semibold text-[#EDEDEF]">
+                Hero content
+              </h2>
+              <p className="mt-0.5 text-[13px] text-[#8E8E93]">
+                First impression shown at the top of the home page.
+              </p>
+            </div>
 
             <div>
-              <label className="block text-[12px] text-[#A1A1A1]">Eyebrow Label</label>
+              <label htmlFor="home-eyebrow" className={LABEL_CLASS}>
+                Eyebrow
+              </label>
               <input
+                id="home-eyebrow"
                 type="text"
                 value={state.home?.hero?.eyebrow || ''}
                 onChange={(e) =>
@@ -106,16 +115,17 @@ export default function AdminPages({ pages, onSavePages }: AdminPagesProps) {
                     },
                   })
                 }
-                className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+                className={INPUT_CLASS}
               />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-[12px] text-[#A1A1A1]">
-                  Headline (White Text)
+                <label htmlFor="home-title-start" className={LABEL_CLASS}>
+                  Headline start
                 </label>
                 <input
+                  id="home-title-start"
                   type="text"
                   value={state.home?.hero?.titleStart || ''}
                   onChange={(e) =>
@@ -127,15 +137,15 @@ export default function AdminPages({ pages, onSavePages }: AdminPagesProps) {
                       },
                     })
                   }
-                  className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+                  className={INPUT_CLASS}
                 />
               </div>
-
               <div>
-                <label className="block text-[12px] text-[#A1A1A1]">
-                  Headline Highlight (Gold Text)
+                <label htmlFor="home-title-accent" className={LABEL_CLASS}>
+                  Headline accent
                 </label>
                 <input
+                  id="home-title-accent"
                   type="text"
                   value={state.home?.hero?.titleHighlight || ''}
                   onChange={(e) =>
@@ -150,16 +160,17 @@ export default function AdminPages({ pages, onSavePages }: AdminPagesProps) {
                       },
                     })
                   }
-                  className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+                  className={INPUT_CLASS}
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[12px] text-[#A1A1A1]">
-                Hero Subheading / Description
+              <label htmlFor="home-desc" className={LABEL_CLASS}>
+                Description
               </label>
               <textarea
+                id="home-desc"
                 rows={3}
                 value={state.home?.hero?.description || ''}
                 onChange={(e) =>
@@ -171,16 +182,17 @@ export default function AdminPages({ pages, onSavePages }: AdminPagesProps) {
                     },
                   })
                 }
-                className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+                className={`${INPUT_CLASS} resize-y`}
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-[12px] text-[#A1A1A1]">
-                  Primary CTA Label
+                <label htmlFor="home-cta-text" className={LABEL_CLASS}>
+                  Primary button label
                 </label>
                 <input
+                  id="home-cta-text"
                   type="text"
                   value={state.home?.hero?.primaryCtaText || ''}
                   onChange={(e) =>
@@ -195,14 +207,15 @@ export default function AdminPages({ pages, onSavePages }: AdminPagesProps) {
                       },
                     })
                   }
-                  className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+                  className={INPUT_CLASS}
                 />
               </div>
               <div>
-                <label className="block text-[12px] text-[#A1A1A1]">
-                  Primary CTA Link
+                <label htmlFor="home-cta-link" className={LABEL_CLASS}>
+                  Primary button link
                 </label>
                 <input
+                  id="home-cta-link"
                   type="text"
                   value={state.home?.hero?.primaryCtaLink || ''}
                   onChange={(e) =>
@@ -217,70 +230,123 @@ export default function AdminPages({ pages, onSavePages }: AdminPagesProps) {
                       },
                     })
                   }
-                  className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+                  className={`${INPUT_CLASS} font-mono text-[13px]`}
                 />
               </div>
             </div>
-          </div>
+          </section>
 
-          {/* Stats Editor */}
-          <div className="border border-white/10 bg-[#111111] p-6 space-y-4">
-            <h2 className="font-display text-[16px] font-semibold text-[#F5F5F5] border-b border-white/10 pb-3">
-              Homepage Statistics Counter
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* Metrics Strip */}
+          <section className="border-t border-white/[0.07] pt-9">
+            <div className="mb-4">
+              <h2 className="font-display text-[15px] font-semibold text-[#EDEDEF]">
+                Key statistics
+              </h2>
+              <p className="mt-0.5 text-[13px] text-[#8E8E93]">
+                Numbers displayed in the highlight row.
+              </p>
+            </div>
+            <div className="divide-y divide-white/[0.06] border-y border-white/[0.07]">
               {(state.home?.stats || []).map((stat, idx) => (
-                <div key={idx} className="border border-white/10 bg-[#0B0B0B] p-3.5">
-                  <label className="block text-[11px] font-mono text-[#7A7A7A] uppercase">
-                    Stat #{idx + 1} Label
-                  </label>
+                <div
+                  key={idx}
+                  className="grid grid-cols-1 gap-3 py-3 sm:grid-cols-[1fr_180px]"
+                >
                   <input
                     type="text"
+                    aria-label={`Stat ${idx + 1} label`}
                     value={stat.label}
                     onChange={(e) => {
                       const updated = [...state.home.stats];
-                      updated[idx].label = e.target.value;
+                      updated[idx] = { ...updated[idx], label: e.target.value };
                       setState({
                         ...state,
                         home: { ...state.home, stats: updated },
                       });
                     }}
-                    className="mt-1 w-full border border-white/15 bg-[#111111] px-2.5 py-1.5 text-[12.5px] text-[#F5F5F5]"
+                    className={INPUT_CLASS}
                   />
-                  <label className="block text-[11px] font-mono text-[#7A7A7A] uppercase mt-2">
-                    Value
-                  </label>
                   <input
                     type="text"
+                    aria-label={`Stat ${idx + 1} value`}
                     value={stat.value}
                     onChange={(e) => {
                       const updated = [...state.home.stats];
-                      updated[idx].value = e.target.value;
+                      updated[idx] = { ...updated[idx], value: e.target.value };
                       setState({
                         ...state,
                         home: { ...state.home, stats: updated },
                       });
                     }}
-                    className="mt-1 w-full border border-white/15 bg-[#111111] px-2.5 py-1.5 text-[12.5px] font-mono font-semibold text-[#F5B942]"
+                    className={`${INPUT_CLASS} font-mono tabular-nums text-[#F5B942]`}
                   />
                 </div>
               ))}
             </div>
-          </div>
+          </section>
+
+          {/* Section Visibility Toggles */}
+          <section className="border-t border-white/[0.07] pt-9">
+            <div className="mb-4">
+              <h2 className="font-display text-[15px] font-semibold text-[#EDEDEF]">
+                Section visibility
+              </h2>
+              <p className="mt-0.5 text-[13px] text-[#8E8E93]">
+                Control which sections are displayed on the homepage.
+              </p>
+            </div>
+
+            <div className="divide-y divide-white/[0.06] border-y border-white/[0.07]">
+              {HOME_SECTION_LABELS.map((sec) => {
+                const visible =
+                  state.home?.sectionsVisibility?.[sec.key] !== false;
+                return (
+                  <div
+                    key={sec.key}
+                    className="flex items-center justify-between gap-4 py-3.5"
+                  >
+                    <div>
+                      <div className="text-[13.5px] font-medium text-[#EDEDEF]">
+                        {sec.label}
+                      </div>
+                      <div className="text-[12.5px] text-[#71717A]">
+                        {sec.hint}
+                      </div>
+                    </div>
+                    <ToggleSwitch
+                      checked={visible}
+                      label={`Toggle ${sec.label}`}
+                      onChange={(next) =>
+                        setState({
+                          ...state,
+                          home: {
+                            ...state.home,
+                            sectionsVisibility: {
+                              ...(state.home.sectionsVisibility || {}),
+                              [sec.key]: next,
+                            },
+                          },
+                        })
+                      }
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </section>
         </div>
-      )}
+      ) : null}
 
       {/* About Editor */}
-      {activeSubTab === 'about' && (
-        <div className="border border-white/10 bg-[#111111] p-6 space-y-4">
-          <h2 className="font-display text-[16px] font-semibold text-[#F5F5F5] border-b border-white/10 pb-3">
-            About Page Content
-          </h2>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {activeTab === 'about' ? (
+        <div className="mt-8 space-y-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-[12px] text-[#A1A1A1]">Header Title</label>
+              <label htmlFor="about-title" className={LABEL_CLASS}>
+                Title
+              </label>
               <input
+                id="about-title"
                 type="text"
                 value={state.about?.title || ''}
                 onChange={(e) =>
@@ -289,12 +355,15 @@ export default function AdminPages({ pages, onSavePages }: AdminPagesProps) {
                     about: { ...state.about, title: e.target.value },
                   })
                 }
-                className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+                className={INPUT_CLASS}
               />
             </div>
             <div>
-              <label className="block text-[12px] text-[#A1A1A1]">Header Accent</label>
+              <label htmlFor="about-accent" className={LABEL_CLASS}>
+                Accent line
+              </label>
               <input
+                id="about-accent"
                 type="text"
                 value={state.about?.accent || ''}
                 onChange={(e) =>
@@ -303,14 +372,17 @@ export default function AdminPages({ pages, onSavePages }: AdminPagesProps) {
                     about: { ...state.about, accent: e.target.value },
                   })
                 }
-                className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+                className={INPUT_CLASS}
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[12px] text-[#A1A1A1]">Studio Introduction</label>
+            <label htmlFor="about-intro" className={LABEL_CLASS}>
+              Introduction
+            </label>
             <textarea
+              id="about-intro"
               rows={3}
               value={state.about?.intro || ''}
               onChange={(e) =>
@@ -319,13 +391,16 @@ export default function AdminPages({ pages, onSavePages }: AdminPagesProps) {
                   about: { ...state.about, intro: e.target.value },
                 })
               }
-              className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+              className={`${INPUT_CLASS} resize-y`}
             />
           </div>
 
           <div>
-            <label className="block text-[12px] text-[#A1A1A1]">Brand Story &amp; Origin</label>
+            <label htmlFor="about-story" className={LABEL_CLASS}>
+              Studio story
+            </label>
             <textarea
+              id="about-story"
               rows={4}
               value={state.about?.story || ''}
               onChange={(e) =>
@@ -334,13 +409,16 @@ export default function AdminPages({ pages, onSavePages }: AdminPagesProps) {
                   about: { ...state.about, story: e.target.value },
                 })
               }
-              className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+              className={`${INPUT_CLASS} resize-y`}
             />
           </div>
 
           <div>
-            <label className="block text-[12px] text-[#A1A1A1]">Our Mission</label>
+            <label htmlFor="about-mission" className={LABEL_CLASS}>
+              Mission statement
+            </label>
             <textarea
+              id="about-mission"
               rows={3}
               value={state.about?.mission || ''}
               onChange={(e) =>
@@ -349,23 +427,22 @@ export default function AdminPages({ pages, onSavePages }: AdminPagesProps) {
                   about: { ...state.about, mission: e.target.value },
                 })
               }
-              className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+              className={`${INPUT_CLASS} resize-y`}
             />
           </div>
         </div>
-      )}
+      ) : null}
 
       {/* Contact Editor */}
-      {activeSubTab === 'contact' && (
-        <div className="border border-white/10 bg-[#111111] p-6 space-y-4">
-          <h2 className="font-display text-[16px] font-semibold text-[#F5F5F5] border-b border-white/10 pb-3">
-            Contact Page Settings &amp; Info
-          </h2>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {activeTab === 'contact' ? (
+        <div className="mt-8 space-y-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-[12px] text-[#A1A1A1]">Contact Title</label>
+              <label htmlFor="contact-title" className={LABEL_CLASS}>
+                Title
+              </label>
               <input
+                id="contact-title"
                 type="text"
                 value={state.contact?.title || ''}
                 onChange={(e) =>
@@ -374,12 +451,15 @@ export default function AdminPages({ pages, onSavePages }: AdminPagesProps) {
                     contact: { ...state.contact, title: e.target.value },
                   })
                 }
-                className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+                className={INPUT_CLASS}
               />
             </div>
             <div>
-              <label className="block text-[12px] text-[#A1A1A1]">Contact Accent</label>
+              <label htmlFor="contact-accent" className={LABEL_CLASS}>
+                Accent line
+              </label>
               <input
+                id="contact-accent"
                 type="text"
                 value={state.contact?.accent || ''}
                 onChange={(e) =>
@@ -388,15 +468,18 @@ export default function AdminPages({ pages, onSavePages }: AdminPagesProps) {
                     contact: { ...state.contact, accent: e.target.value },
                   })
                 }
-                className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+                className={INPUT_CLASS}
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[12px] text-[#A1A1A1]">Description</label>
+            <label htmlFor="contact-desc" className={LABEL_CLASS}>
+              Description
+            </label>
             <textarea
-              rows={2}
+              id="contact-desc"
+              rows={3}
               value={state.contact?.description || ''}
               onChange={(e) =>
                 setState({
@@ -404,14 +487,17 @@ export default function AdminPages({ pages, onSavePages }: AdminPagesProps) {
                   contact: { ...state.contact, description: e.target.value },
                 })
               }
-              className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+              className={`${INPUT_CLASS} resize-y`}
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-[12px] text-[#A1A1A1]">Phone Display</label>
+              <label htmlFor="contact-phone" className={LABEL_CLASS}>
+                Phone number
+              </label>
               <input
+                id="contact-phone"
                 type="text"
                 value={state.contact?.phone || ''}
                 onChange={(e) =>
@@ -420,12 +506,15 @@ export default function AdminPages({ pages, onSavePages }: AdminPagesProps) {
                     contact: { ...state.contact, phone: e.target.value },
                   })
                 }
-                className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+                className={`${INPUT_CLASS} font-mono tabular-nums`}
               />
             </div>
             <div>
-              <label className="block text-[12px] text-[#A1A1A1]">Email Address</label>
+              <label htmlFor="contact-email" className={LABEL_CLASS}>
+                Email address
+              </label>
               <input
+                id="contact-email"
                 type="email"
                 value={state.contact?.email || ''}
                 onChange={(e) =>
@@ -434,12 +523,12 @@ export default function AdminPages({ pages, onSavePages }: AdminPagesProps) {
                     contact: { ...state.contact, email: e.target.value },
                   })
                 }
-                className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+                className={INPUT_CLASS}
               />
             </div>
           </div>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

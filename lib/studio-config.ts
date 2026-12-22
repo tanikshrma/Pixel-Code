@@ -9,9 +9,9 @@ export const STUDIO_CONFIG = {
   phoneDisplay: '+91 98822 19766',
   phoneTel: 'tel:+919882219766',
   phoneRaw: '9882219766',
-  email: 'taniksharma2000@gmail.com',
+  email: 'studio.pixelncode@gmail.com',
   notificationEmail:
-    process.env.STUDIO_NOTIFICATION_EMAIL || 'taniksharma2000@gmail.com',
+    process.env.STUDIO_NOTIFICATION_EMAIL || 'studio.pixelncode@gmail.com',
   instagramUrl:
     'https://www.instagram.com/pixelcode.me?bqrl=MXgwYzgybzNhaHFnYw==',
   facebookUrl: 'https://www.facebook.com/share/1KEJ3YejJH/',

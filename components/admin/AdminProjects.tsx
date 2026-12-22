@@ -1,18 +1,25 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import {
-  Edit,
   ExternalLink,
-  Eye,
-  EyeOff,
-  FolderGit2,
+  Image as ImageIcon,
+  LayoutGrid,
+  List,
   Plus,
-  Save,
-  Trash2,
+  Search,
   X,
 } from 'lucide-react';
 import type { CmsProject } from '@/lib/cms';
+import {
+  BTN_PRIMARY,
+  BTN_SECONDARY,
+  ConfirmDeleteButton,
+  INPUT_CLASS,
+  LABEL_CLASS,
+  ToggleSwitch,
+} from './AdminPrimitives';
 
 interface AdminProjectsProps {
   projects: CmsProject[];
@@ -20,362 +27,636 @@ interface AdminProjectsProps {
   onDeleteProject: (id: string) => Promise<void>;
 }
 
+interface MediaOption {
+  name: string;
+  path: string;
+}
+
 export default function AdminProjects({
   projects,
   onSaveProject,
   onDeleteProject,
 }: AdminProjectsProps) {
-  const [editingProject, setEditingProject] = useState<CmsProject | null>(null);
-  const [isCreating, setIsCreating] = useState(false);
-  const [filterCategory, setFilterCategory] = useState('All');
+  const [viewMode, setViewMode] = useState<'table' | 'grid'>('table');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('All');
+  const [editing, setEditing] = useState<CmsProject | null>(null);
+  const [isNew, setIsNew] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [showMediaPicker, setShowMediaPicker] = useState(false);
+  const [mediaOptions, setMediaOptions] = useState<MediaOption[]>([]);
 
-  const categories = ['All', ...Array.from(new Set(projects.map((p) => p.category)))];
+  const categories = [
+    'All',
+    ...Array.from(new Set(projects.map((p) => p.filterGroup || p.category).filter(Boolean))),
+  ];
 
-  const filtered = projects.filter(
-    (p) => filterCategory === 'All' || p.category === filterCategory
-  );
+  const sorted = [...projects].sort((a, b) => (a.order || 0) - (b.order || 0));
 
-  const handleStartCreate = () => {
+  const filtered = sorted.filter((p) => {
+    const group = p.filterGroup || p.category;
+    const matchesCat = categoryFilter === 'All' || group === categoryFilter;
+    const q = searchTerm.toLowerCase().trim();
+    const matchesSearch =
+      !q ||
+      p.title.toLowerCase().includes(q) ||
+      (p.clientBrand && p.clientBrand.toLowerCase().includes(q)) ||
+      (p.domain && p.domain.toLowerCase().includes(q));
+    return matchesCat && matchesSearch;
+  });
+
+  useEffect(() => {
+    if (!showMediaPicker || mediaOptions.length > 0) return;
+    let active = true;
+    fetch('/api/admin/media')
+      .then((r) => r.json())
+      .then((d) => {
+        if (active && d.ok && Array.isArray(d.media)) {
+          setMediaOptions(d.media);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [showMediaPicker, mediaOptions.length]);
+
+  const handleNew = () => {
     const nextIndex = String(projects.length + 1).padStart(2, '0');
-    setEditingProject({
+    setEditing({
       id: `proj-${Date.now()}`,
-      slug: `new-project-${Date.now()}`,
+      slug: '',
       index: nextIndex,
       title: '',
-      category: 'Website Design & Development',
+      category: 'Event & Campaign Websites',
       filterGroup: 'Event & Campaign',
       clientBrand: '',
       isFelixPlaza: false,
       shortDescription: '',
       overview: '',
-      focusAreas: ['Responsive Design', 'Custom Frontend', 'Speed Optimization'],
-      deliverables: ['Design System', 'Next.js Build', 'SEO Setup'],
-      liveUrl: 'https://',
+      focusAreas: [],
+      deliverables: ['Design System', 'Responsive Build', 'Deployment'],
+      liveUrl: '',
       domain: '',
       screenshotSlotPath: '',
+      imageSrc: '/images/hero_studio_visual_1797694259883.jpg',
       accentTone: '#F5B942',
       visualTheme: 'custom',
       order: projects.length + 1,
       published: true,
     });
-    setIsCreating(true);
+    setIsNew(true);
+    setShowMediaPicker(false);
   };
 
   const handleSave = async () => {
-    if (!editingProject || !editingProject.title.trim()) return;
+    if (!editing || !editing.title.trim()) return;
     setSaving(true);
-    await onSaveProject(editingProject);
+    const cleaned: CmsProject = {
+      ...editing,
+      slug:
+        editing.slug ||
+        editing.title
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/(^-|-$)/g, ''),
+      liveUrl: editing.liveUrl?.trim() ? editing.liveUrl.trim() : null,
+    };
+    await onSaveProject(cleaned);
     setSaving(false);
-    setEditingProject(null);
-    setIsCreating(false);
+    setEditing(null);
+    setIsNew(false);
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header & Controls */}
-      <div className="border border-white/10 bg-[#111111] p-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F5B942]">
-              <FolderGit2 className="h-3.5 w-3.5" />
-              <span>Portfolio Management</span>
-            </div>
-            <h1 className="mt-1 font-display text-[22px] font-semibold text-[#F5F5F5]">
-              Our Work Projects ({projects.length})
-            </h1>
-            <p className="text-[13px] text-[#A1A1A1]">
-              Manage live case studies, client names, category tags, and verified live URLs.
-            </p>
+    <div className="mx-auto max-w-[1200px] px-5 py-7 sm:px-8 sm:py-8">
+      {/* Header */}
+      <div className="flex flex-col justify-between gap-4 pb-6 sm:flex-row sm:items-end">
+        <div>
+          <h1 className="font-display text-[26px] font-semibold tracking-[-0.02em] text-[#EDEDEF]">
+            Our Work
+          </h1>
+          <p className="mt-1 text-[14px] text-[#8E8E93]">
+            {projects.filter((p) => p.published !== false).length} published of{' '}
+            {projects.length} portfolio projects.
+          </p>
+        </div>
+
+        <button type="button" onClick={handleNew} className={BTN_PRIMARY}>
+          <Plus className="h-4 w-4" />
+          <span>New project</span>
+        </button>
+      </div>
+
+      {/* Filter & View Bar */}
+      <div className="flex flex-col gap-3 border-y border-white/[0.07] py-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className="flex items-center gap-1 overflow-x-auto pb-0.5 xl:pb-0">
+          {categories.map((cat) => {
+            const active = categoryFilter === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategoryFilter(cat)}
+                className={`h-8 shrink-0 cursor-pointer rounded-[6px] px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
+                  active
+                    ? 'bg-white/[0.09] text-[#EDEDEF]'
+                    : 'text-[#8E8E93] hover:bg-white/[0.04] hover:text-[#D4D4D8]'
+                }`}
+              >
+                {cat}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <div className="relative min-w-[190px] flex-1 sm:flex-none sm:w-[220px]">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#5E5E66]" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search projects..."
+              className="h-8 w-full rounded-[6px] border border-white/[0.09] bg-[#0F0F11] pr-3 pl-8 text-[12.5px] text-[#EDEDEF] placeholder:text-[#5E5E66] focus:border-[#F5B942]/70 focus:outline-none"
+            />
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <select
-              value={filterCategory}
-              onChange={(e) => setFilterCategory(e.target.value)}
-              className="border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5] focus:border-[#F5B942] focus:outline-none"
-            >
-              {categories.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-
+          <div className="inline-flex shrink-0 items-center rounded-[6px] bg-white/[0.04] p-0.5">
             <button
               type="button"
-              onClick={handleStartCreate}
-              className="inline-flex cursor-pointer items-center gap-2 bg-[#F5B942] px-4 py-2 text-[13px] font-semibold text-[#0B0B0B] hover:bg-[#F7C966] transition-colors"
+              onClick={() => setViewMode('table')}
+              aria-label="Table view"
+              className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-[5px] transition-colors ${
+                viewMode === 'table'
+                  ? 'bg-[#222226] text-[#EDEDEF]'
+                  : 'text-[#71717A] hover:text-[#D4D4D8]'
+              }`}
             >
-              <Plus className="h-4 w-4" />
-              <span>Add New Project</span>
+              <List className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('grid')}
+              aria-label="Grid view"
+              className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-[5px] transition-colors ${
+                viewMode === 'grid'
+                  ? 'bg-[#222226] text-[#EDEDEF]'
+                  : 'text-[#71717A] hover:text-[#D4D4D8]'
+              }`}
+            >
+              <LayoutGrid className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
       </div>
 
-      {/* Projects Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {filtered.map((proj) => (
-          <div
-            key={proj.id}
-            className="border border-white/10 bg-[#111111] p-5 flex flex-col justify-between hover:border-white/20 transition-colors"
-          >
-            <div>
-              <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
-                <span className="font-mono text-[12px] text-[#F5B942] font-semibold">
-                  #{proj.index}
-                </span>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onSaveProject({
-                        ...proj,
-                        published: !proj.published,
-                      })
-                    }
-                    className={`px-2 py-0.5 text-[10.5px] font-mono border cursor-pointer ${
-                      proj.published !== false
-                        ? 'border-emerald-500/40 text-emerald-400 bg-emerald-500/10'
-                        : 'border-white/20 text-[#7A7A7A]'
-                    }`}
+      {/* Table View */}
+      {viewMode === 'table' ? (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[700px] text-left">
+            <thead>
+              <tr className="border-b border-white/[0.06] text-[12px] font-medium text-[#5E5E66]">
+                <th className="py-2.5 pr-4 font-medium w-[42%]">Project</th>
+                <th className="py-2.5 pr-4 font-medium">Category</th>
+                <th className="py-2.5 pr-4 font-medium">Live link</th>
+                <th className="py-2.5 pr-4 font-medium">Published</th>
+                <th className="py-2.5 text-right font-medium">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/[0.06]">
+              {filtered.map((proj) => (
+                <tr
+                  key={proj.id}
+                  onClick={() => {
+                    setEditing({ ...proj });
+                    setIsNew(false);
+                    setShowMediaPicker(false);
+                  }}
+                  className="cursor-pointer transition-colors hover:bg-white/[0.025]"
+                >
+                  <td className="py-3 pr-4">
+                    <div className="flex items-center gap-3.5">
+                      <div className="relative h-10 w-16 shrink-0 overflow-hidden rounded-[4px] bg-[#161619]">
+                        {proj.imageSrc ? (
+                          <Image
+                            src={proj.imageSrc}
+                            alt={proj.title}
+                            fill
+                            sizes="64px"
+                            referrerPolicy="no-referrer"
+                            className="object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-[#5E5E66]">
+                            <ImageIcon className="h-3.5 w-3.5" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="truncate text-[13.5px] font-medium text-[#EDEDEF]">
+                          {proj.title}
+                        </div>
+                        <div className="truncate text-[12px] text-[#71717A]">
+                          <span className="font-mono tabular-nums mr-1.5">
+                            {proj.index}
+                          </span>
+                          <span>{proj.clientBrand}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="py-3 pr-4 text-[13px] text-[#A1A1AA]">
+                    {proj.filterGroup || proj.category}
+                  </td>
+                  <td
+                    className="py-3 pr-4 text-[12.5px]"
+                    onClick={(e) => e.stopPropagation()}
                   >
-                    {proj.published !== false ? 'Live' : 'Draft'}
-                  </button>
+                    {proj.liveUrl ? (
+                      <a
+                        href={proj.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[#A1A1AA] transition-colors hover:text-[#F5B942]"
+                      >
+                        <span className="max-w-[160px] truncate">
+                          {proj.domain || 'Visit'}
+                        </span>
+                        <ExternalLink className="h-3 w-3 shrink-0" />
+                      </a>
+                    ) : (
+                      <span className="text-[#5E5E66]">None</span>
+                    )}
+                  </td>
+                  <td
+                    className="py-3 pr-4"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <ToggleSwitch
+                      checked={proj.published !== false}
+                      onChange={(next) =>
+                        onSaveProject({ ...proj, published: next })
+                      }
+                      label={`Publish ${proj.title}`}
+                    />
+                  </td>
+                  <td
+                    className="py-3 text-right"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditing({ ...proj });
+                          setIsNew(false);
+                          setShowMediaPicker(false);
+                        }}
+                        className="h-7 cursor-pointer rounded-[5px] px-2.5 text-[12.5px] text-[#A1A1AA] transition-colors hover:bg-white/[0.06] hover:text-[#EDEDEF]"
+                      >
+                        Edit
+                      </button>
+                      <ConfirmDeleteButton
+                        compact
+                        onConfirm={() => onDeleteProject(proj.id)}
+                      />
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        /* Grid View */
+        <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((proj) => (
+            <div key={proj.id} className="group">
+              <div
+                onClick={() => {
+                  setEditing({ ...proj });
+                  setIsNew(false);
+                  setShowMediaPicker(false);
+                }}
+                className="relative aspect-[16/10] cursor-pointer overflow-hidden rounded-[6px] bg-[#141416] border border-white/[0.07]"
+              >
+                {proj.imageSrc ? (
+                  <Image
+                    src={proj.imageSrc}
+                    alt={proj.title}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    referrerPolicy="no-referrer"
+                    className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
+                ) : null}
+              </div>
+
+              <div className="mt-3 flex items-start justify-between gap-3">
+                <div className="min-w-0">
                   <button
                     type="button"
                     onClick={() => {
-                      setEditingProject({ ...proj });
-                      setIsCreating(false);
+                      setEditing({ ...proj });
+                      setIsNew(false);
+                      setShowMediaPicker(false);
                     }}
-                    className="p-1 text-[#A1A1A1] hover:text-[#F5B942] cursor-pointer"
-                    title="Edit project"
+                    className="block truncate text-left text-[14px] font-medium text-[#EDEDEF] cursor-pointer transition-colors hover:text-[#F5B942]"
                   >
-                    <Edit className="h-3.5 w-3.5" />
+                    {proj.title}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => onDeleteProject(proj.id)}
-                    className="p-1 text-[#A1A1A1] hover:text-rose-400 cursor-pointer"
-                    title="Delete project"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+                  <div className="mt-0.5 truncate text-[12.5px] text-[#71717A]">
+                    {proj.clientBrand} · {proj.filterGroup || proj.category}
+                  </div>
                 </div>
-              </div>
-
-              <div className="mt-3">
-                <h3 className="font-display text-[16px] font-semibold text-[#F5F5F5]">
-                  {proj.title}
-                </h3>
-                <div className="mt-1 flex items-center gap-2 text-[12px]">
-                  <span className="text-[#F5B942]">{proj.clientBrand}</span>
-                  <span className="text-[#666666]">&bull;</span>
-                  <span className="text-[#A1A1A1]">{proj.category}</span>
-                </div>
-                <p className="mt-2 text-[13px] leading-[1.6] text-[#7A7A7A] line-clamp-2">
-                  {proj.shortDescription || proj.overview}
-                </p>
+                <ToggleSwitch
+                  checked={proj.published !== false}
+                  onChange={(next) =>
+                    onSaveProject({ ...proj, published: next })
+                  }
+                  label={`Publish ${proj.title}`}
+                />
               </div>
             </div>
+          ))}
+        </div>
+      )}
 
-            <div className="mt-5 pt-3 border-t border-white/10 flex items-center justify-between text-[12px]">
-              {proj.liveUrl ? (
-                <a
-                  href={proj.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[#A1A1A1] hover:text-[#F5B942]"
-                >
-                  <span className="truncate max-w-[170px]">
-                    {proj.domain || 'Visit live site'}
-                  </span>
-                  <ExternalLink className="h-3 w-3 shrink-0" />
-                </a>
-              ) : (
-                <span className="text-[#666666]">Preview only</span>
-              )}
-              <span className="font-mono text-[11px] text-[#666666]">
-                Order: {proj.order}
-              </span>
-            </div>
-          </div>
-        ))}
-      </div>
+      {filtered.length === 0 ? (
+        <div className="py-16 text-center text-[13.5px] text-[#5E5E66]">
+          No projects match your search.
+        </div>
+      ) : null}
 
-      {/* Edit / Create Project Modal */}
-      {editingProject && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="w-full max-w-2xl border border-white/20 bg-[#111111] p-6 sm:p-8 space-y-4 my-8">
-            <div className="flex items-center justify-between border-b border-white/10 pb-4">
-              <h3 className="font-display text-[18px] font-semibold text-[#F5F5F5]">
-                {isCreating ? 'Add New Portfolio Project' : `Edit: ${editingProject.title}`}
-              </h3>
+      {/* Slide-Over Project Editor Drawer */}
+      {editing ? (
+        <div className="fixed inset-0 z-50 flex justify-end">
+          <div
+            className="fixed inset-0 bg-black/70 backdrop-blur-[2px]"
+            onClick={() => setEditing(null)}
+            aria-hidden="true"
+          />
+          <div className="relative z-10 flex h-full w-full max-w-lg flex-col border-l border-white/[0.1] bg-[#111113] shadow-2xl">
+            <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/[0.07] px-6">
+              <h2 className="font-display text-[15px] font-semibold text-[#EDEDEF]">
+                {isNew ? 'New project' : 'Edit project'}
+              </h2>
               <button
                 type="button"
-                onClick={() => setEditingProject(null)}
-                className="text-[#A1A1A1] hover:text-[#F5F5F5] cursor-pointer"
+                onClick={() => setEditing(null)}
+                aria-label="Close drawer"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[6px] text-[#8E8E93] hover:bg-white/[0.06] hover:text-[#EDEDEF]"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-[12px] text-[#A1A1A1]">Project Title *</label>
+            <div className="flex-1 overflow-y-auto px-6 py-6 space-y-5">
+              {/* Thumbnail Preview + Picker */}
+              <div>
+                <span className={LABEL_CLASS}>Preview image</span>
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[6px] border border-white/[0.08] bg-[#0A0A0B]">
+                  {editing.imageSrc ? (
+                    <Image
+                      src={editing.imageSrc}
+                      alt={editing.title || 'Project preview'}
+                      fill
+                      sizes="460px"
+                      referrerPolicy="no-referrer"
+                      className="object-cover"
+                    />
+                  ) : null}
+                </div>
+                <div className="mt-2.5 flex gap-2">
                   <input
+                    type="text"
+                    value={editing.imageSrc || ''}
+                    onChange={(e) =>
+                      setEditing({ ...editing, imageSrc: e.target.value })
+                    }
+                    placeholder="/images/project.webp"
+                    className={`${INPUT_CLASS} h-8 font-mono text-[12px]`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowMediaPicker((v) => !v)}
+                    className={`${BTN_SECONDARY} h-8 text-[12px]`}
+                  >
+                    {showMediaPicker ? 'Hide' : 'Browse'}
+                  </button>
+                </div>
+
+                {showMediaPicker && mediaOptions.length > 0 ? (
+                  <div className="mt-3 grid grid-cols-3 gap-2 max-h-48 overflow-y-auto rounded-[6px] border border-white/[0.08] bg-[#0A0A0B] p-2">
+                    {mediaOptions.map((m) => (
+                      <button
+                        key={m.path}
+                        type="button"
+                        onClick={() => {
+                          setEditing({ ...editing, imageSrc: m.path });
+                          setShowMediaPicker(false);
+                        }}
+                        className={`relative aspect-[16/10] cursor-pointer overflow-hidden rounded-[4px] border transition-colors ${
+                          editing.imageSrc === m.path
+                            ? 'border-[#F5B942]'
+                            : 'border-white/[0.08] hover:border-white/30'
+                        }`}
+                      >
+                        <Image
+                          src={m.path}
+                          alt={m.name}
+                          fill
+                          sizes="140px"
+                          referrerPolicy="no-referrer"
+                          className="object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="col-span-2 sm:col-span-1">
+                  <label htmlFor="proj-title" className={LABEL_CLASS}>
+                    Title *
+                  </label>
+                  <input
+                    id="proj-title"
                     type="text"
                     required
-                    value={editingProject.title}
+                    value={editing.title}
                     onChange={(e) =>
-                      setEditingProject({
-                        ...editingProject,
-                        title: e.target.value,
-                        slug:
-                          editingProject.slug ||
-                          e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-                      })
+                      setEditing({ ...editing, title: e.target.value })
                     }
-                    className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+                    className={INPUT_CLASS}
                   />
                 </div>
-                <div>
-                  <label className="block text-[12px] text-[#A1A1A1]">Client / Brand Name</label>
+                <div className="col-span-2 sm:col-span-1">
+                  <label htmlFor="proj-client" className={LABEL_CLASS}>
+                    Client
+                  </label>
                   <input
+                    id="proj-client"
                     type="text"
-                    value={editingProject.clientBrand}
+                    value={editing.clientBrand}
                     onChange={(e) =>
-                      setEditingProject({
-                        ...editingProject,
-                        clientBrand: e.target.value,
-                      })
+                      setEditing({ ...editing, clientBrand: e.target.value })
                     }
-                    className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+                    className={INPUT_CLASS}
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[12px] text-[#A1A1A1]">Category Tag</label>
+                  <label htmlFor="proj-group" className={LABEL_CLASS}>
+                    Category
+                  </label>
                   <input
+                    id="proj-group"
                     type="text"
-                    value={editingProject.category}
+                    value={editing.filterGroup || editing.category}
                     onChange={(e) =>
-                      setEditingProject({
-                        ...editingProject,
+                      setEditing({
+                        ...editing,
+                        filterGroup: e.target.value,
                         category: e.target.value,
                       })
                     }
-                    className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+                    className={INPUT_CLASS}
                   />
                 </div>
                 <div>
-                  <label className="block text-[12px] text-[#A1A1A1]">Display Index (e.g. 01)</label>
+                  <label htmlFor="proj-order" className={LABEL_CLASS}>
+                    Order
+                  </label>
                   <input
-                    type="text"
-                    value={editingProject.index}
+                    id="proj-order"
+                    type="number"
+                    min={1}
+                    value={editing.order || 1}
                     onChange={(e) =>
-                      setEditingProject({
-                        ...editingProject,
-                        index: e.target.value,
+                      setEditing({
+                        ...editing,
+                        order: Number(e.target.value) || 1,
+                        index: String(Number(e.target.value) || 1).padStart(
+                          2,
+                          '0'
+                        ),
                       })
                     }
-                    className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+                    className={`${INPUT_CLASS} font-mono tabular-nums`}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[12px] text-[#A1A1A1]">Live URL (Website link)</label>
+                <label htmlFor="proj-url" className={LABEL_CLASS}>
+                  Live website URL
+                </label>
                 <input
-                  type="text"
-                  value={editingProject.liveUrl || ''}
+                  id="proj-url"
+                  type="url"
+                  value={editing.liveUrl || ''}
                   onChange={(e) => {
                     const url = e.target.value;
-                    const domain = url.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
-                    setEditingProject({
-                      ...editingProject,
-                      liveUrl: url,
-                      domain,
-                    });
+                    const domain = url
+                      .replace(/^https?:\/\//, '')
+                      .replace(/\/.*$/, '');
+                    setEditing({ ...editing, liveUrl: url, domain });
                   }}
                   placeholder="https://example.com"
-                  className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+                  className={INPUT_CLASS}
                 />
               </div>
 
               <div>
-                <label className="block text-[12px] text-[#A1A1A1]">Short Description</label>
+                <label htmlFor="proj-short" className={LABEL_CLASS}>
+                  Short description
+                </label>
                 <textarea
+                  id="proj-short"
                   rows={2}
-                  value={editingProject.shortDescription}
+                  value={editing.shortDescription}
                   onChange={(e) =>
-                    setEditingProject({
-                      ...editingProject,
+                    setEditing({
+                      ...editing,
                       shortDescription: e.target.value,
                     })
                   }
-                  className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+                  className={`${INPUT_CLASS} resize-y`}
                 />
               </div>
 
               <div>
-                <label className="block text-[12px] text-[#A1A1A1]">Overview</label>
+                <label htmlFor="proj-overview" className={LABEL_CLASS}>
+                  Case study overview
+                </label>
                 <textarea
+                  id="proj-overview"
                   rows={3}
-                  value={editingProject.overview}
+                  value={editing.overview}
                   onChange={(e) =>
-                    setEditingProject({
-                      ...editingProject,
-                      overview: e.target.value,
-                    })
+                    setEditing({ ...editing, overview: e.target.value })
                   }
-                  className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+                  className={`${INPUT_CLASS} resize-y`}
                 />
               </div>
 
               <div>
-                <label className="block text-[12px] text-[#A1A1A1]">
+                <label htmlFor="proj-deliverables" className={LABEL_CLASS}>
                   Deliverables (one per line)
                 </label>
                 <textarea
+                  id="proj-deliverables"
                   rows={3}
-                  value={(editingProject.deliverables || []).join('\n')}
+                  value={(editing.deliverables || []).join('\n')}
                   onChange={(e) =>
-                    setEditingProject({
-                      ...editingProject,
-                      deliverables: e.target.value.split('\n').filter((l) => l.trim()),
+                    setEditing({
+                      ...editing,
+                      deliverables: e.target.value
+                        .split('\n')
+                        .filter((l) => l.trim()),
                     })
                   }
-                  className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+                  className={`${INPUT_CLASS} resize-y`}
                 />
               </div>
+
+              <label className="flex cursor-pointer items-center justify-between border-t border-white/[0.07] pt-4 text-[13.5px] text-[#D4D4D8]">
+                <span>Published on portfolio</span>
+                <ToggleSwitch
+                  checked={editing.published !== false}
+                  onChange={(next) =>
+                    setEditing({ ...editing, published: next })
+                  }
+                  label="Published on portfolio"
+                />
+              </label>
             </div>
 
-            <div className="flex justify-end gap-3 border-t border-white/10 pt-4">
+            <div className="flex shrink-0 items-center justify-between border-t border-white/[0.07] px-6 py-3.5">
               <button
                 type="button"
-                onClick={() => setEditingProject(null)}
-                className="px-4 py-2 border border-white/15 text-[13px] text-[#A1A1A1] hover:text-[#F5F5F5] cursor-pointer"
+                onClick={() => setEditing(null)}
+                className={BTN_SECONDARY}
               >
                 Cancel
               </button>
               <button
                 type="button"
+                disabled={saving || !editing.title.trim()}
                 onClick={handleSave}
-                disabled={saving || !editingProject.title.trim()}
-                className="inline-flex cursor-pointer items-center gap-2 bg-[#F5B942] px-5 py-2 text-[13px] font-semibold text-[#0B0B0B] hover:bg-[#F7C966] disabled:opacity-50"
+                className={BTN_PRIMARY}
               >
-                <Save className="h-4 w-4" />
-                <span>{saving ? 'Saving...' : 'Save Project'}</span>
+                {saving ? 'Saving...' : isNew ? 'Create project' : 'Save changes'}
               </button>
             </div>
           </div>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

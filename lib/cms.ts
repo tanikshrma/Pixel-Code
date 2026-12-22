@@ -171,9 +171,9 @@ export async function getCmsData(): Promise<CmsData> {
   return {
     version: 1,
     adminUser: {
-      email: 'taniksharma2000@gmail.com',
+      email: 'studio.pixelncode@gmail.com',
       name: 'Tanik Sharma',
-      pin: 'pixelcode2026',
+      pin: 'pixelncode@2000',
       tokenSecret: 'pixel-code-jwt-secret-2026-production',
     },
     settings: {
@@ -182,7 +182,7 @@ export async function getCmsData(): Promise<CmsData> {
       siteUrl: 'https://pixelandcode.studio',
       phoneDisplay: '+91 98822 19766',
       phoneTel: 'tel:+919882219766',
-      email: 'taniksharma2000@gmail.com',
+      email: 'studio.pixelncode@gmail.com',
       instagramUrl: 'https://www.instagram.com/pixelcode.me?bqrl=MXgwYzgybzNhaHFnYw==',
       facebookUrl: 'https://www.facebook.com/share/1KEJ3YejJH/',
       copyrightYear: 2026,
@@ -234,7 +234,7 @@ export async function getCmsData(): Promise<CmsData> {
         accent: 'Your Next Website.',
         description: '',
         phone: '+91 98822 19766',
-        email: 'taniksharma2000@gmail.com',
+        email: 'studio.pixelncode@gmail.com',
       },
     },
   };

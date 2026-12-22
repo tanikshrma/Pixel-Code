@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { Check, Copy, ExternalLink, ImageIcon, RefreshCw } from 'lucide-react';
+import { Check, Copy, ExternalLink, RefreshCw, Search } from 'lucide-react';
+import { BTN_SECONDARY } from './AdminPrimitives';
 
 interface MediaItem {
   name: string;
@@ -14,10 +15,11 @@ interface MediaItem {
 export default function AdminMedia() {
   const [media, setMedia] = useState<MediaItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState('');
   const [copiedPath, setCopiedPath] = useState<string | null>(null);
 
-  const fetchMedia = async (showLoading = false) => {
-    if (showLoading) setLoading(true);
+  const fetchMedia = async (showSpinner = false) => {
+    if (showSpinner) setLoading(true);
     try {
       const res = await fetch('/api/admin/media');
       const data = await res.json();
@@ -33,20 +35,17 @@ export default function AdminMedia() {
 
   useEffect(() => {
     let ignore = false;
-    async function load() {
-      try {
-        const res = await fetch('/api/admin/media');
-        const data = await res.json();
-        if (!ignore && data.ok && Array.isArray(data.media)) {
-          setMedia(data.media);
+    fetch('/api/admin/media')
+      .then((r) => r.json())
+      .then((d) => {
+        if (!ignore && d.ok && Array.isArray(d.media)) {
+          setMedia(d.media);
         }
-      } catch (err) {
-        console.warn('[AdminMedia] Failed to fetch media assets:', err);
-      } finally {
+      })
+      .catch(() => {})
+      .finally(() => {
         if (!ignore) setLoading(false);
-      }
-    }
-    load();
+      });
     return () => {
       ignore = true;
     };
@@ -60,104 +59,123 @@ export default function AdminMedia() {
 
   const formatSize = (bytes: number) => {
     if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   };
 
+  const totalBytes = media.reduce((sum, item) => sum + (item.size || 0), 0);
+  const filtered = media.filter((m) =>
+    m.name.toLowerCase().includes(query.toLowerCase().trim())
+  );
+
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-[1200px] px-5 py-7 sm:px-8 sm:py-8">
       {/* Header */}
-      <div className="border border-white/10 bg-[#111111] p-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F5B942]">
-              <ImageIcon className="h-3.5 w-3.5" />
-              <span>Media Assets Library</span>
-            </div>
-            <h1 className="mt-1 font-display text-[22px] font-semibold text-[#F5F5F5]">
-              Project Screenshots &amp; Studio Media ({media.length})
-            </h1>
-            <p className="text-[13px] text-[#A1A1A1]">
-              Browse available images, preview dimensions, and copy asset paths for portfolio projects.
-            </p>
+      <div className="flex flex-col justify-between gap-4 border-b border-white/[0.07] pb-6 sm:flex-row sm:items-end">
+        <div>
+          <h1 className="font-display text-[26px] font-semibold tracking-[-0.02em] text-[#EDEDEF]">
+            Media Library
+          </h1>
+          <p className="mt-1 text-[14px] text-[#8E8E93]">
+            <span className="font-mono tabular-nums">{media.length}</span> files
+            <span className="mx-1.5 text-[#5E5E66]">·</span>
+            <span className="font-mono tabular-nums">{formatSize(totalBytes)}</span> total
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative min-w-[200px] flex-1 sm:flex-none sm:w-[220px]">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#5E5E66]" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Filter files..."
+              className="h-9 w-full rounded-[6px] border border-white/[0.09] bg-[#0F0F11] pr-3 pl-8 text-[13px] text-[#EDEDEF] placeholder:text-[#5E5E66] focus:border-[#F5B942]/70 focus:outline-none"
+            />
           </div>
 
           <button
             type="button"
-            onClick={() => fetchMedia(true)}
             disabled={loading}
-            className="inline-flex cursor-pointer items-center gap-2 border border-white/20 bg-[#0B0B0B] px-4 py-2 text-[13px] font-medium text-[#F5F5F5] hover:border-[#F5B942] hover:text-[#F5B942] transition-colors"
+            onClick={() => fetchMedia(true)}
+            className={BTN_SECONDARY}
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh Media</span>
+            <span>Refresh</span>
           </button>
         </div>
       </div>
 
-      {/* Media Grid */}
+      {/* Gallery */}
       {loading ? (
-        <div className="p-12 text-center text-[13px] text-[#7A7A7A]">
-          Scanning media directory...
+        <div className="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="space-y-2.5">
+              <div className="aspect-[16/10] animate-pulse rounded-[6px] bg-white/[0.04]" />
+              <div className="h-3 w-2/3 animate-pulse rounded bg-white/[0.04]" />
+            </div>
+          ))}
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="py-16 text-center text-[13.5px] text-[#5E5E66]">
+          No images match &ldquo;{query}&rdquo;.
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-          {media.map((item) => (
-            <div
-              key={item.path}
-              className="border border-white/10 bg-[#111111] overflow-hidden flex flex-col justify-between group hover:border-[#F5B942]/50 transition-colors"
-            >
-              <div className="relative aspect-video bg-[#0B0B0B] overflow-hidden">
+        <div className="mt-7 grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 lg:grid-cols-4">
+          {filtered.map((item) => (
+            <div key={item.path} className="group">
+              <div className="relative aspect-[16/10] overflow-hidden rounded-[6px] border border-white/[0.07] bg-[#141416]">
                 <Image
                   src={item.path}
                   alt={item.name}
                   fill
-                  sizes="(max-width: 768px) 50vw, 20vw"
-                  className="object-cover group-hover:scale-105 transition-transform duration-300"
+                  sizes="(max-width: 768px) 50vw, 25vw"
                   referrerPolicy="no-referrer"
+                  className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                 />
-              </div>
 
-              <div className="p-3">
-                <div
-                  className="text-[12px] font-medium text-[#F5F5F5] truncate"
-                  title={item.name}
-                >
-                  {item.name}
-                </div>
-                <div className="mt-1 flex items-center justify-between text-[11px] font-mono text-[#7A7A7A]">
-                  <span className="uppercase">{item.extension.replace('.', '')}</span>
-                  <span>{formatSize(item.size)}</span>
-                </div>
-
-                <div className="mt-3 pt-2 border-t border-white/10 flex items-center justify-between">
+                <div className="absolute inset-0 flex items-end justify-end gap-1.5 bg-gradient-to-t from-black/75 via-transparent to-transparent p-2.5 opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-within:opacity-100">
                   <button
                     type="button"
                     onClick={() => handleCopy(item.path)}
-                    className="inline-flex items-center gap-1 text-[11.5px] text-[#A1A1A1] hover:text-[#F5B942] cursor-pointer"
+                    aria-label={`Copy path for ${item.name}`}
+                    className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-[5px] bg-[#111113]/90 px-2 text-[11.5px] font-medium text-[#EDEDEF] backdrop-blur-sm transition-colors hover:bg-[#F5B942] hover:text-[#0A0A0B]"
                   >
                     {copiedPath === item.path ? (
                       <>
-                        <Check className="h-3 w-3 text-emerald-400" />
-                        <span className="text-emerald-400">Copied</span>
+                        <Check className="h-3 w-3" />
+                        <span>Copied</span>
                       </>
                     ) : (
                       <>
                         <Copy className="h-3 w-3" />
-                        <span>Copy Path</span>
+                        <span>Copy</span>
                       </>
                     )}
                   </button>
-
                   <a
                     href={item.path}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#7A7A7A] hover:text-[#F5F5F5]"
-                    title="Open full image"
+                    aria-label={`Open ${item.name}`}
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-[5px] bg-[#111113]/90 text-[#EDEDEF] backdrop-blur-sm transition-colors hover:bg-white hover:text-[#0A0A0B]"
                   >
                     <ExternalLink className="h-3 w-3" />
                   </a>
                 </div>
+              </div>
+
+              <div className="mt-2.5 flex items-baseline justify-between gap-2">
+                <span
+                  className="truncate text-[12.5px] font-medium text-[#D4D4D8]"
+                  title={item.name}
+                >
+                  {item.name}
+                </span>
+                <span className="shrink-0 font-mono text-[11px] tabular-nums text-[#5E5E66]">
+                  {formatSize(item.size)}
+                </span>
               </div>
             </div>
           ))}

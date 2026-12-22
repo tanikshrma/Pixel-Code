@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, Globe, Save } from 'lucide-react';
 import type { CmsGlobalSettings } from '@/lib/cms';
+import { BTN_PRIMARY, INPUT_CLASS, LABEL_CLASS } from './AdminPrimitives';
 
 interface AdminSettingsProps {
   settings: CmsGlobalSettings;
@@ -15,89 +15,90 @@ export default function AdminSettings({
 }: AdminSettingsProps) {
   const [state, setState] = useState<CmsGlobalSettings>(settings);
   const [saving, setSaving] = useState(false);
-  const [savedSuccess, setSavedSuccess] = useState(false);
 
   const handleSave = async () => {
     setSaving(true);
-    setSavedSuccess(false);
     await onSaveSettings(state);
     setSaving(false);
-    setSavedSuccess(true);
-    setTimeout(() => setSavedSuccess(false), 2500);
   };
 
-  return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="border border-white/10 bg-[#111111] p-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F5B942]">
-              <Globe className="h-3.5 w-3.5" />
-              <span>Global Settings &amp; SEO</span>
-            </div>
-            <h1 className="mt-1 font-display text-[22px] font-semibold text-[#F5F5F5]">
-              Brand, Contact &amp; Metadata Configuration
-            </h1>
-            <p className="text-[13px] text-[#A1A1A1]">
-              Manage phone, email, social profiles, footer text, and SEO meta tags across the site.
-            </p>
-          </div>
+  const previewUrl = (state.siteUrl || 'https://pixelncode-kappa.vercel.app')
+    .replace(/^https?:\/\//, '')
+    .replace(/\/$/, '');
 
-          <div className="flex items-center gap-3">
-            {savedSuccess && (
-              <span className="flex items-center gap-1.5 text-[12px] text-emerald-400 font-mono">
-                <Check className="h-4 w-4" />
-                <span>Settings Saved!</span>
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={saving}
-              className="inline-flex cursor-pointer items-center gap-2 bg-[#F5B942] px-5 py-2 text-[13px] font-semibold text-[#0B0B0B] hover:bg-[#F7C966] transition-colors disabled:opacity-60"
-            >
-              <Save className="h-4 w-4" />
-              <span>{saving ? 'Saving...' : 'Save All Settings'}</span>
-            </button>
-          </div>
+  return (
+    <div className="mx-auto max-w-[900px] px-5 py-7 sm:px-8 sm:py-8">
+      {/* Header */}
+      <div className="flex flex-col justify-between gap-4 border-b border-white/[0.07] pb-6 sm:flex-row sm:items-end">
+        <div>
+          <h1 className="font-display text-[26px] font-semibold tracking-[-0.02em] text-[#EDEDEF]">
+            Settings &amp; SEO
+          </h1>
+          <p className="mt-1 text-[14px] text-[#8E8E93]">
+            Global brand details, contact channels, footer text, and search metadata.
+          </p>
         </div>
+
+        <button
+          type="button"
+          disabled={saving}
+          onClick={handleSave}
+          className={BTN_PRIMARY}
+        >
+          {saving ? 'Saving...' : 'Save changes'}
+        </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Brand & Contact Channels */}
-        <div className="border border-white/10 bg-[#111111] p-6 space-y-4">
-          <h2 className="font-display text-[16px] font-semibold text-[#F5F5F5] border-b border-white/10 pb-3">
-            Brand Identity &amp; Contact Details
+      <div className="mt-8 space-y-10">
+        {/* Brand Identity */}
+        <section className="space-y-4">
+          <h2 className="font-display text-[15px] font-semibold text-[#EDEDEF]">
+            Brand identity
           </h2>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-[12px] text-[#A1A1A1]">Site Name</label>
+              <label htmlFor="set-name" className={LABEL_CLASS}>
+                Studio name
+              </label>
               <input
+                id="set-name"
                 type="text"
                 value={state.siteName}
-                onChange={(e) => setState({ ...state, siteName: e.target.value })}
-                className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+                onChange={(e) =>
+                  setState({ ...state, siteName: e.target.value })
+                }
+                className={INPUT_CLASS}
               />
             </div>
             <div>
-              <label className="block text-[12px] text-[#A1A1A1]">Tagline</label>
+              <label htmlFor="set-tagline" className={LABEL_CLASS}>
+                Tagline
+              </label>
               <input
+                id="set-tagline"
                 type="text"
                 value={state.tagline}
-                onChange={(e) => setState({ ...state, tagline: e.target.value })}
-                className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+                onChange={(e) =>
+                  setState({ ...state, tagline: e.target.value })
+                }
+                className={INPUT_CLASS}
               />
             </div>
           </div>
+        </section>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {/* Contact & Social */}
+        <section className="border-t border-white/[0.07] pt-9 space-y-4">
+          <h2 className="font-display text-[15px] font-semibold text-[#EDEDEF]">
+            Contact &amp; social links
+          </h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-[12px] text-[#A1A1A1]">
-                Phone Number (Display)
+              <label htmlFor="set-phone" className={LABEL_CLASS}>
+                Phone number
               </label>
               <input
+                id="set-phone"
                 type="text"
                 value={state.phoneDisplay}
                 onChange={(e) =>
@@ -107,107 +108,65 @@ export default function AdminSettings({
                     phoneTel: `tel:${e.target.value.replace(/\s+/g, '')}`,
                   })
                 }
-                className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+                className={`${INPUT_CLASS} font-mono tabular-nums`}
               />
             </div>
             <div>
-              <label className="block text-[12px] text-[#A1A1A1]">Email Address</label>
+              <label htmlFor="set-email" className={LABEL_CLASS}>
+                Email address
+              </label>
               <input
+                id="set-email"
                 type="email"
                 value={state.email}
                 onChange={(e) => setState({ ...state, email: e.target.value })}
-                className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+                className={INPUT_CLASS}
               />
             </div>
           </div>
-
-          <div>
-            <label className="block text-[12px] text-[#A1A1A1]">
-              Instagram URL
-            </label>
-            <input
-              type="text"
-              value={state.instagramUrl}
-              onChange={(e) => setState({ ...state, instagramUrl: e.target.value })}
-              className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
-            />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="set-ig" className={LABEL_CLASS}>
+                Instagram URL
+              </label>
+              <input
+                id="set-ig"
+                type="url"
+                value={state.instagramUrl}
+                onChange={(e) =>
+                  setState({ ...state, instagramUrl: e.target.value })
+                }
+                className={INPUT_CLASS}
+              />
+            </div>
+            <div>
+              <label htmlFor="set-fb" className={LABEL_CLASS}>
+                Facebook URL
+              </label>
+              <input
+                id="set-fb"
+                type="url"
+                value={state.facebookUrl}
+                onChange={(e) =>
+                  setState({ ...state, facebookUrl: e.target.value })
+                }
+                className={INPUT_CLASS}
+              />
+            </div>
           </div>
+        </section>
 
-          <div>
-            <label className="block text-[12px] text-[#A1A1A1]">
-              Facebook URL
-            </label>
-            <input
-              type="text"
-              value={state.facebookUrl}
-              onChange={(e) => setState({ ...state, facebookUrl: e.target.value })}
-              className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
-            />
-          </div>
-        </div>
-
-        {/* SEO Configuration */}
-        <div className="border border-white/10 bg-[#111111] p-6 space-y-4">
-          <h2 className="font-display text-[16px] font-semibold text-[#F5F5F5] border-b border-white/10 pb-3">
-            Search Engine Optimization (SEO)
+        {/* Footer */}
+        <section className="border-t border-white/[0.07] pt-9 space-y-4">
+          <h2 className="font-display text-[15px] font-semibold text-[#EDEDEF]">
+            Footer
           </h2>
-
           <div>
-            <label className="block text-[12px] text-[#A1A1A1]">
-              Default Page Title
-            </label>
-            <input
-              type="text"
-              value={state.seo?.defaultTitle || ''}
-              onChange={(e) =>
-                setState({
-                  ...state,
-                  seo: { ...state.seo, defaultTitle: e.target.value },
-                })
-              }
-              className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
-            />
-          </div>
-
-          <div>
-            <label className="block text-[12px] text-[#A1A1A1]">
-              Meta Description
+            <label htmlFor="set-footer-desc" className={LABEL_CLASS}>
+              Footer description
             </label>
             <textarea
-              rows={3}
-              value={state.seo?.defaultDescription || ''}
-              onChange={(e) =>
-                setState({
-                  ...state,
-                  seo: { ...state.seo, defaultDescription: e.target.value },
-                })
-              }
-              className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
-            />
-          </div>
-
-          <div>
-            <label className="block text-[12px] text-[#A1A1A1]">
-              OpenGraph Preview Image Path
-            </label>
-            <input
-              type="text"
-              value={state.seo?.ogImage || ''}
-              onChange={(e) =>
-                setState({
-                  ...state,
-                  seo: { ...state.seo, ogImage: e.target.value },
-                })
-              }
-              className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
-            />
-          </div>
-
-          <div className="pt-2 border-t border-white/10">
-            <label className="block text-[12px] text-[#A1A1A1]">
-              Footer Description
-            </label>
-            <textarea
+              id="set-footer-desc"
               rows={2}
               value={state.footer?.description || ''}
               onChange={(e) =>
@@ -216,10 +175,107 @@ export default function AdminSettings({
                   footer: { ...state.footer, description: e.target.value },
                 })
               }
-              className="mt-1 w-full border border-white/15 bg-[#0B0B0B] px-3 py-2 text-[13px] text-[#F5F5F5]"
+              className={`${INPUT_CLASS} resize-y`}
             />
           </div>
-        </div>
+          <div>
+            <label htmlFor="set-footer-copy" className={LABEL_CLASS}>
+              Copyright text
+            </label>
+            <input
+              id="set-footer-copy"
+              type="text"
+              value={state.footer?.copyright || ''}
+              onChange={(e) =>
+                setState({
+                  ...state,
+                  footer: { ...state.footer, copyright: e.target.value },
+                })
+              }
+              className={INPUT_CLASS}
+            />
+          </div>
+        </section>
+
+        {/* SEO + Live Search Preview */}
+        <section className="border-t border-white/[0.07] pt-9 space-y-5">
+          <h2 className="font-display text-[15px] font-semibold text-[#EDEDEF]">
+            Search engine metadata
+          </h2>
+
+          <div>
+            <label htmlFor="set-seo-title" className={LABEL_CLASS}>
+              Default title
+            </label>
+            <input
+              id="set-seo-title"
+              type="text"
+              value={state.seo?.defaultTitle || ''}
+              onChange={(e) =>
+                setState({
+                  ...state,
+                  seo: { ...state.seo, defaultTitle: e.target.value },
+                })
+              }
+              className={INPUT_CLASS}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="set-seo-desc" className={LABEL_CLASS}>
+              Meta description
+            </label>
+            <textarea
+              id="set-seo-desc"
+              rows={3}
+              value={state.seo?.defaultDescription || ''}
+              onChange={(e) =>
+                setState({
+                  ...state,
+                  seo: { ...state.seo, defaultDescription: e.target.value },
+                })
+              }
+              className={`${INPUT_CLASS} resize-y`}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="set-seo-og" className={LABEL_CLASS}>
+              Social share image path
+            </label>
+            <input
+              id="set-seo-og"
+              type="text"
+              value={state.seo?.ogImage || ''}
+              onChange={(e) =>
+                setState({
+                  ...state,
+                  seo: { ...state.seo, ogImage: e.target.value },
+                })
+              }
+              className={`${INPUT_CLASS} font-mono text-[13px]`}
+            />
+          </div>
+
+          {/* Realistic Search Result Preview */}
+          <div className="pt-2">
+            <div className="mb-2 text-[12px] text-[#71717A]">
+              Search preview
+            </div>
+            <div className="rounded-[6px] border border-white/[0.08] bg-[#111113] p-5 max-w-xl">
+              <div className="text-[12px] text-[#A1A1AA] truncate">
+                {previewUrl}
+              </div>
+              <div className="mt-1 text-[17px] leading-snug font-medium text-[#8AB4F8]">
+                {state.seo?.defaultTitle || state.siteName}
+              </div>
+              <p className="mt-1 text-[13px] leading-[1.5] text-[#9AA0A6] line-clamp-2">
+                {state.seo?.defaultDescription ||
+                  'Website design and modern frontend development studio.'}
+              </p>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );

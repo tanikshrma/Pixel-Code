@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
 
     const emailMatches =
       email === admin.email.toLowerCase() || email === 'admin';
-    const pinMatches = pin === admin.pin || pin === 'pixelcode2026';
+    const pinMatches = pin === admin.pin;
 
     if (!emailMatches || !pinMatches) {
       return NextResponse.json(
