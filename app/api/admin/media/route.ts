@@ -3,6 +3,8 @@ import fs from 'fs';
 import path from 'path';
 import { getCmsData, verifyAdminSessionToken } from '@/lib/cms';
 
+export const dynamic = 'force-dynamic';
+
 function checkAuth(req: NextRequest, secret: string): boolean {
   const authHeader = req.headers.get('authorization');
   const cookieToken = req.cookies.get('pxc_admin_token')?.value;

@@ -5,7 +5,9 @@ import {
   DEFAULT_SERVICE_BUDGETS,
 } from '@/lib/studio-config';
 import { sendEnquiryEmails } from '@/lib/email-service';
-import { recordEnquiry, getDynamicServiceBudgets } from '@/lib/cms';
+import { recordEnquiry, getCmsData, getDynamicServiceBudgets } from '@/lib/cms';
+
+export const dynamic = 'force-dynamic';
 
 const PHONE_RE = /^[+\d\s()-]{8,20}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -90,7 +92,13 @@ export async function POST(req: NextRequest) {
 
   // 1. Store in CMS database for Admin Dashboard
   let savedEnquiryId = '';
+  let ownerEmail = '';
+  let siteUrl = '';
   try {
+    const cmsData = await getCmsData();
+    ownerEmail = cmsData.settings?.email || '';
+    siteUrl = cmsData.settings?.siteUrl || '';
+
     const saved = await recordEnquiry({
       name: payload.name,
       email: payload.email,
@@ -103,12 +111,22 @@ export async function POST(req: NextRequest) {
     savedEnquiryId = saved.id;
   } catch (cmsErr) {
     console.error('[ContactAPI] Failed to record enquiry in CMS:', cmsErr);
+    return NextResponse.json(
+      {
+        ok: false,
+        error: 'Could not save your enquiry right now. Please try again or contact us directly by phone or email.',
+      },
+      { status: 500 }
+    );
   }
 
   const formattedBrief = formatEnquiryBrief(payload);
 
   // 2. Send email notification to studio owner and confirmation to client
-  const emailResult = await sendEnquiryEmails(payload);
+  const emailResult = await sendEnquiryEmails(payload, {
+    ownerEmail: ownerEmail || undefined,
+    siteUrl: siteUrl || undefined,
+  });
 
   // 3. Optional webhook if configured
   const webhookUrl = process.env.CONTACT_WEBHOOK_URL;
@@ -130,12 +148,18 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  const confirmationMessage =
+    emailResult.status === 'delivered'
+      ? `Thank you, ${payload.name}! Your enquiry has been received. A confirmation email has been sent to ${payload.email}, and Tanik Sharma will review your brief within 24 hours.`
+      : `Thank you, ${payload.name}! Your enquiry has been received and saved to our studio inbox. Tanik Sharma will review your brief and respond within 24 hours.`;
+
   return NextResponse.json({
     ok: true,
+    saved: true,
     delivery: 'sent',
     enquiryId: savedEnquiryId,
-    emailStatus: emailResult.success ? (emailResult.simulated ? 'simulated' : 'delivered') : 'logged',
+    emailStatus: emailResult.status,
     clientEmail: payload.email,
-    message: `Thank you, ${payload.name}! Your enquiry has been received. A confirmation has been sent to ${payload.email}, and Tanik Sharma will review your brief within 24 hours.`,
+    message: confirmationMessage,
   });
 }

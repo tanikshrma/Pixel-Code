@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef } from 'react';
 import Link from 'next/link';
-import { ExternalLink, Menu } from 'lucide-react';
+import { ExternalLink, Menu, RefreshCw } from 'lucide-react';
 import AdminLogin from '@/components/admin/AdminLogin';
 import AdminSidebar, { type AdminTab } from '@/components/admin/AdminSidebar';
 import AdminOverview from '@/components/admin/AdminOverview';
@@ -44,7 +44,13 @@ export default function AdminPage() {
   const [focusedEnquiryId, setFocusedEnquiryId] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cmsData, setCmsData] = useState<CmsData | null>(null);
+  const [emailDelivery, setEmailDelivery] = useState<{
+    configured: boolean;
+    host: string;
+    port: number;
+  } | null>(null);
   const [loadingData, setLoadingData] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -55,8 +61,14 @@ export default function AdminPage() {
   }, []);
 
   const loadAllData = useCallback(
-    async (activeToken?: string) => {
-      setLoadingData(true);
+    async (activeToken?: string, options?: { silent?: boolean }) => {
+      const silent = Boolean(options?.silent);
+      if (silent) {
+        setRefreshing(true);
+      } else {
+        setLoadingData(true);
+      }
+
       const authToken =
         activeToken ||
         token ||
@@ -70,11 +82,11 @@ export default function AdminPage() {
 
       try {
         const [enqRes, svcRes, projRes, pageRes, setRes] = await Promise.all([
-          fetch('/api/admin/enquiries', { headers: authHdr }),
-          fetch('/api/admin/services', { headers: authHdr }),
-          fetch('/api/admin/projects', { headers: authHdr }),
-          fetch('/api/admin/pages', { headers: authHdr }),
-          fetch('/api/admin/settings', { headers: authHdr }),
+          fetch('/api/admin/enquiries', { headers: authHdr, cache: 'no-store' }),
+          fetch('/api/admin/services', { headers: authHdr, cache: 'no-store' }),
+          fetch('/api/admin/projects', { headers: authHdr, cache: 'no-store' }),
+          fetch('/api/admin/pages', { headers: authHdr, cache: 'no-store' }),
+          fetch('/api/admin/settings', { headers: authHdr, cache: 'no-store' }),
         ]);
 
         const [enqData, svcData, projData, pageData, setData] = await Promise.all([
@@ -84,6 +96,10 @@ export default function AdminPage() {
           pageRes.json(),
           setRes.json(),
         ]);
+
+        if (setData.ok && setData.emailDelivery) {
+          setEmailDelivery(setData.emailDelivery);
+        }
 
         setCmsData({
           version: 1,
@@ -104,10 +120,35 @@ export default function AdminPage() {
         notify('Could not load studio data.', 'error');
       } finally {
         setLoadingData(false);
+        setRefreshing(false);
       }
     },
     [token, user.email, user.name, notify]
   );
+
+  const refreshEnquiries = useCallback(async () => {
+    const authToken =
+      token ||
+      (typeof window !== 'undefined'
+        ? localStorage.getItem('pxc_admin_token')
+        : '') ||
+      '';
+    if (!authToken) return;
+
+    try {
+      const res = await fetch('/api/admin/enquiries', {
+        headers: { Authorization: `Bearer ${authToken}` },
+        cache: 'no-store',
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.ok && Array.isArray(data.enquiries)) {
+        setCmsData((prev) => (prev ? { ...prev, enquiries: data.enquiries } : prev));
+      }
+    } catch {
+      // Keep existing list on transient background refresh error
+    }
+  }, [token]);
 
   useEffect(() => {
     async function checkSession() {
@@ -115,6 +156,7 @@ export default function AdminPage() {
       try {
         const res = await fetch('/api/admin/auth', {
           headers: storedToken ? { Authorization: `Bearer ${storedToken}` } : {},
+          cache: 'no-store',
         });
         const data = await res.json();
         if (data.ok && data.authenticated) {
@@ -131,6 +173,18 @@ export default function AdminPage() {
     }
     checkSession();
   }, [loadAllData]);
+
+  // Keep enquiries fresh when returning to the browser tab
+  useEffect(() => {
+    if (!authenticated) return;
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        refreshEnquiries();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, [authenticated, refreshEnquiries]);
 
   const handleLoginSuccess = (
     newToken: string,
@@ -452,6 +506,9 @@ export default function AdminPage() {
         onTabChange={(tab) => {
           setCurrentTab(tab);
           if (tab !== 'enquiries') setFocusedEnquiryId(null);
+          if (tab === 'overview' || tab === 'enquiries') {
+            refreshEnquiries();
+          }
         }}
         newEnquiriesCount={newEnquiriesCount}
         user={user}
@@ -490,14 +547,31 @@ export default function AdminPage() {
             </nav>
           </div>
 
-          <Link
-            href="/"
-            target="_blank"
-            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[6px] px-2.5 text-[12.5px] font-medium text-[#A1A1AA] whitespace-nowrap transition-colors hover:bg-white/[0.05] hover:text-[#EDEDEF]"
-          >
-            <span>View site</span>
-            <ExternalLink className="h-3.5 w-3.5" />
-          </Link>
+          <div className="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              disabled={refreshing || loadingData}
+              onClick={async () => {
+                await loadAllData(token, { silent: true });
+                notify('Dashboard refreshed');
+              }}
+              aria-label="Refresh dashboard data"
+              className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[6px] px-2.5 text-[12.5px] font-medium text-[#A1A1AA] whitespace-nowrap transition-colors hover:bg-white/[0.05] hover:text-[#EDEDEF] disabled:opacity-50"
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`}
+              />
+              <span className="hidden sm:inline">Refresh</span>
+            </button>
+            <Link
+              href="/"
+              target="_blank"
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[6px] px-2.5 text-[12.5px] font-medium text-[#A1A1AA] whitespace-nowrap transition-colors hover:bg-white/[0.05] hover:text-[#EDEDEF]"
+            >
+              <span>View site</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </header>
 
         {/* Main Workspace Viewport */}
@@ -568,6 +642,7 @@ export default function AdminPage() {
               {currentTab === 'settings' && (
                 <AdminSettings
                   settings={cmsData.settings}
+                  emailDelivery={emailDelivery}
                   onSaveSettings={handleSaveSettings}
                 />
               )}

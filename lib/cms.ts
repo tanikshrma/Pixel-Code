@@ -149,22 +149,45 @@ export interface CmsData {
 
 const DATA_FILE_PATH = path.join(process.cwd(), 'data', 'cms-data.json');
 
-// In-memory cache for fast reads and serverless fallback
-let cachedData: CmsData | null = null;
+// Global cache keyed by file path and verified against disk mtimeMs
+// so separate Next.js route bundles never serve stale enquiries.
+interface CmsCacheEntry {
+  data: CmsData;
+  mtimeMs: number;
+}
+
+const globalForCms = globalThis as unknown as {
+  __pxcCmsCache?: Record<string, CmsCacheEntry | undefined>;
+};
+
+function getCacheStore(): Record<string, CmsCacheEntry | undefined> {
+  if (!globalForCms.__pxcCmsCache) {
+    globalForCms.__pxcCmsCache = {};
+  }
+  return globalForCms.__pxcCmsCache;
+}
 
 export async function getCmsData(): Promise<CmsData> {
-  if (cachedData) {
-    return cachedData;
-  }
+  const store = getCacheStore();
+  const cached = store[DATA_FILE_PATH];
 
   try {
     if (fs.existsSync(DATA_FILE_PATH)) {
+      const stat = fs.statSync(DATA_FILE_PATH);
+      if (cached && cached.mtimeMs === stat.mtimeMs) {
+        return cached.data;
+      }
+
       const raw = fs.readFileSync(DATA_FILE_PATH, 'utf-8');
-      cachedData = JSON.parse(raw) as CmsData;
-      return cachedData;
+      const parsed = JSON.parse(raw) as CmsData;
+      store[DATA_FILE_PATH] = { data: parsed, mtimeMs: stat.mtimeMs };
+      return parsed;
     }
   } catch (err) {
     console.warn('[CMS] Failed to read cms-data.json from disk:', err);
+    if (cached) {
+      return cached.data;
+    }
   }
 
   // Fallback to basic structure if file missing
@@ -241,15 +264,34 @@ export async function getCmsData(): Promise<CmsData> {
 }
 
 export async function saveCmsData(data: CmsData): Promise<void> {
-  cachedData = data;
+  const store = getCacheStore();
+  const serialized = JSON.stringify(data, null, 2);
+
   try {
     const dir = path.dirname(DATA_FILE_PATH);
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
-    fs.writeFileSync(DATA_FILE_PATH, JSON.stringify(data, null, 2), 'utf-8');
+
+    const tmpPath = `${DATA_FILE_PATH}.${process.pid}.${Date.now()}.tmp`;
+    try {
+      fs.writeFileSync(tmpPath, serialized, 'utf-8');
+      fs.renameSync(tmpPath, DATA_FILE_PATH);
+    } catch {
+      try {
+        if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
+      } catch {
+        // ignore cleanup error
+      }
+      fs.writeFileSync(DATA_FILE_PATH, serialized, 'utf-8');
+    }
+
+    const stat = fs.statSync(DATA_FILE_PATH);
+    store[DATA_FILE_PATH] = { data, mtimeMs: stat.mtimeMs };
   } catch (err) {
-    console.warn('[CMS] Failed to persist cms-data.json to disk (in-memory cached):', err);
+    store[DATA_FILE_PATH] = { data, mtimeMs: Date.now() };
+    console.error('[CMS] Failed to persist cms-data.json to disk:', err);
+    throw err;
   }
 }
 
@@ -294,8 +336,11 @@ export async function recordEnquiry(
     updatedAt: now,
   };
 
-  data.enquiries = [newEnquiry, ...(data.enquiries || [])];
-  await saveCmsData(data);
+  const nextData: CmsData = {
+    ...data,
+    enquiries: [newEnquiry, ...(data.enquiries || [])],
+  };
+  await saveCmsData(nextData);
   return newEnquiry;
 }
 

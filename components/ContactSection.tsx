@@ -35,7 +35,12 @@ interface ContactSectionProps {
 type SubmitState =
   | { kind: 'idle' }
   | { kind: 'submitting' }
-  | { kind: 'sent'; message: string; clientEmail: string }
+  | {
+      kind: 'sent';
+      message: string;
+      clientEmail: string;
+      emailStatus?: 'delivered' | 'not_configured' | 'failed';
+    }
   | { kind: 'error'; message: string };
 
 export default function ContactSection({
@@ -74,12 +79,12 @@ export default function ContactSection({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitState, setSubmitState] = useState<SubmitState>({ kind: 'idle' });
 
-  // Fetch dynamic services and budgets from CMS API on mount
+  // Fetch dynamic services and budgets from CMS API once on mount
   useEffect(() => {
     let isMounted = true;
     async function loadCmsServices() {
       try {
-        const res = await fetch('/api/cms/services');
+        const res = await fetch('/api/cms/services', { cache: 'no-store' });
         if (!res.ok) return;
         const data = await res.json();
         if (data.ok && Array.isArray(data.services) && data.services.length > 0) {
@@ -99,9 +104,12 @@ export default function ContactSection({
           setServicesList(names);
           setServiceBudgetsMap(budgets);
 
+          const preferred = matchedService || names[0];
+          const resolvedService = names.includes(preferred) ? preferred : names[0];
+          setSelectedService(resolvedService);
           setSelectedBudget((curr) => {
-            const currentOptions = budgets[selectedService] || [];
-            return currentOptions.includes(curr) ? curr : (currentOptions[0] || '');
+            const currentOptions = budgets[resolvedService] || [];
+            return currentOptions.includes(curr) ? curr : currentOptions[0] || '';
           });
         }
       } catch (err) {
@@ -113,7 +121,7 @@ export default function ContactSection({
     return () => {
       isMounted = false;
     };
-  }, [selectedService]);
+  }, [matchedService]);
 
   // Compute active budget options based on currently selected service
   const currentBudgetOptions: string[] = selectedService
@@ -239,6 +247,7 @@ export default function ContactSection({
         kind: 'sent',
         message: data.message,
         clientEmail: data.clientEmail || form.email,
+        emailStatus: data.emailStatus,
       });
 
       // Clear form on successful submission
@@ -655,12 +664,32 @@ export default function ContactSection({
                         {submitState.message}
                       </p>
                       <p className="mt-2 text-[12.5px] text-[#A1A1A1]">
-                        Confirmation details have been recorded. You can also reach
-                        out directly anytime at{' '}
-                        <strong className="text-[#F5F5F5]">
-                          {STUDIO_CONFIG.phoneDisplay}
-                        </strong>
-                        .
+                        {submitState.emailStatus === 'delivered' ? (
+                          <>
+                            Please check your inbox (and spam folder) at{' '}
+                            <strong className="text-[#F5F5F5]">
+                              {submitState.clientEmail}
+                            </strong>
+                            . Need something urgent? Call{' '}
+                            <strong className="text-[#F5F5F5]">
+                              {STUDIO_CONFIG.phoneDisplay}
+                            </strong>
+                            .
+                          </>
+                        ) : (
+                          <>
+                            Your enquiry is saved in our inbox. For urgent
+                            projects, call{' '}
+                            <strong className="text-[#F5F5F5]">
+                              {STUDIO_CONFIG.phoneDisplay}
+                            </strong>{' '}
+                            or email{' '}
+                            <strong className="text-[#F5F5F5]">
+                              {STUDIO_CONFIG.email}
+                            </strong>
+                            .
+                          </>
+                        )}
                       </p>
                     </div>
                   </div>

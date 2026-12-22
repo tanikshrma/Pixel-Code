@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getCmsData, saveCmsData, verifyAdminSessionToken, type CmsProject } from '@/lib/cms';
 
+export const dynamic = 'force-dynamic';
+
 function checkAuth(req: NextRequest, secret: string): boolean {
   const authHeader = req.headers.get('authorization');
   const cookieToken = req.cookies.get('pxc_admin_token')?.value;

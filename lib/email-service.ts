@@ -1,14 +1,33 @@
 import nodemailer from 'nodemailer';
 import { STUDIO_CONFIG, type EnquiryPayload } from '@/lib/studio-config';
 
+export type EmailDeliveryStatus = 'delivered' | 'not_configured' | 'failed';
+
+export interface SmtpStatus {
+  configured: boolean;
+  host: string;
+  port: number;
+}
+
 export interface EmailDeliveryResult {
   success: boolean;
   simulated: boolean;
+  status: EmailDeliveryStatus;
   ownerEmail: string;
   clientEmail: string;
   ownerMessageId?: string;
   clientMessageId?: string;
   error?: string;
+}
+
+export function getSmtpStatus(): SmtpStatus {
+  const user = (process.env.SMTP_USER || '').trim();
+  const pass = (process.env.SMTP_PASS || '').replace(/\s+/g, '');
+  return {
+    configured: Boolean(user && pass),
+    host: (process.env.SMTP_HOST || 'smtp.gmail.com').trim(),
+    port: Number(process.env.SMTP_PORT) || 465,
+  };
 }
 
 function escapeHtml(str: string): string {
@@ -23,7 +42,7 @@ function escapeHtml(str: string): string {
 /**
  * Builds HTML and text content for the Studio Owner notification.
  */
-function buildOwnerEmail(payload: EnquiryPayload) {
+function buildOwnerEmail(payload: EnquiryPayload, siteUrl: string) {
   const digits = payload.phone.replace(/\D/g, '');
   const phoneUrl = `tel:${digits ? `+${digits}` : STUDIO_CONFIG.phoneRaw}`;
   const mailtoUrl = `mailto:${encodeURIComponent(payload.email)}?subject=${encodeURIComponent(
@@ -129,7 +148,7 @@ function buildOwnerEmail(payload: EnquiryPayload) {
     <!-- Footer -->
     <tr>
       <td style="padding:16px 32px;background-color:#0B0B0B;border-top:1px solid rgba(255,255,255,0.08);font-size:12px;color:#7A7A7A;text-align:center;">
-        Pixel &amp; Code Portfolio Notification Desk · <a href="${STUDIO_CONFIG.siteUrl}" style="color:#A1A1A1;text-decoration:none;">${STUDIO_CONFIG.siteUrl}</a>
+        Pixel &amp; Code Portfolio Notification Desk · <a href="${escapeHtml(siteUrl)}" style="color:#A1A1A1;text-decoration:none;">${escapeHtml(siteUrl)}</a>
       </td>
     </tr>
   </table>
@@ -161,7 +180,7 @@ function buildOwnerEmail(payload: EnquiryPayload) {
 /**
  * Builds HTML and text content for the Client/Visitor auto-acknowledgment email.
  */
-function buildClientEmail(payload: EnquiryPayload) {
+function buildClientEmail(payload: EnquiryPayload, studioEmail: string, siteUrl: string) {
   const directPhoneUrl = STUDIO_CONFIG.phoneTel;
 
   const html = `
@@ -261,7 +280,7 @@ function buildClientEmail(payload: EnquiryPayload) {
             </td>
             <td style="width:12px;"></td>
             <td style="border-radius:4px;border:1px solid rgba(255,255,255,0.2);">
-              <a href="${STUDIO_CONFIG.siteUrl}/work" target="_blank" style="display:inline-block;padding:12px 20px;font-size:14px;font-weight:600;color:#F5F5F5;text-decoration:none;">
+              <a href="${escapeHtml(siteUrl)}/work" target="_blank" style="display:inline-block;padding:12px 20px;font-size:14px;font-weight:600;color:#F5F5F5;text-decoration:none;">
                 Explore Our Work
               </a>
             </td>
@@ -274,7 +293,7 @@ function buildClientEmail(payload: EnquiryPayload) {
     <tr>
       <td style="padding:24px 32px;background-color:#0B0B0B;border-top:1px solid rgba(255,255,255,0.08);font-size:12.5px;line-height:1.6;color:#7A7A7A;">
         <strong style="color:#D4D4D4;">Pixel &amp; Code</strong> · Independent Creative Web Studio<br>
-        Phone: <a href="${directPhoneUrl}" style="color:#F5B942;text-decoration:none;">+91 98822 19766</a> · Email: <a href="mailto:${STUDIO_CONFIG.email}" style="color:#F5B942;text-decoration:none;">${STUDIO_CONFIG.email}</a> · Website: <a href="${STUDIO_CONFIG.siteUrl}" style="color:#F5B942;text-decoration:none;">${STUDIO_CONFIG.siteUrl}</a><br>
+        Phone: <a href="${directPhoneUrl}" style="color:#F5B942;text-decoration:none;">+91 98822 19766</a> · Email: <a href="mailto:${escapeHtml(studioEmail)}" style="color:#F5B942;text-decoration:none;">${escapeHtml(studioEmail)}</a> · Website: <a href="${escapeHtml(siteUrl)}" style="color:#F5B942;text-decoration:none;">${escapeHtml(siteUrl)}</a><br>
         <span style="font-size:11px;color:#555555;display:inline-block;margin-top:6px;">You received this automated confirmation because you submitted a project enquiry on Pixel &amp; Code.</span>
       </td>
     </tr>
@@ -300,8 +319,8 @@ function buildClientEmail(payload: EnquiryPayload) {
     `- Details: ${payload.projectDetails}`,
     ``,
     `Phone: +91 98822 19766`,
-    `Email: ${STUDIO_CONFIG.email}`,
-    `Website: ${STUDIO_CONFIG.siteUrl}`,
+    `Email: ${studioEmail}`,
+    `Website: ${siteUrl}`,
     ``,
     `Warm regards,`,
     `Team Pixel & Code`,
@@ -315,46 +334,41 @@ function buildClientEmail(payload: EnquiryPayload) {
  * Dispatches both notification email to the studio owner and confirmation to the client.
  */
 export async function sendEnquiryEmails(
-  payload: EnquiryPayload
+  payload: EnquiryPayload,
+  options?: { ownerEmail?: string; siteUrl?: string }
 ): Promise<EmailDeliveryResult> {
-  const ownerEmail = STUDIO_CONFIG.notificationEmail;
+  const ownerEmail = (options?.ownerEmail || STUDIO_CONFIG.notificationEmail).trim();
+  const siteUrl = (options?.siteUrl || STUDIO_CONFIG.siteUrl).trim();
   const clientEmail = payload.email.trim();
 
-  const ownerContent = buildOwnerEmail(payload);
-  const clientContent = buildClientEmail(payload);
+  const ownerContent = buildOwnerEmail(payload, siteUrl);
+  const clientContent = buildClientEmail(payload, ownerEmail, siteUrl);
 
-  const smtpUser = process.env.SMTP_USER;
-  const smtpPass = process.env.SMTP_PASS;
+  const smtpUser = (process.env.SMTP_USER || '').trim();
+  const smtpPass = (process.env.SMTP_PASS || '').replace(/\s+/g, '');
 
   // Check if SMTP credentials are provided
   if (!smtpUser || !smtpPass) {
-    // When SMTP credentials are not configured yet, run in safe simulation mode.
-    // Logs full details to server console so the lead is never lost.
-    console.log(
-      `[EmailService:Simulated] Form enquiry received from ${payload.name} (${clientEmail}).`
+    console.warn(
+      `[EmailService:NotConfigured] SMTP_USER/SMTP_PASS missing — email not sent for ${payload.name} (${clientEmail}) -> owner ${ownerEmail}.`
     );
-    console.log(
-      `[EmailService:Simulated] Owner notification target: ${ownerEmail}`
-    );
-    console.log(
-      `[EmailService:Simulated] Client confirmation target: ${clientEmail}`
-    );
-    console.log(`[EmailService:Simulated] Brief:`, ownerContent.text);
 
     return {
-      success: true,
+      success: false,
       simulated: true,
+      status: 'not_configured',
       ownerEmail,
       clientEmail,
+      error: 'SMTP credentials (SMTP_USER and SMTP_PASS) are not configured on the server.',
     };
   }
 
   // Configure Nodemailer transporter
-  const smtpHost = process.env.SMTP_HOST || 'smtp.gmail.com';
+  const smtpHost = (process.env.SMTP_HOST || 'smtp.gmail.com').trim();
   const smtpPort = Number(process.env.SMTP_PORT) || 465;
   const isSecure = smtpPort === 465;
   const fromAddress =
-    process.env.SMTP_FROM || `"${STUDIO_CONFIG.name}" <${smtpUser}>`;
+    process.env.SMTP_FROM?.trim() || `"${STUDIO_CONFIG.name}" <${smtpUser}>`;
 
   const transporter = nodemailer.createTransport({
     host: smtpHost,
@@ -372,7 +386,7 @@ export async function sendEnquiryEmails(
       from: fromAddress,
       to: ownerEmail,
       replyTo: `"${payload.name}" <${clientEmail}>`,
-      subject: `🔔 New Project Enquiry: ${payload.name} (${payload.projectType})`,
+      subject: `New Project Enquiry: ${payload.name} (${payload.projectType})`,
       text: ownerContent.text,
       html: ownerContent.html,
     });
@@ -381,6 +395,7 @@ export async function sendEnquiryEmails(
     const clientInfo = await transporter.sendMail({
       from: fromAddress,
       to: clientEmail,
+      replyTo: `"${STUDIO_CONFIG.name}" <${ownerEmail}>`,
       subject: `Thank you for contacting Pixel & Code — We received your project enquiry`,
       text: clientContent.text,
       html: clientContent.html,
@@ -389,6 +404,7 @@ export async function sendEnquiryEmails(
     return {
       success: true,
       simulated: false,
+      status: 'delivered',
       ownerEmail,
       clientEmail,
       ownerMessageId: ownerInfo.messageId,
@@ -401,6 +417,7 @@ export async function sendEnquiryEmails(
     return {
       success: false,
       simulated: false,
+      status: 'failed',
       ownerEmail,
       clientEmail,
       error: errorMsg,

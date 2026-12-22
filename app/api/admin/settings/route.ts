@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getCmsData, saveCmsData, verifyAdminSessionToken, type CmsGlobalSettings } from '@/lib/cms';
+import { getSmtpStatus } from '@/lib/email-service';
+
+export const dynamic = 'force-dynamic';
 
 function checkAuth(req: NextRequest, secret: string): boolean {
   const authHeader = req.headers.get('authorization');
@@ -15,7 +18,11 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 });
     }
 
-    return NextResponse.json({ ok: true, settings: data.settings });
+    return NextResponse.json({
+      ok: true,
+      settings: data.settings,
+      emailDelivery: getSmtpStatus(),
+    });
   } catch (error) {
     console.error('[AdminSettings] GET error:', error);
     return NextResponse.json({ ok: false, error: 'Failed to fetch settings' }, { status: 500 });

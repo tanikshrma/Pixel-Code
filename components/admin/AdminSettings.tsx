@@ -6,11 +6,13 @@ import { BTN_PRIMARY, INPUT_CLASS, LABEL_CLASS } from './AdminPrimitives';
 
 interface AdminSettingsProps {
   settings: CmsGlobalSettings;
+  emailDelivery?: { configured: boolean; host: string; port: number } | null;
   onSaveSettings: (settings: CmsGlobalSettings) => Promise<void>;
 }
 
 export default function AdminSettings({
   settings,
+  emailDelivery,
   onSaveSettings,
 }: AdminSettingsProps) {
   const [state, setState] = useState<CmsGlobalSettings>(settings);
@@ -154,6 +156,27 @@ export default function AdminSettings({
               />
             </div>
           </div>
+
+          {emailDelivery ? (
+            <div className="flex flex-col gap-1 border-t border-white/[0.06] pt-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="text-[13px] text-[#A1A1AA]">
+                Automated confirmation emails
+              </div>
+              <div className="text-[12.5px]">
+                {emailDelivery.configured ? (
+                  <span className="inline-flex items-center gap-2 text-emerald-400">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                    Active via {emailDelivery.host}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-2 text-[#F5B942]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#F5B942]" />
+                    Not configured — set SMTP_USER &amp; SMTP_PASS in server env
+                  </span>
+                )}
+              </div>
+            </div>
+          ) : null}
         </section>
 
         {/* Footer */}
