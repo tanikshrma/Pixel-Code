@@ -350,7 +350,7 @@ export async function sendEnquiryEmails(
   // Check if SMTP credentials are provided
   if (!smtpUser || !smtpPass) {
     console.warn(
-      `[EmailService:NotConfigured] SMTP_USER/SMTP_PASS missing — email not sent for ${payload.name} (${clientEmail}) -> owner ${ownerEmail}.`
+      '[EmailService:NotConfigured] SMTP credentials are missing; email notification skipped.'
     );
 
     return {
@@ -381,34 +381,65 @@ export async function sendEnquiryEmails(
       },
     });
 
+    let ownerMessageId: string | undefined;
+    let clientMessageId: string | undefined;
+    const errors: string[] = [];
+
     // 1. Send notification email to studio owner
-    const ownerInfo = await transporter.sendMail({
-      from: fromAddress,
-      to: ownerEmail,
-      replyTo: `"${payload.name}" <${clientEmail}>`,
-      subject: `New Project Enquiry: ${payload.name} (${payload.projectType})`,
-      text: ownerContent.text,
-      html: ownerContent.html,
-    });
+    try {
+      const ownerInfo = await transporter.sendMail({
+        from: fromAddress,
+        to: ownerEmail,
+        replyTo: `"${payload.name}" <${clientEmail}>`,
+        subject: `New Project Enquiry: ${payload.name} (${payload.projectType})`,
+        text: ownerContent.text,
+        html: ownerContent.html,
+      });
+      ownerMessageId = ownerInfo.messageId;
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      errors.push(`Owner notification failed: ${msg}`);
+      console.error('[EmailService] Owner notification failed:', msg);
+    }
 
     // 2. Send auto-responder confirmation to the client
-    const clientInfo = await transporter.sendMail({
-      from: fromAddress,
-      to: clientEmail,
-      replyTo: `"${STUDIO_CONFIG.name}" <${ownerEmail}>`,
-      subject: `Thank you for contacting Pixel & Code — We received your project enquiry`,
-      text: clientContent.text,
-      html: clientContent.html,
-    });
+    try {
+      const clientInfo = await transporter.sendMail({
+        from: fromAddress,
+        to: clientEmail,
+        replyTo: `"${STUDIO_CONFIG.name}" <${ownerEmail}>`,
+        subject: `Thank you for contacting Pixel & Code — We received your project enquiry`,
+        text: clientContent.text,
+        html: clientContent.html,
+      });
+      clientMessageId = clientInfo.messageId;
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      errors.push(`Client confirmation failed: ${msg}`);
+      console.error('[EmailService] Client confirmation failed:', msg);
+    }
+
+    if (clientMessageId && ownerMessageId) {
+      return {
+        success: true,
+        simulated: false,
+        status: 'delivered',
+        ownerEmail,
+        clientEmail,
+        ownerMessageId,
+        clientMessageId,
+      };
+    }
 
     return {
-      success: true,
+      success: Boolean(ownerMessageId || clientMessageId),
       simulated: false,
-      status: 'delivered',
+      status: clientMessageId ? 'delivered' : 'failed',
       ownerEmail,
       clientEmail,
-      ownerMessageId: ownerInfo.messageId,
-      clientMessageId: clientInfo.messageId,
+      ownerMessageId,
+      clientMessageId,
+      error: errors.join('; ') || 'Email delivery failed.',
     };
   } catch (err: unknown) {
     const errorMsg = err instanceof Error ? err.message : String(err);

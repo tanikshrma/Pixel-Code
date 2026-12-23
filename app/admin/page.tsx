@@ -2,7 +2,18 @@
 
 import { useEffect, useState, useCallback, useRef } from 'react';
 import Link from 'next/link';
-import { ExternalLink, Menu, RefreshCw } from 'lucide-react';
+import { Cloud, ExternalLink, Menu, RefreshCw } from 'lucide-react';
+import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
+import {
+  ADMIN_AUTHORIZED_EMAIL,
+  auth,
+  googleProvider,
+} from '@/lib/firebase-client';
+import {
+  deleteEnquiryInFirestore,
+  listEnquiriesFromFirestore,
+  updateEnquiryInFirestore,
+} from '@/lib/firestore-enquiries';
 import AdminLogin from '@/components/admin/AdminLogin';
 import AdminSidebar, { type AdminTab } from '@/components/admin/AdminSidebar';
 import AdminOverview from '@/components/admin/AdminOverview';
@@ -15,6 +26,7 @@ import AdminMedia from '@/components/admin/AdminMedia';
 import { AdminToast, type ToastMessage } from '@/components/admin/AdminPrimitives';
 import type {
   CmsData,
+  CmsEnquiry,
   CmsService,
   CmsProject,
   CmsPages,
@@ -22,6 +34,19 @@ import type {
   CmsBudgetOption,
   EnquiryStatus,
 } from '@/lib/cms';
+
+function mergeEnquiries(primary: CmsEnquiry[], secondary: CmsEnquiry[]): CmsEnquiry[] {
+  const map = new Map<string, CmsEnquiry>();
+  for (const item of secondary) {
+    if (item?.id) map.set(item.id, item);
+  }
+  for (const item of primary) {
+    if (item?.id) map.set(item.id, item);
+  }
+  return Array.from(map.values()).sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  );
+}
 
 const TAB_TITLES: Record<AdminTab, string> = {
   overview: 'Overview',
@@ -59,6 +84,9 @@ export default function AdminPage() {
   } | null>(null);
   const [loadingData, setLoadingData] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [cloudConnected, setCloudConnected] = useState(false);
+  const [connectingCloud, setConnectingCloud] = useState(false);
+  const cloudConnectedRef = useRef(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -115,9 +143,19 @@ export default function AdminPage() {
           setEmailDelivery(setData.emailDelivery);
         }
 
+        let firestoreEnquiries: CmsEnquiry[] = [];
+        if (cloudConnectedRef.current) {
+          try {
+            firestoreEnquiries = await listEnquiriesFromFirestore();
+          } catch (fsErr) {
+            console.warn('[AdminPage] Firestore enquiries fetch failed:', fsErr);
+          }
+        }
+        const localEnquiries: CmsEnquiry[] = enqData.ok && Array.isArray(enqData.enquiries) ? enqData.enquiries : [];
+
         setCmsData({
           version: 1,
-          enquiries: enqData.ok ? enqData.enquiries : [],
+          enquiries: mergeEnquiries(firestoreEnquiries, localEnquiries),
           services: svcData.ok ? svcData.services : [],
           projects: projData.ok ? projData.projects : [],
           pages: pageData.ok ? pageData.pages : ({} as CmsPages),
@@ -136,6 +174,7 @@ export default function AdminPage() {
 
   const refreshEnquiries = useCallback(async () => {
     try {
+      let localEnquiries: CmsEnquiry[] = [];
       const res = await fetch('/api/admin/enquiries', {
         credentials: 'same-origin',
         headers: ADMIN_HEADERS,
@@ -146,15 +185,68 @@ export default function AdminPage() {
         setCmsData(null);
         return;
       }
-      if (!res.ok) return;
-      const data = await res.json();
-      if (data.ok && Array.isArray(data.enquiries)) {
-        setCmsData((prev) => (prev ? { ...prev, enquiries: data.enquiries } : prev));
+      if (res.ok) {
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.enquiries)) {
+          localEnquiries = data.enquiries;
+        }
       }
+
+      let firestoreEnquiries: CmsEnquiry[] = [];
+      if (cloudConnectedRef.current) {
+        try {
+          firestoreEnquiries = await listEnquiriesFromFirestore();
+        } catch (fsErr) {
+          console.warn('[AdminPage] Firestore enquiries refresh failed:', fsErr);
+        }
+      }
+
+      const merged = mergeEnquiries(firestoreEnquiries, localEnquiries);
+      setCmsData((prev) => (prev ? { ...prev, enquiries: merged } : prev));
     } catch {
       // Keep existing list on transient background refresh error
     }
   }, []);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (fbUser) => {
+      const isAuthorized = Boolean(
+        fbUser &&
+          fbUser.emailVerified &&
+          fbUser.email?.toLowerCase() === ADMIN_AUTHORIZED_EMAIL.toLowerCase()
+      );
+      cloudConnectedRef.current = isAuthorized;
+      setCloudConnected(isAuthorized);
+      if (isAuthorized) {
+        void refreshEnquiries();
+      }
+    });
+    return () => unsubscribe();
+  }, [refreshEnquiries]);
+
+  const handleConnectCloudSync = async () => {
+    setConnectingCloud(true);
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      const fbUser = result.user;
+      if (
+        !fbUser.emailVerified ||
+        fbUser.email?.toLowerCase() !== ADMIN_AUTHORIZED_EMAIL.toLowerCase()
+      ) {
+        await signOut(auth);
+        notify(`Please sign in with ${ADMIN_AUTHORIZED_EMAIL} to sync enquiries.`, 'error');
+        return;
+      }
+      cloudConnectedRef.current = true;
+      setCloudConnected(true);
+      await refreshEnquiries();
+      notify('Cloud enquiry sync connected');
+    } catch {
+      notify('Google sign-in was cancelled or failed.', 'error');
+    } finally {
+      setConnectingCloud(false);
+    }
+  };
 
   useEffect(() => {
     let ignore = false;
@@ -212,6 +304,13 @@ export default function AdminPage() {
     } catch {
       // Clear local state regardless of transient network failure
     }
+    try {
+      await signOut(auth);
+    } catch {
+      // Ignore Firebase sign-out error during logout
+    }
+    cloudConnectedRef.current = false;
+    setCloudConnected(false);
     setUser({ email: '', name: '' });
     setAuthenticated(false);
     setCmsData(null);
@@ -225,13 +324,18 @@ export default function AdminPage() {
   // Enquiries Operations
   const handleUpdateEnquiryStatus = async (id: string, status: EnquiryStatus) => {
     try {
+      let updated = false;
+      if (cloudConnectedRef.current) {
+        await updateEnquiryInFirestore(id, { status });
+        updated = true;
+      }
       const res = await fetch('/api/admin/enquiries', {
         method: 'PATCH',
         credentials: 'same-origin',
         headers: ADMIN_JSON_HEADERS,
         body: JSON.stringify({ id, status }),
-      });
-      if (res.ok) {
+      }).catch(() => null);
+      if (updated || res?.ok) {
         setCmsData((prev) =>
           prev
             ? {
@@ -247,19 +351,24 @@ export default function AdminPage() {
         notify('Failed to update status.', 'error');
       }
     } catch {
-      notify('Network error updating status.', 'error');
+      notify('Failed to update status.', 'error');
     }
   };
 
   const handleUpdateEnquiryNotes = async (id: string, internalNotes: string) => {
     try {
+      let updated = false;
+      if (cloudConnectedRef.current) {
+        await updateEnquiryInFirestore(id, { internalNotes });
+        updated = true;
+      }
       const res = await fetch('/api/admin/enquiries', {
         method: 'PATCH',
         credentials: 'same-origin',
         headers: ADMIN_JSON_HEADERS,
         body: JSON.stringify({ id, internalNotes }),
-      });
-      if (res.ok) {
+      }).catch(() => null);
+      if (updated || res?.ok) {
         setCmsData((prev) =>
           prev
             ? {
@@ -275,18 +384,23 @@ export default function AdminPage() {
         notify('Failed to save notes.', 'error');
       }
     } catch {
-      notify('Network error saving notes.', 'error');
+      notify('Failed to save notes.', 'error');
     }
   };
 
   const handleDeleteEnquiry = async (id: string) => {
     try {
+      let deleted = false;
+      if (cloudConnectedRef.current) {
+        await deleteEnquiryInFirestore(id);
+        deleted = true;
+      }
       const res = await fetch(`/api/admin/enquiries?id=${encodeURIComponent(id)}`, {
         method: 'DELETE',
         credentials: 'same-origin',
         headers: ADMIN_HEADERS,
-      });
-      if (res.ok) {
+      }).catch(() => null);
+      if (deleted || res?.ok) {
         setCmsData((prev) =>
           prev
             ? {
@@ -300,7 +414,7 @@ export default function AdminPage() {
         notify('Failed to delete enquiry.', 'error');
       }
     } catch {
-      notify('Network error deleting enquiry.', 'error');
+      notify('Failed to delete enquiry.', 'error');
     }
   };
 
@@ -601,6 +715,27 @@ export default function AdminPage() {
             </div>
           ) : (
             <>
+              {!cloudConnected && (currentTab === 'overview' || currentTab === 'enquiries') && (
+                <div className="mx-auto max-w-[1280px] px-5 pt-6 sm:px-8">
+                  <div className="flex flex-col justify-between gap-3 rounded-[10px] border border-[#F5B942]/25 bg-[#131317] px-4 py-3 sm:flex-row sm:items-center">
+                    <div className="flex items-center gap-2.5 text-[13px] text-[#C8C8D2]">
+                      <Cloud className="h-4 w-4 shrink-0 text-[#F5B942]" aria-hidden="true" />
+                      <span>
+                        Connect Google Cloud Sync ({ADMIN_AUTHORIZED_EMAIL}) to load and manage live website enquiries from Firestore.
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={connectingCloud}
+                      onClick={handleConnectCloudSync}
+                      className="inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-[7px] bg-[#F5B942] px-3.5 text-[12.5px] font-semibold text-[#0B0B0B] whitespace-nowrap transition-colors hover:bg-[#F7C966] disabled:opacity-60"
+                    >
+                      {connectingCloud ? 'Connecting...' : 'Connect Google'}
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {currentTab === 'overview' && (
                 <AdminOverview
                   data={cmsData}

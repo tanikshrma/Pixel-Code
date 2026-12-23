@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, type FormEvent } from 'react';
+import { useState, useEffect, useRef, type FormEvent } from 'react';
 import {
   AlertCircle,
   ArrowRight,
@@ -78,6 +78,7 @@ export default function ContactSection({
 
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitState, setSubmitState] = useState<SubmitState>({ kind: 'idle' });
+  const submittingRef = useRef(false);
 
   // Fetch dynamic services and budgets from CMS API once on mount
   useEffect(() => {
@@ -201,6 +202,8 @@ export default function ContactSection({
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (submittingRef.current) return;
+
     const errors = validateClient();
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
@@ -211,6 +214,7 @@ export default function ContactSection({
       return;
     }
 
+    submittingRef.current = true;
     setFieldErrors({});
     setSubmitState({ kind: 'submitting' });
 
@@ -229,23 +233,40 @@ export default function ContactSection({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
+        cache: 'no-store',
       });
-      const data = await response.json();
 
-      if (!response.ok || !data.ok) {
-        if (data.fieldErrors) setFieldErrors(data.fieldErrors);
+      let data: {
+        ok?: boolean;
+        saved?: boolean;
+        error?: string;
+        fieldErrors?: Record<string, string>;
+        message?: string;
+        clientEmail?: string;
+        emailStatus?: 'delivered' | 'not_configured' | 'failed';
+      } | null = null;
+      try {
+        data = await response.json();
+      } catch {
+        data = null;
+      }
+
+      if (!response.ok || !data?.ok || data?.saved !== true) {
+        if (data?.fieldErrors) setFieldErrors(data.fieldErrors);
         setSubmitState({
           kind: 'error',
           message:
-            data.error ||
-            'Could not submit your enquiry right now. Please call us directly.',
+            data?.error ||
+            'Could not save your enquiry right now. Please try again or contact us directly by phone or email.',
         });
         return;
       }
 
       setSubmitState({
         kind: 'sent',
-        message: data.message,
+        message:
+          data.message ||
+          `Thank you, ${form.name.trim()}! Your enquiry has been received and saved.`,
         clientEmail: data.clientEmail || form.email,
         emailStatus: data.emailStatus,
       });
@@ -264,6 +285,8 @@ export default function ContactSection({
         message:
           'Network connection error. Please try again or reach out to us by phone or email.',
       });
+    } finally {
+      submittingRef.current = false;
     }
   };
 

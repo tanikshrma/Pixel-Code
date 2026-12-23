@@ -143,15 +143,17 @@ export interface CmsData {
 
 const DATA_FILE_PATH = path.join(process.cwd(), 'data', 'cms-data.json');
 
-// Global cache keyed by file path and verified against disk mtimeMs
+// Global cache keyed by file path and verified against disk mtimeMs + size
 // so separate Next.js route bundles never serve stale enquiries.
 interface CmsCacheEntry {
   data: CmsData;
   mtimeMs: number;
+  size: number;
 }
 
 const globalForCms = globalThis as unknown as {
   __pxcCmsCache?: Record<string, CmsCacheEntry | undefined>;
+  __pxcCmsWriteQueue?: Promise<void>;
 };
 
 function getCacheStore(): Record<string, CmsCacheEntry | undefined> {
@@ -161,6 +163,34 @@ function getCacheStore(): Record<string, CmsCacheEntry | undefined> {
   return globalForCms.__pxcCmsCache;
 }
 
+function withCmsWriteLock<T>(task: () => Promise<T>): Promise<T> {
+  const previous = globalForCms.__pxcCmsWriteQueue ?? Promise.resolve();
+  let releaseNext!: () => void;
+  const next = new Promise<void>((resolve) => {
+    releaseNext = resolve;
+  });
+  globalForCms.__pxcCmsWriteQueue = previous.then(() => next, () => next);
+  return previous.then(task, task).finally(() => {
+    releaseNext();
+  });
+}
+
+function getFsErrorDetails(err: unknown): {
+  code?: string;
+  syscall?: string;
+  message: string;
+} {
+  if (err && typeof err === 'object') {
+    const e = err as NodeJS.ErrnoException;
+    return {
+      code: typeof e.code === 'string' ? e.code : undefined,
+      syscall: typeof e.syscall === 'string' ? e.syscall : undefined,
+      message: e.message || String(err),
+    };
+  }
+  return { message: String(err) };
+}
+
 export async function getCmsData(): Promise<CmsData> {
   const store = getCacheStore();
   const cached = store[DATA_FILE_PATH];
@@ -168,17 +198,21 @@ export async function getCmsData(): Promise<CmsData> {
   try {
     if (fs.existsSync(DATA_FILE_PATH)) {
       const stat = fs.statSync(DATA_FILE_PATH);
-      if (cached && cached.mtimeMs === stat.mtimeMs) {
+      if (cached && cached.mtimeMs === stat.mtimeMs && cached.size === stat.size) {
         return cached.data;
       }
 
       const raw = fs.readFileSync(DATA_FILE_PATH, 'utf-8');
       const parsed = JSON.parse(raw) as CmsData;
-      store[DATA_FILE_PATH] = { data: parsed, mtimeMs: stat.mtimeMs };
+      store[DATA_FILE_PATH] = {
+        data: parsed,
+        mtimeMs: stat.mtimeMs,
+        size: stat.size,
+      };
       return parsed;
     }
   } catch (err) {
-    console.warn('[CMS] Failed to read cms-data.json from disk:', err);
+    console.warn('[CMS] Failed to read cms-data.json from disk:', getFsErrorDetails(err));
     if (cached) {
       return cached.data;
     }
@@ -251,7 +285,7 @@ export async function getCmsData(): Promise<CmsData> {
   };
 }
 
-export async function saveCmsData(data: CmsData): Promise<void> {
+function writeCmsDataUnlocked(data: CmsData): void {
   const store = getCacheStore();
   const serialized = JSON.stringify(data, null, 2);
 
@@ -265,22 +299,41 @@ export async function saveCmsData(data: CmsData): Promise<void> {
     try {
       fs.writeFileSync(tmpPath, serialized, 'utf-8');
       fs.renameSync(tmpPath, DATA_FILE_PATH);
-    } catch {
+    } catch (renameErr) {
       try {
         if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
       } catch {
         // ignore cleanup error
       }
+      const code =
+        renameErr && typeof renameErr === 'object'
+          ? (renameErr as NodeJS.ErrnoException).code
+          : undefined;
+      if (code === 'EROFS' || code === 'EACCES' || code === 'EPERM') {
+        throw renameErr;
+      }
       fs.writeFileSync(DATA_FILE_PATH, serialized, 'utf-8');
     }
 
     const stat = fs.statSync(DATA_FILE_PATH);
-    store[DATA_FILE_PATH] = { data, mtimeMs: stat.mtimeMs };
+    store[DATA_FILE_PATH] = {
+      data,
+      mtimeMs: stat.mtimeMs,
+      size: stat.size,
+    };
   } catch (err) {
-    store[DATA_FILE_PATH] = { data, mtimeMs: Date.now() };
-    console.error('[CMS] Failed to persist cms-data.json to disk:', err);
+    console.error('[CMS] Failed to persist cms-data.json to disk:', {
+      ...getFsErrorDetails(err),
+      path: DATA_FILE_PATH,
+    });
     throw err;
   }
+}
+
+export async function saveCmsData(data: CmsData): Promise<void> {
+  return withCmsWriteLock(async () => {
+    writeCmsDataUnlocked(data);
+  });
 }
 
 /**
@@ -308,27 +361,29 @@ export async function getDynamicServiceBudgets(): Promise<Record<string, string[
 }
 
 /**
- * Adds an enquiry to the CMS store.
+ * Adds an enquiry to the CMS store atomically under the write lock.
  */
 export async function recordEnquiry(
   payload: Omit<CmsEnquiry, 'id' | 'status' | 'internalNotes' | 'createdAt' | 'updatedAt'>
 ): Promise<CmsEnquiry> {
-  const data = await getCmsData();
-  const now = new Date().toISOString();
-  const newEnquiry: CmsEnquiry = {
-    ...payload,
-    id: `enq-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
-    status: 'New',
-    internalNotes: '',
-    createdAt: now,
-    updatedAt: now,
-  };
+  return withCmsWriteLock(async () => {
+    const data = await getCmsData();
+    const now = new Date().toISOString();
+    const newEnquiry: CmsEnquiry = {
+      ...payload,
+      id: `enq-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+      status: 'New',
+      internalNotes: '',
+      createdAt: now,
+      updatedAt: now,
+    };
 
-  const nextData: CmsData = {
-    ...data,
-    enquiries: [newEnquiry, ...(data.enquiries || [])],
-  };
-  await saveCmsData(nextData);
-  return newEnquiry;
+    const nextData: CmsData = {
+      ...data,
+      enquiries: [newEnquiry, ...(data.enquiries || [])],
+    };
+    writeCmsDataUnlocked(nextData);
+    return newEnquiry;
+  });
 }
 

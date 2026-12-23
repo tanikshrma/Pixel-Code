@@ -1,0 +1,132 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global primitives
+    function isValidId(id) {
+      return id is string &&
+        id.size() >= 1 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        (
+          request.auth.token.email == 'taniksharma2000@gmail.com' ||
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    // Validation blueprint for Enquiry documents (used on both create and update)
+    function isValidEnquiry(data) {
+      return data.keys().hasAll([
+          'id',
+          'name',
+          'email',
+          'phone',
+          'businessName',
+          'projectType',
+          'budgetRange',
+          'projectDetails',
+          'status',
+          'internalNotes',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'name',
+          'email',
+          'phone',
+          'businessName',
+          'projectType',
+          'budgetRange',
+          'projectDetails',
+          'status',
+          'internalNotes',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.id is string && isValidId(data.id) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$') &&
+        data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 40 &&
+        data.businessName is string && data.businessName.size() <= 140 &&
+        data.projectType is string && data.projectType.size() >= 1 && data.projectType.size() <= 100 &&
+        data.budgetRange is string && data.budgetRange.size() >= 1 && data.budgetRange.size() <= 100 &&
+        data.projectDetails is string && data.projectDetails.size() >= 15 && data.projectDetails.size() <= 2500 &&
+        data.status is string && data.status in ['New', 'Contacted', 'In Progress', 'Completed'] &&
+        data.internalNotes is string && data.internalNotes.size() <= 5000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminMember(data) {
+      return data.keys().hasAll(['email', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'createdAt']) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$') &&
+        data.createdAt is timestamp;
+    }
+
+    // Contact form enquiries (contains PII: email, phone, brief)
+    // - create: public contact form submissions, strictly schema/value/timestamp locked
+    // - get / list / update / delete: strictly verified admins only
+    match /enquiries/{enquiryId} {
+      allow get: if isValidId(enquiryId) && isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isValidId(enquiryId) &&
+        isValidEnquiry(incoming()) &&
+        incoming().id == enquiryId &&
+        incoming().status == 'New' &&
+        incoming().internalNotes == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(enquiryId) &&
+        isValidEnquiry(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'internalNotes', 'updatedAt']);
+
+      allow delete: if isValidId(enquiryId) && isAdmin();
+    }
+
+    // Trusted admin allowlist (managed only by verified admins)
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && isAdmin();
+      allow list: if false;
+
+      allow create: if isAdmin() &&
+        isValidId(adminUid) &&
+        isValidAdminMember(incoming()) &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isValidId(adminUid) && isAdmin();
+    }
+  }
+}
