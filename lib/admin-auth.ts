@@ -32,8 +32,50 @@ const globalForAuth = globalThis as unknown as {
   __pxcLoginAttempts?: Map<string, RateLimitEntry>;
 };
 
+function readServerEnv(key: string): string {
+  const raw = process.env[key];
+  if (typeof raw !== 'string') return '';
+  let value = raw.trim();
+  if (
+    value.length >= 2 &&
+    ((value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'")))
+  ) {
+    value = value.slice(1, -1).trim();
+  }
+  return value;
+}
+
+export interface AuthEnvDiagnostics {
+  configured: boolean;
+  hasAdminEmail: boolean;
+  hasAdminPin: boolean;
+  hasJwtSecret: boolean;
+  jwtSecretLengthOk: boolean;
+  missingKeys: string[];
+}
+
+export function getAuthEnvDiagnostics(): AuthEnvDiagnostics {
+  const email = readServerEnv('ADMIN_EMAIL');
+  const pin = readServerEnv('ADMIN_PIN');
+  const jwtSecret = readServerEnv('JWT_SECRET');
+  const missingKeys: string[] = [];
+  if (!email) missingKeys.push('ADMIN_EMAIL');
+  if (!pin) missingKeys.push('ADMIN_PIN');
+  if (!jwtSecret) missingKeys.push('JWT_SECRET');
+
+  return {
+    configured: Boolean(email && pin),
+    hasAdminEmail: Boolean(email),
+    hasAdminPin: Boolean(pin),
+    hasJwtSecret: Boolean(jwtSecret),
+    jwtSecretLengthOk: jwtSecret.length >= 16,
+    missingKeys,
+  };
+}
+
 function getJwtSecret(): string {
-  const fromEnv = (process.env.JWT_SECRET || '').trim();
+  const fromEnv = readServerEnv('JWT_SECRET');
   if (fromEnv.length >= 16) {
     return fromEnv;
   }
@@ -51,9 +93,9 @@ function getJwtSecret(): string {
 }
 
 export function getAdminConfig(): AdminCredentialsConfig {
-  const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
-  const pin = (process.env.ADMIN_PIN || '').trim();
-  const name = (process.env.ADMIN_NAME || 'Tanik Sharma').trim();
+  const email = readServerEnv('ADMIN_EMAIL').toLowerCase();
+  const pin = readServerEnv('ADMIN_PIN');
+  const name = readServerEnv('ADMIN_NAME') || 'Tanik Sharma';
   return {
     email,
     pin,
@@ -178,7 +220,11 @@ export function verifyAdminJwt(token: string | null | undefined): AdminSessionPa
 }
 
 function isHttpsRequest(req: NextRequest): boolean {
-  const forwardedProto = req.headers.get('x-forwarded-proto')?.split(',')[0]?.trim();
+  const forwardedProto = req.headers
+    .get('x-forwarded-proto')
+    ?.split(',')[0]
+    ?.trim()
+    .toLowerCase();
   if (forwardedProto) return forwardedProto === 'https';
   return req.nextUrl.protocol === 'https:';
 }

@@ -370,17 +370,17 @@ export async function sendEnquiryEmails(
   const fromAddress =
     process.env.SMTP_FROM?.trim() || `"${STUDIO_CONFIG.name}" <${smtpUser}>`;
 
-  const transporter = nodemailer.createTransport({
-    host: smtpHost,
-    port: smtpPort,
-    secure: isSecure,
-    auth: {
-      user: smtpUser,
-      pass: smtpPass,
-    },
-  });
-
   try {
+    const transporter = nodemailer.createTransport({
+      host: smtpHost,
+      port: smtpPort,
+      secure: isSecure,
+      auth: {
+        user: smtpUser,
+        pass: smtpPass,
+      },
+    });
+
     // 1. Send notification email to studio owner
     const ownerInfo = await transporter.sendMail({
       from: fromAddress,
