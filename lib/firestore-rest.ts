@@ -29,7 +29,10 @@ export function getFirestoreRestConfig(): FirestoreRestConfig {
     projectId: readEnv('FIREBASE_PROJECT_ID') || firebaseConfig.projectId,
     databaseId:
       readEnv('FIREBASE_DATABASE_ID') || firebaseConfig.firestoreDatabaseId || '(default)',
-    apiKey: readEnv('FIREBASE_API_KEY') || firebaseConfig.apiKey,
+    apiKey:
+      readEnv('FIREBASE_API_KEY') ||
+      readEnv('NEXT_PUBLIC_FIREBASE_API_KEY') ||
+      firebaseConfig.apiKey,
   };
 }
 
@@ -48,17 +51,16 @@ export async function createEnquiryInFirestore(
   payload: EnquiryPayload
 ): Promise<{ id: string; databaseId: string; projectId: string }> {
   const { projectId, databaseId, apiKey } = getFirestoreRestConfig();
-  if (!projectId || !apiKey) {
-    throw new Error('Firestore configuration is missing (projectId or apiKey).');
+  if (!projectId) {
+    throw new Error('Firestore configuration is missing (projectId).');
   }
 
   const id = generateEnquiryId();
   const documentName = `projects/${projectId}/databases/${databaseId}/documents/${ENQUIRIES_COLLECTION}/${id}`;
-  const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+  const baseUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
     projectId
-  )}/databases/${encodeURIComponent(databaseId)}/documents:commit?key=${encodeURIComponent(
-    apiKey
-  )}`;
+  )}/databases/${encodeURIComponent(databaseId)}/documents:commit`;
+  const url = apiKey ? `${baseUrl}?key=${encodeURIComponent(apiKey)}` : baseUrl;
 
   const body = {
     writes: [

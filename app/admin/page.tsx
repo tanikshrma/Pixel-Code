@@ -8,6 +8,7 @@ import {
   ADMIN_AUTHORIZED_EMAIL,
   auth,
   googleProvider,
+  isFirebaseClientConfigured,
 } from '@/lib/firebase-client';
 import {
   deleteEnquiryInFirestore,
@@ -209,6 +210,7 @@ export default function AdminPage() {
   }, []);
 
   useEffect(() => {
+    if (!auth) return;
     const unsubscribe = onAuthStateChanged(auth, (fbUser) => {
       const isAuthorized = Boolean(
         fbUser &&
@@ -225,6 +227,13 @@ export default function AdminPage() {
   }, [refreshEnquiries]);
 
   const handleConnectCloudSync = async () => {
+    if (!auth || !isFirebaseClientConfigured) {
+      notify(
+        'Firebase Web API key is missing. Set NEXT_PUBLIC_FIREBASE_API_KEY or update firebase-applet-config.json.',
+        'error'
+      );
+      return;
+    }
     setConnectingCloud(true);
     try {
       const result = await signInWithPopup(auth, googleProvider);
@@ -304,10 +313,12 @@ export default function AdminPage() {
     } catch {
       // Clear local state regardless of transient network failure
     }
-    try {
-      await signOut(auth);
-    } catch {
-      // Ignore Firebase sign-out error during logout
+    if (auth) {
+      try {
+        await signOut(auth);
+      } catch {
+        // Ignore Firebase sign-out error during logout
+      }
     }
     cloudConnectedRef.current = false;
     setCloudConnected(false);
@@ -721,14 +732,16 @@ export default function AdminPage() {
                     <div className="flex items-center gap-2.5 text-[13px] text-[#C8C8D2]">
                       <Cloud className="h-4 w-4 shrink-0 text-[#F5B942]" aria-hidden="true" />
                       <span>
-                        Connect Google Cloud Sync ({ADMIN_AUTHORIZED_EMAIL}) to load and manage live website enquiries from Firestore.
+                        {isFirebaseClientConfigured
+                          ? `Connect Google Cloud Sync (${ADMIN_AUTHORIZED_EMAIL}) to load and manage live website enquiries from Firestore.`
+                          : `Firebase Web API key required: add NEXT_PUBLIC_FIREBASE_API_KEY (from Firebase Project pixelncode-a6a48) to connect Google Cloud Sync (${ADMIN_AUTHORIZED_EMAIL}).`}
                       </span>
                     </div>
                     <button
                       type="button"
-                      disabled={connectingCloud}
+                      disabled={connectingCloud || !isFirebaseClientConfigured}
                       onClick={handleConnectCloudSync}
-                      className="inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-[7px] bg-[#F5B942] px-3.5 text-[12.5px] font-semibold text-[#0B0B0B] whitespace-nowrap transition-colors hover:bg-[#F7C966] disabled:opacity-60"
+                      className="inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-[7px] bg-[#F5B942] px-3.5 text-[12.5px] font-semibold text-[#0B0B0B] whitespace-nowrap transition-colors hover:bg-[#F7C966] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {connectingCloud ? 'Connecting...' : 'Connect Google'}
                     </button>

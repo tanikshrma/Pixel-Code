@@ -1,17 +1,53 @@
 'use client';
 
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider, type Auth } from 'firebase/auth';
 import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 
-const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+function cleanEnv(value: string | undefined): string {
+  if (!value) return '';
+  let trimmed = value.trim();
+  if (
+    trimmed.length >= 2 &&
+    ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+      (trimmed.startsWith("'") && trimmed.endsWith("'")))
+  ) {
+    trimmed = trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
 
-// Always pass the provisioned named database ID (never default to '(default)')
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
-export const auth = getAuth(app);
-export const googleProvider = new GoogleAuthProvider();
+const resolvedConfig = {
+  ...firebaseConfig,
+  apiKey:
+    cleanEnv(process.env.NEXT_PUBLIC_FIREBASE_API_KEY) ||
+    cleanEnv(firebaseConfig.apiKey),
+  authDomain: cleanEnv(firebaseConfig.authDomain),
+  projectId: cleanEnv(firebaseConfig.projectId),
+  storageBucket: cleanEnv(firebaseConfig.storageBucket),
+  messagingSenderId: cleanEnv(firebaseConfig.messagingSenderId),
+  appId: cleanEnv(firebaseConfig.appId),
+};
+
+const resolvedDatabaseId =
+  cleanEnv(firebaseConfig.firestoreDatabaseId) || '(default)';
+
+export const isFirebaseClientConfigured = Boolean(
+  resolvedConfig.projectId && resolvedConfig.apiKey && resolvedConfig.appId
+);
+
+const app = getApps().length ? getApp() : initializeApp(resolvedConfig);
+
+export const db =
+  resolvedDatabaseId === '(default)'
+    ? getFirestore(app)
+    : getFirestore(app, resolvedDatabaseId);
+
+export const auth: Auth | null = isFirebaseClientConfigured ? getAuth(app) : null;
+
 export const ADMIN_AUTHORIZED_EMAIL = 'studio.pixelncode@gmail.com';
+export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({
   prompt: 'select_account',
   login_hint: ADMIN_AUTHORIZED_EMAIL,
@@ -19,6 +55,7 @@ googleProvider.setCustomParameters({
 export const FIRESTORE_ENQUIRIES_COLLECTION = 'enquiries';
 
 async function testConnection() {
+  if (!isFirebaseClientConfigured) return;
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
   } catch (error) {
@@ -28,6 +65,6 @@ async function testConnection() {
   }
 }
 
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && isFirebaseClientConfigured) {
   void testConnection();
 }
