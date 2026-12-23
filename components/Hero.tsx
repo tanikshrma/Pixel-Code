@@ -44,7 +44,7 @@ export default function Hero() {
               className="mb-6 flex items-center gap-3 text-[12px] font-medium tracking-[0.14em] text-[#D4D4D4] uppercase"
             >
               <span className="h-px w-8 bg-[#F5B942]" aria-hidden="true" />
-              <span>Tanik Sharma &middot; Independent Website Designer &amp; Developer</span>
+              <span>Independent Website Designer &amp; Developer</span>
             </motion.div>
 
             <motion.h1
@@ -63,9 +63,9 @@ export default function Hero() {
               transition={{ duration: 0.6, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
               className="mt-6 max-w-xl text-[16px] leading-[1.68] text-[#B8B8B8] md:text-[17px]"
             >
-              I&apos;m Tanik Sharma, the Independent Website Designer &amp;
-              Developer behind Pixel &amp; Code. I design and build custom,
-              responsive websites for businesses, brands, and individuals.
+              Pixel &amp; Code is my personal portfolio and creative brand, where
+              I design and build custom, responsive websites for businesses,
+              brands, and individuals.
             </motion.p>
 
             <motion.div

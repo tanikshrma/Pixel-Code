@@ -43,11 +43,9 @@ export default function About({ showCta = true }: AboutProps) {
                 id="about-heading"
                 className="font-display text-[clamp(2rem,3.4vw,3rem)] leading-[1.1] font-semibold tracking-[-0.025em] text-[#F5F5F5]"
               >
-                Tanik Sharma. <span className="text-[#F5B942]">Independent Craft.</span>
+                Built with Intention,{' '}
+                <span className="text-[#F5B942]">Delivered with Craft.</span>
               </h2>
-              <p className="mt-2.5 font-mono text-[12.5px] tracking-[0.08em] text-[#F5B942] uppercase">
-                Independent Website Designer &amp; Developer
-              </p>
 
               <div className="mt-6 space-y-4 text-[15.5px] leading-[1.7] text-[#B3B3B3]">
                 <p>

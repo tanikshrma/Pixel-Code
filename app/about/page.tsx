@@ -76,8 +76,8 @@ export default function AboutPage() {
       <main>
         <PageHeader
           eyebrow="About Me · Pixel & Code"
-          title="Tanik Sharma —"
-          accent="Independent Designer & Developer."
+          title="Independent Website"
+          accent="Designer & Developer."
           description="Pixel & Code is my personal portfolio and creative brand. I independently design and build complete websites for businesses, brands, and individuals—handling every stage directly from concept to launch."
           meta={[
             { label: 'Work Model', value: 'Independent Freelancer' },
