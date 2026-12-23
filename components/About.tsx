@@ -51,21 +51,15 @@ export default function About({ showCta = true }: AboutProps) {
 
               <div className="mt-6 space-y-4 text-[15.5px] leading-[1.7] text-[#B3B3B3]">
                 <p>
-                  I&apos;m Tanik Sharma, an Independent Website Designer &amp;
-                  Developer. Pixel &amp; Code is my personal portfolio and
-                  creative brand where every project is handled personally by me
-                  from first concept to launch—with no agency layers or handoffs.
-                </p>
-                <p>
-                  I independently design and develop complete websites for
-                  businesses, growing brands, and individuals—combining clear
-                  communication with responsive interfaces built to earn trust
-                  and deliver real results.
-                </p>
-                <p>
-                  My work focuses on Custom Website Design, Website Development,
-                  WordPress Development, Responsive Website Design, Modern UI/UX
-                  Design, and Custom Web Solutions tailored around your goals.
+                  Behind Pixel &amp; Code is{' '}
+                  <span className="font-medium text-[#F5B942]">
+                    Tanik Sharma
+                  </span>{' '}
+                  — an independent website designer and developer who enjoys
+                  turning ideas into well-crafted digital experiences. From
+                  creative design to complete website development, I focus on
+                  building websites that look great, work seamlessly, and make a
+                  lasting impression.
                 </p>
               </div>
 
