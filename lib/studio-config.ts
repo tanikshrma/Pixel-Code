@@ -1,6 +1,6 @@
 /**
  * Studio contact & social configuration.
- * Professional email & phone contact without WhatsApp.
+ * +91 98822 19766 is dedicated to WhatsApp chat.
  */
 export const STUDIO_CONFIG = {
   name: 'Pixel & Code',
@@ -9,6 +9,10 @@ export const STUDIO_CONFIG = {
   phoneDisplay: '+91 98822 19766',
   phoneTel: 'tel:+919882219766',
   phoneRaw: '9882219766',
+  whatsappNumber: '919882219766',
+  whatsappUrl: 'https://wa.me/919882219766',
+  whatsappChatUrl:
+    'https://wa.me/919882219766?text=Hi%20Tanik%2C%20I%27d%20like%20to%20discuss%20a%20website%20project.',
   email: 'studio.pixelncode@gmail.com',
   notificationEmail:
     process.env.STUDIO_NOTIFICATION_EMAIL || 'studio.pixelncode@gmail.com',

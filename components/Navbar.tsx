@@ -11,10 +11,10 @@ import {
   Instagram,
   Mail,
   Menu,
-  Phone,
   X,
 } from 'lucide-react';
 import BrandMark from '@/components/BrandMark';
+import WhatsAppIcon from '@/components/WhatsAppIcon';
 import { STUDIO_CONFIG } from '@/lib/studio-config';
 
 const NAV_ITEMS = [
@@ -263,15 +263,14 @@ export default function Navbar() {
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <a
-                  href={STUDIO_CONFIG.phoneTel}
+                  href={STUDIO_CONFIG.whatsappChatUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   onClick={() => setOpenForPath(null)}
                   className="inline-flex min-h-[50px] items-center justify-center gap-2 border border-[#F5B942]/40 bg-[#0B0B0B] px-5 py-3 text-[14px] font-medium text-[#E5E5E5] transition-colors hover:border-[#F5B942] hover:text-[#F5B942]"
                 >
-                  <Phone
-                    className="h-4 w-4 text-[#F5B942]"
-                    aria-hidden="true"
-                  />
-                  <span>{STUDIO_CONFIG.phoneDisplay}</span>
+                  <WhatsAppIcon className="h-4 w-4 text-[#F5B942]" />
+                  <span>WhatsApp · {STUDIO_CONFIG.phoneDisplay}</span>
                 </a>
               </div>
 

@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { ArrowRight, Phone } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import Reveal from '@/components/Reveal';
+import WhatsAppIcon from '@/components/WhatsAppIcon';
 import { STUDIO_CONFIG } from '@/lib/studio-config';
 
 interface CtaBannerProps {
@@ -22,8 +23,8 @@ export default function CtaBanner({
   description = 'Tell me about your website goals, timeline, or idea. I respond directly within 24 hours with a clear next step.',
   primaryLabel = 'Start Your Project',
   primaryHref = '/contact',
-  secondaryLabel = STUDIO_CONFIG.phoneDisplay,
-  secondaryHref = STUDIO_CONFIG.phoneTel,
+  secondaryLabel = `WhatsApp · ${STUDIO_CONFIG.phoneDisplay}`,
+  secondaryHref = STUDIO_CONFIG.whatsappChatUrl,
   surface = 'surface',
 }: CtaBannerProps) {
   const bgClass = surface === 'surface' ? 'bg-[#111111]' : 'bg-[#0B0B0B]';
@@ -67,9 +68,15 @@ export default function CtaBanner({
                 {secondaryHref ? (
                   <a
                     href={secondaryHref}
+                    target={secondaryHref.startsWith('http') ? '_blank' : undefined}
+                    rel={
+                      secondaryHref.startsWith('http')
+                        ? 'noopener noreferrer'
+                        : undefined
+                    }
                     className="inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 border border-white/20 bg-transparent px-6 py-3.5 text-[14px] font-medium text-[#F5F5F5] whitespace-nowrap transition-colors duration-200 hover:border-[#F5B942] hover:text-[#F5B942] sm:w-auto"
                   >
-                    <Phone className="h-4 w-4 text-[#F5B942]" aria-hidden="true" />
+                    <WhatsAppIcon className="h-4 w-4 text-[#F5B942]" />
                     <span>{secondaryLabel}</span>
                   </a>
                 ) : null}

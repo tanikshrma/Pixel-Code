@@ -1,23 +1,24 @@
 import type { Metadata } from 'next';
-import { Clock, Phone, ShieldCheck } from 'lucide-react';
+import { Clock, ShieldCheck } from 'lucide-react';
 import { STUDIO_CONFIG } from '@/lib/studio-config';
 import Navbar from '@/components/Navbar';
 import PageHeader from '@/components/PageHeader';
 import ContactSection from '@/components/ContactSection';
 import Reveal from '@/components/Reveal';
+import WhatsAppIcon from '@/components/WhatsAppIcon';
 import Footer from '@/components/Footer';
 
 export const metadata: Metadata = {
   title: 'Contact Tanik Sharma — Pixel & Code',
   description:
-    'Start your website project directly with Tanik Sharma (Pixel & Code). Submit a project inquiry online or call +91 98822 19766.',
+    'Start your website project directly with Tanik Sharma (Pixel & Code). Submit a project inquiry online or chat on WhatsApp at +91 98822 19766.',
   alternates: {
     canonical: '/contact',
   },
   openGraph: {
     title: 'Contact Tanik Sharma — Pixel & Code',
     description:
-      'Start your website project directly with Tanik Sharma (Pixel & Code). Submit a project inquiry online or call +91 98822 19766.',
+      'Start your website project directly with Tanik Sharma (Pixel & Code). Submit a project inquiry online or chat on WhatsApp at +91 98822 19766.',
     url: '/contact',
     type: 'website',
   },
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Contact Tanik Sharma — Pixel & Code',
     description:
-      'Start your website project directly with Tanik Sharma (Pixel & Code). Submit a project inquiry online or call +91 98822 19766.',
+      'Start your website project directly with Tanik Sharma (Pixel & Code). Submit a project inquiry online or chat on WhatsApp at +91 98822 19766.',
   },
 };
 
@@ -41,9 +42,9 @@ const INQUIRY_HIGHLIGHTS = [
       'Every project brief is reviewed personally by Tanik Sharma with a thoughtful reply within one business day.',
   },
   {
-    icon: Phone,
-    title: 'Direct Phone Access',
-    description: `Prefer a quick conversation? Speak directly with me at ${STUDIO_CONFIG.phoneDisplay}.`,
+    icon: WhatsAppIcon,
+    title: 'Direct WhatsApp Chat',
+    description: `Prefer a quick chat? Message me directly on WhatsApp at ${STUDIO_CONFIG.phoneDisplay}.`,
   },
   {
     icon: ShieldCheck,
@@ -64,7 +65,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
           eyebrow="Contact & Inquiries"
           title="Let's Talk About"
           accent="Your Next Website."
-          description="Share your project requirements using the inquiry form below, or call directly for a fast one-on-one conversation about your goals."
+          description="Share your project requirements using the inquiry form below, or message directly on WhatsApp for a quick one-on-one chat about your goals."
         />
 
         {/* Business Inquiry Highlights Strip */}

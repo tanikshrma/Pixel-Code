@@ -4,9 +4,9 @@ import {
   Facebook,
   Instagram,
   Mail,
-  Phone,
 } from 'lucide-react';
 import BrandMark from '@/components/BrandMark';
+import WhatsAppIcon from '@/components/WhatsAppIcon';
 import { STUDIO_CONFIG } from '@/lib/studio-config';
 
 const FOOTER_LINKS = [
@@ -15,7 +15,6 @@ const FOOTER_LINKS = [
   { label: 'Services', href: '/services' },
   { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
-  { label: 'Admin CMS', href: '/admin' },
 ];
 
 const SOCIAL_LINKS = [
@@ -56,14 +55,14 @@ export default function Footer() {
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <a
-                href={STUDIO_CONFIG.phoneTel}
+                href={STUDIO_CONFIG.whatsappChatUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Chat on WhatsApp at ${STUDIO_CONFIG.phoneDisplay}`}
                 className="inline-flex min-h-[42px] items-center gap-2.5 border border-white/15 bg-[#111111] px-4 py-2 font-mono text-[13px] text-[#E5E5E5] transition-colors hover:border-[#F5B942] hover:text-[#F5B942] tabular-nums"
               >
-                <Phone
-                  className="h-3.5 w-3.5 text-[#F5B942]"
-                  aria-hidden="true"
-                />
-                <span>{STUDIO_CONFIG.phoneDisplay}</span>
+                <WhatsAppIcon className="h-3.5 w-3.5 text-[#F5B942]" />
+                <span>WhatsApp · {STUDIO_CONFIG.phoneDisplay}</span>
               </a>
               <a
                 href={`mailto:${STUDIO_CONFIG.email}`}

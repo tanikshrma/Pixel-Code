@@ -9,7 +9,6 @@ import {
   Facebook,
   Instagram,
   Mail,
-  Phone,
 } from 'lucide-react';
 import {
   STUDIO_CONFIG,
@@ -18,6 +17,7 @@ import {
 } from '@/lib/studio-config';
 import Reveal from '@/components/Reveal';
 import ThemedSelect from '@/components/ThemedSelect';
+import WhatsAppIcon from '@/components/WhatsAppIcon';
 
 const DEFAULT_SERVICES = [
   'Website Design',
@@ -317,17 +317,20 @@ export default function ContactSection({
 
             <p className="mt-5 max-w-md text-[15.5px] leading-[1.7] text-[#A1A1A1]">
               Let&apos;s turn your idea into a fast, thoughtful, and high-performing
-              website. Submit your project requirements below or call us directly.
+              website. Submit your project requirements below or message me
+              directly on WhatsApp.
             </p>
 
-            {/* Direct Phone CTA */}
+            {/* Direct WhatsApp CTA */}
             <div className="mt-8">
               <a
-                href={STUDIO_CONFIG.phoneTel}
+                href={STUDIO_CONFIG.whatsappChatUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 bg-[#F5B942] px-6 py-3.5 text-[14px] font-semibold text-[#0B0B0B] whitespace-nowrap transition-colors duration-200 hover:bg-[#F7C966] sm:w-auto"
               >
-                <Phone className="h-4 w-4" aria-hidden="true" />
-                <span>Call {STUDIO_CONFIG.phoneDisplay}</span>
+                <WhatsAppIcon className="h-4 w-4" />
+                <span>WhatsApp {STUDIO_CONFIG.phoneDisplay}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
@@ -335,20 +338,20 @@ export default function ContactSection({
             {/* Direct Contact Channels */}
             <div className="mt-8 divide-y divide-white/10 border-t border-b border-white/10">
               <a
-                href={STUDIO_CONFIG.phoneTel}
+                href={STUDIO_CONFIG.whatsappChatUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="flex items-center justify-between gap-4 py-4 text-[14.5px] text-[#E5E5E5] transition-colors hover:text-[#F5B942]"
               >
                 <span className="inline-flex min-w-0 items-center gap-3">
-                  <Phone
-                    className="h-4 w-4 shrink-0 text-[#F5B942]"
-                    aria-hidden="true"
-                  />
+                  <WhatsAppIcon className="h-4 w-4 shrink-0 text-[#F5B942]" />
                   <span className="truncate font-mono tabular-nums">
                     {STUDIO_CONFIG.phoneDisplay}
                   </span>
                 </span>
-                <span className="shrink-0 text-[12px] text-[#A1A1A1]">
-                  Direct Phone
+                <span className="inline-flex shrink-0 items-center gap-1 text-[12px] text-[#A1A1A1]">
+                  <span>WhatsApp Chat</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
               </a>
 
@@ -650,11 +653,13 @@ export default function ContactSection({
                     <p>{submitState.message}</p>
                     <div className="flex flex-wrap items-center gap-4 text-[13px]">
                       <a
-                        href={STUDIO_CONFIG.phoneTel}
+                        href={STUDIO_CONFIG.whatsappChatUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 text-[#F5B942] hover:underline"
                       >
-                        <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Call {STUDIO_CONFIG.phoneDisplay}</span>
+                        <WhatsAppIcon className="h-3.5 w-3.5" />
+                        <span>WhatsApp {STUDIO_CONFIG.phoneDisplay}</span>
                       </a>
                       <a
                         href={`mailto:${STUDIO_CONFIG.email}`}
@@ -693,7 +698,7 @@ export default function ContactSection({
                             <strong className="text-[#F5F5F5]">
                               {submitState.clientEmail}
                             </strong>
-                            . Need something urgent? Call{' '}
+                            . Need something urgent? Message on WhatsApp at{' '}
                             <strong className="text-[#F5F5F5]">
                               {STUDIO_CONFIG.phoneDisplay}
                             </strong>
@@ -702,7 +707,7 @@ export default function ContactSection({
                         ) : (
                           <>
                             Your enquiry is saved in our inbox. For urgent
-                            projects, call{' '}
+                            projects, message on WhatsApp at{' '}
                             <strong className="text-[#F5F5F5]">
                               {STUDIO_CONFIG.phoneDisplay}
                             </strong>{' '}
@@ -719,11 +724,13 @@ export default function ContactSection({
 
                   <div className="mt-5 flex flex-wrap items-center gap-3">
                     <a
-                      href={STUDIO_CONFIG.phoneTel}
+                      href={STUDIO_CONFIG.whatsappChatUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="inline-flex min-h-[42px] items-center gap-2 bg-[#F5B942] px-4 py-2 text-[13px] font-semibold text-[#0B0B0B] transition-colors hover:bg-[#F7C966]"
                     >
-                      <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Call Studio Now</span>
+                      <WhatsAppIcon className="h-3.5 w-3.5" />
+                      <span>Chat on WhatsApp</span>
                     </a>
                     <button
                       type="button"
