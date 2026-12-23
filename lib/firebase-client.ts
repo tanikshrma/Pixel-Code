@@ -11,9 +11,11 @@ const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
-googleProvider.setCustomParameters({ prompt: 'select_account' });
-
-export const ADMIN_AUTHORIZED_EMAIL = 'taniksharma2000@gmail.com';
+export const ADMIN_AUTHORIZED_EMAIL = 'studio.pixelncode@gmail.com';
+googleProvider.setCustomParameters({
+  prompt: 'select_account',
+  login_hint: ADMIN_AUTHORIZED_EMAIL,
+});
 export const FIRESTORE_ENQUIRIES_COLLECTION = 'enquiries';
 
 async function testConnection() {
