@@ -28,6 +28,7 @@ interface RateLimitEntry {
 
 const globalForAuth = globalThis as unknown as {
   __pxcJwtFallbackSecret?: string;
+  __pxcJwtFallbackWarned?: boolean;
   __pxcLoginAttempts?: Map<string, RateLimitEntry>;
 };
 
@@ -39,6 +40,12 @@ function getJwtSecret(): string {
   // Ephemeral in-memory fallback so preview never falls back to a hardcoded string
   if (!globalForAuth.__pxcJwtFallbackSecret) {
     globalForAuth.__pxcJwtFallbackSecret = crypto.randomBytes(32).toString('base64url');
+  }
+  if (!globalForAuth.__pxcJwtFallbackWarned) {
+    globalForAuth.__pxcJwtFallbackWarned = true;
+    console.warn(
+      '[AdminAuth] JWT_SECRET is missing or shorter than 16 characters; using an ephemeral in-memory signing secret until JWT_SECRET is configured.'
+    );
   }
   return globalForAuth.__pxcJwtFallbackSecret;
 }

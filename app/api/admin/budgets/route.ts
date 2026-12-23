@@ -4,9 +4,14 @@ import { requireAdminAuth } from '@/lib/admin-auth';
 
 export const dynamic = 'force-dynamic';
 
+const NO_STORE_HEADERS = { 'Cache-Control': 'no-store' };
+
 export async function POST(req: NextRequest) {
   if (!requireAdminAuth(req)) {
-    return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 });
+    return NextResponse.json(
+      { ok: false, error: 'Unauthorized' },
+      { status: 401, headers: NO_STORE_HEADERS }
+    );
   }
 
   try {
@@ -21,7 +26,7 @@ export async function POST(req: NextRequest) {
     if (!serviceId || !budgetOption?.label) {
       return NextResponse.json(
         { ok: false, error: 'serviceId and budgetOption.label are required' },
-        { status: 400 }
+        { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -31,7 +36,10 @@ export async function POST(req: NextRequest) {
     );
 
     if (serviceIndex === -1) {
-      return NextResponse.json({ ok: false, error: 'Service not found' }, { status: 404 });
+      return NextResponse.json(
+        { ok: false, error: 'Service not found' },
+        { status: 404, headers: NO_STORE_HEADERS }
+      );
     }
 
     const service = services[serviceIndex];
@@ -50,20 +58,29 @@ export async function POST(req: NextRequest) {
     data.services = services;
     await saveCmsData(data);
 
-    return NextResponse.json({
-      ok: true,
-      serviceId,
-      budgetOptions: service.budgetOptions,
-    });
+    return NextResponse.json(
+      {
+        ok: true,
+        serviceId,
+        budgetOptions: service.budgetOptions,
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (error) {
     console.error('[AdminBudgets] POST error:', error);
-    return NextResponse.json({ ok: false, error: 'Failed to add budget option' }, { status: 500 });
+    return NextResponse.json(
+      { ok: false, error: 'Failed to add budget option' },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
   }
 }
 
 export async function PUT(req: NextRequest) {
   if (!requireAdminAuth(req)) {
-    return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 });
+    return NextResponse.json(
+      { ok: false, error: 'Unauthorized' },
+      { status: 401, headers: NO_STORE_HEADERS }
+    );
   }
 
   try {
@@ -78,7 +95,7 @@ export async function PUT(req: NextRequest) {
     if (!serviceId || !Array.isArray(budgetOptions)) {
       return NextResponse.json(
         { ok: false, error: 'serviceId and budgetOptions array are required' },
-        { status: 400 }
+        { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -88,27 +105,39 @@ export async function PUT(req: NextRequest) {
     );
 
     if (serviceIndex === -1) {
-      return NextResponse.json({ ok: false, error: 'Service not found' }, { status: 404 });
+      return NextResponse.json(
+        { ok: false, error: 'Service not found' },
+        { status: 404, headers: NO_STORE_HEADERS }
+      );
     }
 
     services[serviceIndex].budgetOptions = budgetOptions.sort((a, b) => a.order - b.order);
     data.services = services;
     await saveCmsData(data);
 
-    return NextResponse.json({
-      ok: true,
-      serviceId,
-      budgetOptions: services[serviceIndex].budgetOptions,
-    });
+    return NextResponse.json(
+      {
+        ok: true,
+        serviceId,
+        budgetOptions: services[serviceIndex].budgetOptions,
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (error) {
     console.error('[AdminBudgets] PUT error:', error);
-    return NextResponse.json({ ok: false, error: 'Failed to update budgets' }, { status: 500 });
+    return NextResponse.json(
+      { ok: false, error: 'Failed to update budgets' },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
   }
 }
 
 export async function DELETE(req: NextRequest) {
   if (!requireAdminAuth(req)) {
-    return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 });
+    return NextResponse.json(
+      { ok: false, error: 'Unauthorized' },
+      { status: 401, headers: NO_STORE_HEADERS }
+    );
   }
 
   try {
@@ -121,7 +150,7 @@ export async function DELETE(req: NextRequest) {
     if (!serviceId || !budgetId) {
       return NextResponse.json(
         { ok: false, error: 'serviceId and budgetId are required' },
-        { status: 400 }
+        { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -131,7 +160,10 @@ export async function DELETE(req: NextRequest) {
     );
 
     if (serviceIndex === -1) {
-      return NextResponse.json({ ok: false, error: 'Service not found' }, { status: 404 });
+      return NextResponse.json(
+        { ok: false, error: 'Service not found' },
+        { status: 404, headers: NO_STORE_HEADERS }
+      );
     }
 
     services[serviceIndex].budgetOptions = (services[serviceIndex].budgetOptions || []).filter(
@@ -141,13 +173,19 @@ export async function DELETE(req: NextRequest) {
     data.services = services;
     await saveCmsData(data);
 
-    return NextResponse.json({
-      ok: true,
-      serviceId,
-      budgetOptions: services[serviceIndex].budgetOptions,
-    });
+    return NextResponse.json(
+      {
+        ok: true,
+        serviceId,
+        budgetOptions: services[serviceIndex].budgetOptions,
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (error) {
     console.error('[AdminBudgets] DELETE error:', error);
-    return NextResponse.json({ ok: false, error: 'Failed to delete budget' }, { status: 500 });
+    return NextResponse.json(
+      { ok: false, error: 'Failed to delete budget' },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
   }
 }

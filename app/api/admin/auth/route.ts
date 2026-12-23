@@ -30,11 +30,13 @@ export async function POST(req: NextRequest) {
     const verification = verifyAdminCredentials(email, pin);
     if (!verification.ok || !verification.user) {
       if (verification.reason === 'not_configured') {
+        console.error(
+          '[AdminAuth] Missing server environment variables: set ADMIN_EMAIL, ADMIN_PIN, and JWT_SECRET.'
+        );
         return NextResponse.json(
           {
             ok: false,
-            error:
-              'Admin authentication is not configured on the server. Set ADMIN_EMAIL and ADMIN_PIN environment variables.',
+            error: 'Sign-in is temporarily unavailable. Please try again later.',
           },
           { status: 503, headers: { 'Cache-Control': 'no-store' } }
         );
@@ -42,7 +44,7 @@ export async function POST(req: NextRequest) {
 
       recordFailedLogin(ip);
       return NextResponse.json(
-        { ok: false, error: 'Invalid admin credentials or PIN.' },
+        { ok: false, error: 'Incorrect email or access PIN.' },
         { status: 401, headers: { 'Cache-Control': 'no-store' } }
       );
     }
