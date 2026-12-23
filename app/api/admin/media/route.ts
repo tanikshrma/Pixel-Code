@@ -1,23 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
-import { getCmsData, verifyAdminSessionToken } from '@/lib/cms';
+import { requireAdminAuth } from '@/lib/admin-auth';
 
 export const dynamic = 'force-dynamic';
 
-function checkAuth(req: NextRequest, secret: string): boolean {
-  const authHeader = req.headers.get('authorization');
-  const cookieToken = req.cookies.get('pxc_admin_token')?.value;
-  const token = authHeader?.replace('Bearer ', '') || cookieToken;
-  return verifyAdminSessionToken(token, secret);
-}
-
 export async function GET(req: NextRequest) {
+  if (!requireAdminAuth(req)) {
+    return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
-    const data = await getCmsData();
-    if (!checkAuth(req, data.adminUser.tokenSecret)) {
-      return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 });
-    }
 
     const publicImagesDir = path.join(process.cwd(), 'public', 'images');
     const items: Array<{

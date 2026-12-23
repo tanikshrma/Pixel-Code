@@ -18,6 +18,7 @@ import {
   ConfirmDeleteButton,
   INPUT_CLASS,
   LABEL_CLASS,
+  SURFACE_CLASS,
   ToggleSwitch,
 } from './AdminPrimitives';
 
@@ -68,7 +69,11 @@ export default function AdminProjects({
   useEffect(() => {
     if (!showMediaPicker || mediaOptions.length > 0) return;
     let active = true;
-    fetch('/api/admin/media')
+    fetch('/api/admin/media', {
+      credentials: 'same-origin',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      cache: 'no-store',
+    })
       .then((r) => r.json())
       .then((d) => {
         if (active && d.ok && Array.isArray(d.media)) {
@@ -129,14 +134,14 @@ export default function AdminProjects({
   };
 
   return (
-    <div className="mx-auto max-w-[1200px] px-5 py-7 sm:px-8 sm:py-8">
+    <div className="mx-auto max-w-[1280px] px-5 py-7 sm:px-8 sm:py-8">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 pb-6 sm:flex-row sm:items-end">
         <div>
-          <h1 className="font-display text-[26px] font-semibold tracking-[-0.02em] text-[#EDEDEF]">
+          <h1 className="font-display text-[26px] font-semibold tracking-[-0.025em] text-[#F4F4F6]">
             Our Work
           </h1>
-          <p className="mt-1 text-[14px] text-[#8E8E93]">
+          <p className="mt-1 text-[14px] text-[#9A9AA6]">
             {projects.filter((p) => p.published !== false).length} published of{' '}
             {projects.length} portfolio projects.
           </p>
@@ -148,83 +153,85 @@ export default function AdminProjects({
         </button>
       </div>
 
-      {/* Filter & View Bar */}
-      <div className="flex flex-col gap-3 border-y border-white/[0.07] py-3 xl:flex-row xl:items-center xl:justify-between">
-        <div className="flex items-center gap-1 overflow-x-auto pb-0.5 xl:pb-0">
-          {categories.map((cat) => {
-            const active = categoryFilter === cat;
-            return (
+      {/* Unified Elevated Portfolio Panel */}
+      <div className={`${SURFACE_CLASS} overflow-hidden`}>
+        {/* Filter & View Bar */}
+        <div className="flex flex-col gap-3 border-b border-white/[0.07] px-4 py-3 sm:px-5 xl:flex-row xl:items-center xl:justify-between">
+          <div className="flex items-center gap-1 overflow-x-auto pb-0.5 xl:pb-0">
+            {categories.map((cat) => {
+              const active = categoryFilter === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategoryFilter(cat)}
+                  className={`h-8 shrink-0 cursor-pointer rounded-[7px] px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
+                    active
+                      ? 'bg-[#22222B] text-[#F4F4F6]'
+                      : 'text-[#9A9AA6] hover:bg-white/[0.04] hover:text-[#E4E4EA]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <div className="relative min-w-[190px] flex-1 sm:flex-none sm:w-[230px]">
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#666672]" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search projects..."
+                className="h-8.5 w-full rounded-[7px] border border-white/[0.1] bg-[#0E0E12] pr-3 pl-8.5 text-[12.5px] text-[#F4F4F6] placeholder:text-[#666672] focus:border-[#F5B942]/75 focus:outline-none"
+              />
+            </div>
+
+            <div className="inline-flex shrink-0 items-center rounded-[7px] bg-[#0E0E12] p-0.5">
               <button
-                key={cat}
                 type="button"
-                onClick={() => setCategoryFilter(cat)}
-                className={`h-8 shrink-0 cursor-pointer rounded-[6px] px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
-                  active
-                    ? 'bg-white/[0.09] text-[#EDEDEF]'
-                    : 'text-[#8E8E93] hover:bg-white/[0.04] hover:text-[#D4D4D8]'
+                onClick={() => setViewMode('table')}
+                aria-label="Table view"
+                className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-[5px] transition-colors ${
+                  viewMode === 'table'
+                    ? 'bg-[#22222B] text-[#F4F4F6]'
+                    : 'text-[#7A7A85] hover:text-[#E4E4EA]'
                 }`}
               >
-                {cat}
+                <List className="h-3.5 w-3.5" />
               </button>
-            );
-          })}
-        </div>
-
-        <div className="flex items-center gap-2">
-          <div className="relative min-w-[190px] flex-1 sm:flex-none sm:w-[220px]">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#5E5E66]" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search projects..."
-              className="h-8 w-full rounded-[6px] border border-white/[0.09] bg-[#0F0F11] pr-3 pl-8 text-[12.5px] text-[#EDEDEF] placeholder:text-[#5E5E66] focus:border-[#F5B942]/70 focus:outline-none"
-            />
-          </div>
-
-          <div className="inline-flex shrink-0 items-center rounded-[6px] bg-white/[0.04] p-0.5">
-            <button
-              type="button"
-              onClick={() => setViewMode('table')}
-              aria-label="Table view"
-              className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-[5px] transition-colors ${
-                viewMode === 'table'
-                  ? 'bg-[#222226] text-[#EDEDEF]'
-                  : 'text-[#71717A] hover:text-[#D4D4D8]'
-              }`}
-            >
-              <List className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('grid')}
-              aria-label="Grid view"
-              className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-[5px] transition-colors ${
-                viewMode === 'grid'
-                  ? 'bg-[#222226] text-[#EDEDEF]'
-                  : 'text-[#71717A] hover:text-[#D4D4D8]'
-              }`}
-            >
-              <LayoutGrid className="h-3.5 w-3.5" />
-            </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('grid')}
+                aria-label="Grid view"
+                className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-[5px] transition-colors ${
+                  viewMode === 'grid'
+                    ? 'bg-[#22222B] text-[#F4F4F6]'
+                    : 'text-[#7A7A85] hover:text-[#E4E4EA]'
+                }`}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Table View */}
-      {viewMode === 'table' ? (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[700px] text-left">
-            <thead>
-              <tr className="border-b border-white/[0.06] text-[12px] font-medium text-[#5E5E66]">
-                <th className="py-2.5 pr-4 font-medium w-[42%]">Project</th>
-                <th className="py-2.5 pr-4 font-medium">Category</th>
-                <th className="py-2.5 pr-4 font-medium">Live link</th>
-                <th className="py-2.5 pr-4 font-medium">Published</th>
-                <th className="py-2.5 text-right font-medium">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/[0.06]">
+        {/* Table View */}
+        {viewMode === 'table' ? (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[700px] text-left">
+              <thead>
+                <tr className="border-b border-white/[0.06] text-[11.5px] font-medium uppercase tracking-[0.04em] text-[#7A7A85]">
+                  <th className="w-[42%] py-3 pr-4 pl-6 font-medium">Project</th>
+                  <th className="py-3 pr-4 font-medium">Category</th>
+                  <th className="py-3 pr-4 font-medium">Live link</th>
+                  <th className="py-3 pr-4 font-medium">Published</th>
+                  <th className="py-3 pr-6 text-right font-medium">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.06]">
               {filtered.map((proj) => (
                 <tr
                   key={proj.id}
@@ -233,9 +240,9 @@ export default function AdminProjects({
                     setIsNew(false);
                     setShowMediaPicker(false);
                   }}
-                  className="cursor-pointer transition-colors hover:bg-white/[0.025]"
+                  className="cursor-pointer transition-colors hover:bg-white/[0.03]"
                 >
-                  <td className="py-3 pr-4">
+                  <td className="py-3.5 pr-4 pl-6">
                     <div className="flex items-center gap-3.5">
                       <div className="relative h-10 w-16 shrink-0 overflow-hidden rounded-[4px] bg-[#161619]">
                         {proj.imageSrc ? (
@@ -302,7 +309,7 @@ export default function AdminProjects({
                     />
                   </td>
                   <td
-                    className="py-3 text-right"
+                    className="py-3.5 pr-6 text-right"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <div className="inline-flex items-center gap-1">
@@ -330,7 +337,7 @@ export default function AdminProjects({
         </div>
       ) : (
         /* Grid View */
-        <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-x-5 gap-y-7 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
           {filtered.map((proj) => (
             <div key={proj.id} className="group">
               <div
@@ -339,7 +346,7 @@ export default function AdminProjects({
                   setIsNew(false);
                   setShowMediaPicker(false);
                 }}
-                className="relative aspect-[16/10] cursor-pointer overflow-hidden rounded-[6px] bg-[#141416] border border-white/[0.07]"
+                className="relative aspect-[16/10] cursor-pointer overflow-hidden rounded-[8px] bg-[#0E0E12]"
               >
                 {proj.imageSrc ? (
                   <Image
@@ -384,20 +391,21 @@ export default function AdminProjects({
       )}
 
       {filtered.length === 0 ? (
-        <div className="py-16 text-center text-[13.5px] text-[#5E5E66]">
+        <div className="py-16 text-center text-[13.5px] text-[#7A7A85]">
           No projects match your search.
         </div>
       ) : null}
+      </div>
 
       {/* Slide-Over Project Editor Drawer */}
       {editing ? (
         <div className="fixed inset-0 z-50 flex justify-end">
           <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-black/75 backdrop-blur-[2px]"
             onClick={() => setEditing(null)}
             aria-hidden="true"
           />
-          <div className="relative z-10 flex h-full w-full max-w-lg flex-col border-l border-white/[0.1] bg-[#111113] shadow-2xl">
+          <div className="relative z-10 flex h-full w-full max-w-lg flex-col border-l border-white/[0.1] bg-[#131317] shadow-2xl">
             <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/[0.07] px-6">
               <h2 className="font-display text-[15px] font-semibold text-[#EDEDEF]">
                 {isNew ? 'New project' : 'Edit project'}

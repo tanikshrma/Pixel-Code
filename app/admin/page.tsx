@@ -33,12 +33,20 @@ const TAB_TITLES: Record<AdminTab, string> = {
   settings: 'Settings & SEO',
 };
 
+const ADMIN_HEADERS = {
+  'X-Requested-With': 'XMLHttpRequest',
+};
+
+const ADMIN_JSON_HEADERS = {
+  'Content-Type': 'application/json',
+  'X-Requested-With': 'XMLHttpRequest',
+};
+
 export default function AdminPage() {
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
-  const [token, setToken] = useState<string>('');
   const [user, setUser] = useState<{ email: string; name: string }>({
-    email: 'studio.pixelncode@gmail.com',
-    name: 'Tanik Sharma',
+    email: '',
+    name: '',
   });
   const [currentTab, setCurrentTab] = useState<AdminTab>('overview');
   const [focusedEnquiryId, setFocusedEnquiryId] = useState<string | null>(null);
@@ -61,7 +69,7 @@ export default function AdminPage() {
   }, []);
 
   const loadAllData = useCallback(
-    async (activeToken?: string, options?: { silent?: boolean }) => {
+    async (options?: { silent?: boolean }) => {
       const silent = Boolean(options?.silent);
       if (silent) {
         setRefreshing(true);
@@ -69,25 +77,31 @@ export default function AdminPage() {
         setLoadingData(true);
       }
 
-      const authToken =
-        activeToken ||
-        token ||
-        (typeof window !== 'undefined'
-          ? localStorage.getItem('pxc_admin_token')
-          : '') ||
-        '';
-      const authHdr = {
-        Authorization: `Bearer ${authToken}`,
-      };
-
       try {
+        const reqOpts: RequestInit = {
+          credentials: 'same-origin',
+          headers: ADMIN_HEADERS,
+          cache: 'no-store',
+        };
         const [enqRes, svcRes, projRes, pageRes, setRes] = await Promise.all([
-          fetch('/api/admin/enquiries', { headers: authHdr, cache: 'no-store' }),
-          fetch('/api/admin/services', { headers: authHdr, cache: 'no-store' }),
-          fetch('/api/admin/projects', { headers: authHdr, cache: 'no-store' }),
-          fetch('/api/admin/pages', { headers: authHdr, cache: 'no-store' }),
-          fetch('/api/admin/settings', { headers: authHdr, cache: 'no-store' }),
+          fetch('/api/admin/enquiries', reqOpts),
+          fetch('/api/admin/services', reqOpts),
+          fetch('/api/admin/projects', reqOpts),
+          fetch('/api/admin/pages', reqOpts),
+          fetch('/api/admin/settings', reqOpts),
         ]);
+
+        if (
+          enqRes.status === 401 ||
+          svcRes.status === 401 ||
+          projRes.status === 401 ||
+          pageRes.status === 401 ||
+          setRes.status === 401
+        ) {
+          setAuthenticated(false);
+          setCmsData(null);
+          return;
+        }
 
         const [enqData, svcData, projData, pageData, setData] = await Promise.all([
           enqRes.json(),
@@ -103,12 +117,6 @@ export default function AdminPage() {
 
         setCmsData({
           version: 1,
-          adminUser: {
-            email: user.email,
-            name: user.name,
-            pin: '',
-            tokenSecret: '',
-          },
           enquiries: enqData.ok ? enqData.enquiries : [],
           services: svcData.ok ? svcData.services : [],
           projects: projData.ok ? projData.projects : [],
@@ -123,23 +131,21 @@ export default function AdminPage() {
         setRefreshing(false);
       }
     },
-    [token, user.email, user.name, notify]
+    [notify]
   );
 
   const refreshEnquiries = useCallback(async () => {
-    const authToken =
-      token ||
-      (typeof window !== 'undefined'
-        ? localStorage.getItem('pxc_admin_token')
-        : '') ||
-      '';
-    if (!authToken) return;
-
     try {
       const res = await fetch('/api/admin/enquiries', {
-        headers: { Authorization: `Bearer ${authToken}` },
+        credentials: 'same-origin',
+        headers: ADMIN_HEADERS,
         cache: 'no-store',
       });
+      if (res.status === 401) {
+        setAuthenticated(false);
+        setCmsData(null);
+        return;
+      }
       if (!res.ok) return;
       const data = await res.json();
       if (data.ok && Array.isArray(data.enquiries)) {
@@ -148,30 +154,34 @@ export default function AdminPage() {
     } catch {
       // Keep existing list on transient background refresh error
     }
-  }, [token]);
+  }, []);
 
   useEffect(() => {
+    let ignore = false;
     async function checkSession() {
-      const storedToken = localStorage.getItem('pxc_admin_token') || '';
       try {
         const res = await fetch('/api/admin/auth', {
-          headers: storedToken ? { Authorization: `Bearer ${storedToken}` } : {},
+          credentials: 'same-origin',
+          headers: ADMIN_HEADERS,
           cache: 'no-store',
         });
         const data = await res.json();
+        if (ignore) return;
         if (data.ok && data.authenticated) {
           setAuthenticated(true);
-          setToken(storedToken);
           if (data.user) setUser(data.user);
-          loadAllData(storedToken);
+          loadAllData();
         } else {
           setAuthenticated(false);
         }
       } catch {
-        setAuthenticated(false);
+        if (!ignore) setAuthenticated(false);
       }
     }
     checkSession();
+    return () => {
+      ignore = true;
+    };
   }, [loadAllData]);
 
   // Keep enquiries fresh when returning to the browser tab
@@ -186,21 +196,23 @@ export default function AdminPage() {
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, [authenticated, refreshEnquiries]);
 
-  const handleLoginSuccess = (
-    newToken: string,
-    newUser: { email: string; name: string }
-  ) => {
-    localStorage.setItem('pxc_admin_token', newToken);
-    setToken(newToken);
+  const handleLoginSuccess = (newUser: { email: string; name: string }) => {
     setUser(newUser);
     setAuthenticated(true);
-    loadAllData(newToken);
+    loadAllData();
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem('pxc_admin_token');
-    document.cookie = 'pxc_admin_token=; path=/; max-age=0;';
-    setToken('');
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/admin/auth', {
+        method: 'DELETE',
+        credentials: 'same-origin',
+        headers: ADMIN_HEADERS,
+      });
+    } catch {
+      // Clear local state regardless of transient network failure
+    }
+    setUser({ email: '', name: '' });
     setAuthenticated(false);
     setCmsData(null);
   };
@@ -215,10 +227,8 @@ export default function AdminPage() {
     try {
       const res = await fetch('/api/admin/enquiries', {
         method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'same-origin',
+        headers: ADMIN_JSON_HEADERS,
         body: JSON.stringify({ id, status }),
       });
       if (res.ok) {
@@ -245,10 +255,8 @@ export default function AdminPage() {
     try {
       const res = await fetch('/api/admin/enquiries', {
         method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'same-origin',
+        headers: ADMIN_JSON_HEADERS,
         body: JSON.stringify({ id, internalNotes }),
       });
       if (res.ok) {
@@ -273,9 +281,10 @@ export default function AdminPage() {
 
   const handleDeleteEnquiry = async (id: string) => {
     try {
-      const res = await fetch(`/api/admin/enquiries?id=${id}`, {
+      const res = await fetch(`/api/admin/enquiries?id=${encodeURIComponent(id)}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'same-origin',
+        headers: ADMIN_HEADERS,
       });
       if (res.ok) {
         setCmsData((prev) =>
@@ -300,10 +309,8 @@ export default function AdminPage() {
     try {
       const res = await fetch('/api/admin/services', {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'same-origin',
+        headers: ADMIN_JSON_HEADERS,
         body: JSON.stringify(service),
       });
       if (res.ok) {
@@ -329,9 +336,10 @@ export default function AdminPage() {
 
   const handleDeleteService = async (id: string) => {
     try {
-      const res = await fetch(`/api/admin/services?id=${id}`, {
+      const res = await fetch(`/api/admin/services?id=${encodeURIComponent(id)}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'same-origin',
+        headers: ADMIN_HEADERS,
       });
       if (res.ok) {
         setCmsData((prev) =>
@@ -356,10 +364,8 @@ export default function AdminPage() {
     try {
       const res = await fetch('/api/admin/budgets', {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'same-origin',
+        headers: ADMIN_JSON_HEADERS,
         body: JSON.stringify({ serviceId, budgetOptions }),
       });
       if (res.ok) {
@@ -388,10 +394,8 @@ export default function AdminPage() {
       const exists = (cmsData?.projects || []).some((p) => p.id === project.id);
       const res = await fetch('/api/admin/projects', {
         method: exists ? 'PUT' : 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'same-origin',
+        headers: ADMIN_JSON_HEADERS,
         body: JSON.stringify(project),
       });
       if (res.ok) {
@@ -417,9 +421,10 @@ export default function AdminPage() {
 
   const handleDeleteProject = async (id: string) => {
     try {
-      const res = await fetch(`/api/admin/projects?id=${id}`, {
+      const res = await fetch(`/api/admin/projects?id=${encodeURIComponent(id)}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'same-origin',
+        headers: ADMIN_HEADERS,
       });
       if (res.ok) {
         setCmsData((prev) =>
@@ -444,10 +449,8 @@ export default function AdminPage() {
     try {
       const res = await fetch('/api/admin/pages', {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'same-origin',
+        headers: ADMIN_JSON_HEADERS,
         body: JSON.stringify(pages),
       });
       if (res.ok) {
@@ -465,10 +468,8 @@ export default function AdminPage() {
     try {
       const res = await fetch('/api/admin/settings', {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'same-origin',
+        headers: ADMIN_JSON_HEADERS,
         body: JSON.stringify(settings),
       });
       if (res.ok) {
@@ -485,7 +486,7 @@ export default function AdminPage() {
   // Initial auth check
   if (authenticated === null) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0A0A0B]">
+      <div className="flex min-h-screen items-center justify-center bg-[#0C0C0E]">
         <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/15 border-t-[#F5B942]" />
       </div>
     );
@@ -500,7 +501,7 @@ export default function AdminPage() {
   ).length;
 
   return (
-    <div className="flex min-h-screen bg-[#0A0A0B] text-[#EDEDEF]">
+    <div className="flex min-h-screen bg-[#0C0C0E] text-[#F4F4F6]">
       <AdminSidebar
         currentTab={currentTab}
         onTabChange={(tab) => {
@@ -519,13 +520,13 @@ export default function AdminPage() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Sticky Top Workspace Bar */}
-        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-white/[0.07] bg-[#0A0A0B]/95 px-4 backdrop-blur-md sm:px-7">
+        <header className="sticky top-0 z-30 flex h-[60px] shrink-0 items-center justify-between gap-4 border-b border-white/[0.08] bg-[#0C0C0E]/90 px-4 backdrop-blur-md sm:px-7">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation"
-              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[#A1A1AA] hover:bg-white/[0.06] hover:text-[#EDEDEF] lg:hidden"
+              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] text-[#9A9AA6] hover:bg-white/[0.06] hover:text-[#F4F4F6] lg:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
@@ -534,29 +535,29 @@ export default function AdminPage() {
               <button
                 type="button"
                 onClick={() => setCurrentTab('overview')}
-                className="cursor-pointer text-[#71717A] transition-colors hover:text-[#EDEDEF] whitespace-nowrap"
+                className="cursor-pointer text-[#7A7A85] transition-colors hover:text-[#F4F4F6] whitespace-nowrap"
               >
                 Pixel &amp; Code
               </button>
-              <span className="text-[#3F3F46]" aria-hidden="true">
+              <span className="text-[#454550]" aria-hidden="true">
                 /
               </span>
-              <span className="truncate font-medium text-[#EDEDEF]">
+              <span className="truncate font-medium text-[#F4F4F6]">
                 {TAB_TITLES[currentTab]}
               </span>
             </nav>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               disabled={refreshing || loadingData}
               onClick={async () => {
-                await loadAllData(token, { silent: true });
+                await loadAllData({ silent: true });
                 notify('Dashboard refreshed');
               }}
               aria-label="Refresh dashboard data"
-              className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[6px] px-2.5 text-[12.5px] font-medium text-[#A1A1AA] whitespace-nowrap transition-colors hover:bg-white/[0.05] hover:text-[#EDEDEF] disabled:opacity-50"
+              className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[8px] border border-white/[0.09] bg-[#15151A] px-3 text-[12.5px] font-medium text-[#C8C8D2] whitespace-nowrap transition-colors hover:border-white/[0.18] hover:text-[#F4F4F6] disabled:opacity-50"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`}
@@ -566,7 +567,7 @@ export default function AdminPage() {
             <Link
               href="/"
               target="_blank"
-              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[6px] px-2.5 text-[12.5px] font-medium text-[#A1A1AA] whitespace-nowrap transition-colors hover:bg-white/[0.05] hover:text-[#EDEDEF]"
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[8px] border border-white/[0.09] bg-[#15151A] px-3 text-[12.5px] font-medium text-[#C8C8D2] whitespace-nowrap transition-colors hover:border-white/[0.18] hover:text-[#F4F4F6]"
             >
               <span>View site</span>
               <ExternalLink className="h-3.5 w-3.5" />
@@ -577,20 +578,25 @@ export default function AdminPage() {
         {/* Main Workspace Viewport */}
         <main className="min-w-0 flex-1">
           {loadingData || !cmsData ? (
-            <div className="mx-auto max-w-[1200px] px-5 py-8 sm:px-8 space-y-6">
-              <div className="h-7 w-44 animate-pulse rounded bg-white/[0.05]" />
-              <div className="grid grid-cols-2 gap-6 border-y border-white/[0.07] py-6 md:grid-cols-4">
+            <div className="mx-auto max-w-[1280px] px-5 py-7 sm:px-8 space-y-6">
+              <div className="flex items-end justify-between">
+                <div className="space-y-2">
+                  <div className="h-7 w-40 animate-pulse rounded-[6px] bg-white/[0.06]" />
+                  <div className="h-4 w-64 animate-pulse rounded-[6px] bg-white/[0.04]" />
+                </div>
+                <div className="h-9 w-28 animate-pulse rounded-[8px] bg-white/[0.05]" />
+              </div>
+              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                 {Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="space-y-2">
-                    <div className="h-3 w-20 animate-pulse rounded bg-white/[0.04]" />
-                    <div className="h-8 w-12 animate-pulse rounded bg-white/[0.06]" />
-                  </div>
+                  <div
+                    key={i}
+                    className="h-[116px] animate-pulse rounded-[12px] border border-white/[0.07] bg-[#131317]"
+                  />
                 ))}
               </div>
-              <div className="space-y-3 pt-4">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <div key={i} className="h-11 w-full animate-pulse rounded bg-white/[0.03]" />
-                ))}
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                <div className="h-[320px] animate-pulse rounded-[12px] border border-white/[0.07] bg-[#131317] lg:col-span-8" />
+                <div className="h-[320px] animate-pulse rounded-[12px] border border-white/[0.07] bg-[#131317] lg:col-span-4" />
               </div>
             </div>
           ) : (
@@ -598,6 +604,7 @@ export default function AdminPage() {
               {currentTab === 'overview' && (
                 <AdminOverview
                   data={cmsData}
+                  adminName={user.name}
                   onNavigate={setCurrentTab}
                   onOpenEnquiry={handleOpenEnquiry}
                   onUpdateEnquiryStatus={handleUpdateEnquiryStatus}

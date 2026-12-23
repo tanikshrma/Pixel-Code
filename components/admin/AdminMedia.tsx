@@ -21,7 +21,11 @@ export default function AdminMedia() {
   const fetchMedia = async (showSpinner = false) => {
     if (showSpinner) setLoading(true);
     try {
-      const res = await fetch('/api/admin/media');
+      const res = await fetch('/api/admin/media', {
+        credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        cache: 'no-store',
+      });
       const data = await res.json();
       if (data.ok && Array.isArray(data.media)) {
         setMedia(data.media);
@@ -35,7 +39,11 @@ export default function AdminMedia() {
 
   useEffect(() => {
     let ignore = false;
-    fetch('/api/admin/media')
+    fetch('/api/admin/media', {
+      credentials: 'same-origin',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      cache: 'no-store',
+    })
       .then((r) => r.json())
       .then((d) => {
         if (!ignore && d.ok && Array.isArray(d.media)) {
@@ -69,29 +77,28 @@ export default function AdminMedia() {
   );
 
   return (
-    <div className="mx-auto max-w-[1200px] px-5 py-7 sm:px-8 sm:py-8">
-      {/* Header */}
-      <div className="flex flex-col justify-between gap-4 border-b border-white/[0.07] pb-6 sm:flex-row sm:items-end">
+    <div className="mx-auto max-w-[1280px] px-5 py-7 sm:px-8 sm:py-8">
+      <div className="flex flex-col justify-between gap-4 pb-6 sm:flex-row sm:items-end">
         <div>
-          <h1 className="font-display text-[26px] font-semibold tracking-[-0.02em] text-[#EDEDEF]">
+          <h1 className="font-display text-[26px] font-semibold tracking-[-0.025em] text-[#F4F4F6]">
             Media Library
           </h1>
-          <p className="mt-1 text-[14px] text-[#8E8E93]">
-            <span className="font-mono tabular-nums">{media.length}</span> files
-            <span className="mx-1.5 text-[#5E5E66]">·</span>
-            <span className="font-mono tabular-nums">{formatSize(totalBytes)}</span> total
+          <p className="mt-1 text-[14px] text-[#9A9AA6]">
+            <span className="font-mono tabular-nums text-[#E4E4EA]">{media.length}</span> files
+            <span className="mx-1.5 text-[#4E4E5A]">·</span>
+            <span className="font-mono tabular-nums text-[#E4E4EA]">{formatSize(totalBytes)}</span> total
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-[200px] flex-1 sm:flex-none sm:w-[220px]">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#5E5E66]" />
+          <div className="relative min-w-[200px] flex-1 sm:flex-none sm:w-[230px]">
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#666672]" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter files..."
-              className="h-9 w-full rounded-[6px] border border-white/[0.09] bg-[#0F0F11] pr-3 pl-8 text-[13px] text-[#EDEDEF] placeholder:text-[#5E5E66] focus:border-[#F5B942]/70 focus:outline-none"
+              className="h-9 w-full rounded-[8px] border border-white/[0.1] bg-[#0E0E12] pr-3 pl-8.5 text-[13px] text-[#F4F4F6] placeholder:text-[#666672] focus:border-[#F5B942]/75 focus:outline-none"
             />
           </div>
 
@@ -107,80 +114,81 @@ export default function AdminMedia() {
         </div>
       </div>
 
-      {/* Gallery */}
-      {loading ? (
-        <div className="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="space-y-2.5">
-              <div className="aspect-[16/10] animate-pulse rounded-[6px] bg-white/[0.04]" />
-              <div className="h-3 w-2/3 animate-pulse rounded bg-white/[0.04]" />
-            </div>
-          ))}
-        </div>
-      ) : filtered.length === 0 ? (
-        <div className="py-16 text-center text-[13.5px] text-[#5E5E66]">
-          No images match &ldquo;{query}&rdquo;.
-        </div>
-      ) : (
-        <div className="mt-7 grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 lg:grid-cols-4">
-          {filtered.map((item) => (
-            <div key={item.path} className="group">
-              <div className="relative aspect-[16/10] overflow-hidden rounded-[6px] border border-white/[0.07] bg-[#141416]">
-                <Image
-                  src={item.path}
-                  alt={item.name}
-                  fill
-                  sizes="(max-width: 768px) 50vw, 25vw"
-                  referrerPolicy="no-referrer"
-                  className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                />
+      <div className="rounded-[12px] border border-white/[0.08] bg-[#131317] p-5 sm:p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
+        {loading ? (
+          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="space-y-2.5">
+                <div className="aspect-[16/10] animate-pulse rounded-[8px] bg-white/[0.05]" />
+                <div className="h-3 w-2/3 animate-pulse rounded bg-white/[0.04]" />
+              </div>
+            ))}
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="py-16 text-center text-[13.5px] text-[#7A7A85]">
+            No images match &ldquo;{query}&rdquo;.
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-x-5 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
+            {filtered.map((item) => (
+              <div key={item.path} className="group">
+                <div className="relative aspect-[16/10] overflow-hidden rounded-[8px] bg-[#0E0E12]">
+                  <Image
+                    src={item.path}
+                    alt={item.name}
+                    fill
+                    sizes="(max-width: 768px) 50vw, 25vw"
+                    referrerPolicy="no-referrer"
+                    className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
 
-                <div className="absolute inset-0 flex items-end justify-end gap-1.5 bg-gradient-to-t from-black/75 via-transparent to-transparent p-2.5 opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-within:opacity-100">
-                  <button
-                    type="button"
-                    onClick={() => handleCopy(item.path)}
-                    aria-label={`Copy path for ${item.name}`}
-                    className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-[5px] bg-[#111113]/90 px-2 text-[11.5px] font-medium text-[#EDEDEF] backdrop-blur-sm transition-colors hover:bg-[#F5B942] hover:text-[#0A0A0B]"
+                  <div className="absolute inset-0 flex items-end justify-end gap-1.5 bg-gradient-to-t from-black/80 via-transparent to-transparent p-2.5 opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-within:opacity-100">
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(item.path)}
+                      aria-label={`Copy path for ${item.name}`}
+                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-[6px] bg-[#141419]/90 px-2.5 text-[11.5px] font-medium text-[#F4F4F6] backdrop-blur-sm transition-colors hover:bg-[#F5B942] hover:text-[#0C0C0E]"
+                    >
+                      {copiedPath === item.path ? (
+                        <>
+                          <Check className="h-3 w-3" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3 w-3" />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
+                    <a
+                      href={item.path}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Open ${item.name}`}
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] bg-[#141419]/90 text-[#F4F4F6] backdrop-blur-sm transition-colors hover:bg-white hover:text-[#0C0C0E]"
+                    >
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                </div>
+
+                <div className="mt-2.5 flex items-baseline justify-between gap-2">
+                  <span
+                    className="truncate text-[12.5px] font-medium text-[#E4E4EA]"
+                    title={item.name}
                   >
-                    {copiedPath === item.path ? (
-                      <>
-                        <Check className="h-3 w-3" />
-                        <span>Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3 w-3" />
-                        <span>Copy</span>
-                      </>
-                    )}
-                  </button>
-                  <a
-                    href={item.path}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Open ${item.name}`}
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-[5px] bg-[#111113]/90 text-[#EDEDEF] backdrop-blur-sm transition-colors hover:bg-white hover:text-[#0A0A0B]"
-                  >
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
+                    {item.name}
+                  </span>
+                  <span className="shrink-0 font-mono text-[11px] tabular-nums text-[#7A7A85]">
+                    {formatSize(item.size)}
+                  </span>
                 </div>
               </div>
-
-              <div className="mt-2.5 flex items-baseline justify-between gap-2">
-                <span
-                  className="truncate text-[12.5px] font-medium text-[#D4D4D8]"
-                  title={item.name}
-                >
-                  {item.name}
-                </span>
-                <span className="shrink-0 font-mono text-[11px] tabular-nums text-[#5E5E66]">
-                  {formatSize(item.size)}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -1,21 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getCmsData, saveCmsData, verifyAdminSessionToken, type CmsPages } from '@/lib/cms';
+import { getCmsData, saveCmsData, type CmsPages } from '@/lib/cms';
+import { requireAdminAuth } from '@/lib/admin-auth';
 
 export const dynamic = 'force-dynamic';
 
-function checkAuth(req: NextRequest, secret: string): boolean {
-  const authHeader = req.headers.get('authorization');
-  const cookieToken = req.cookies.get('pxc_admin_token')?.value;
-  const token = authHeader?.replace('Bearer ', '') || cookieToken;
-  return verifyAdminSessionToken(token, secret);
-}
-
 export async function GET(req: NextRequest) {
+  if (!requireAdminAuth(req)) {
+    return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     const data = await getCmsData();
-    if (!checkAuth(req, data.adminUser.tokenSecret)) {
-      return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 });
-    }
 
     return NextResponse.json({ ok: true, pages: data.pages });
   } catch (error) {
@@ -25,11 +20,12 @@ export async function GET(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
+  if (!requireAdminAuth(req)) {
+    return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     const data = await getCmsData();
-    if (!checkAuth(req, data.adminUser.tokenSecret)) {
-      return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 });
-    }
 
     const body = (await req.json()) as Partial<CmsPages>;
     data.pages = {

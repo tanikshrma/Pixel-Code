@@ -134,12 +134,6 @@ export interface CmsPages {
 
 export interface CmsData {
   version: number;
-  adminUser: {
-    email: string;
-    name: string;
-    pin: string;
-    tokenSecret: string;
-  };
   settings: CmsGlobalSettings;
   services: CmsService[];
   projects: CmsProject[];
@@ -193,12 +187,6 @@ export async function getCmsData(): Promise<CmsData> {
   // Fallback to basic structure if file missing
   return {
     version: 1,
-    adminUser: {
-      email: 'studio.pixelncode@gmail.com',
-      name: 'Tanik Sharma',
-      pin: 'pixelncode@2000',
-      tokenSecret: 'pixel-code-jwt-secret-2026-production',
-    },
     settings: {
       siteName: 'Pixel & Code',
       tagline: 'Think it. Design it. Build it.',
@@ -344,37 +332,3 @@ export async function recordEnquiry(
   return newEnquiry;
 }
 
-/**
- * Simple secure token generation & verification for Admin session.
- */
-const TOKEN_PREFIX = 'pxc_adm_';
-
-export function generateAdminSessionToken(email: string, secret: string): string {
-  const timestamp = Date.now();
-  const random = Math.random().toString(36).substring(2, 10);
-  const payload = Buffer.from(JSON.stringify({ email, timestamp, random })).toString('base64url');
-  // Simple signature simulation
-  const signature = Buffer.from(`${payload}:${secret}`).toString('base64url').slice(0, 32);
-  return `${TOKEN_PREFIX}${payload}.${signature}`;
-}
-
-export function verifyAdminSessionToken(token: string | null | undefined, secret: string): boolean {
-  if (!token || !token.startsWith(TOKEN_PREFIX)) return false;
-  try {
-    const raw = token.slice(TOKEN_PREFIX.length);
-    const [payloadB64, signature] = raw.split('.');
-    if (!payloadB64 || !signature) return false;
-
-    const expectedSig = Buffer.from(`${payloadB64}:${secret}`).toString('base64url').slice(0, 32);
-    if (signature !== expectedSig) return false;
-
-    const parsed = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf-8'));
-    // Token valid for 7 days
-    const maxAge = 7 * 24 * 60 * 60 * 1000;
-    if (Date.now() - parsed.timestamp > maxAge) return false;
-
-    return true;
-  } catch {
-    return false;
-  }
-}

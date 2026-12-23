@@ -6,6 +6,7 @@ import {
   BTN_PRIMARY,
   INPUT_CLASS,
   LABEL_CLASS,
+  SURFACE_CLASS,
   ToggleSwitch,
 } from './AdminPrimitives';
 
@@ -36,14 +37,13 @@ export default function AdminPages({ pages, onSavePages }: AdminPagesProps) {
   };
 
   return (
-    <div className="mx-auto max-w-[900px] px-5 py-7 sm:px-8 sm:py-8">
-      {/* Header */}
+    <div className="mx-auto max-w-[960px] px-5 py-7 sm:px-8 sm:py-8">
       <div className="flex flex-col justify-between gap-4 pb-6 sm:flex-row sm:items-end">
         <div>
-          <h1 className="font-display text-[26px] font-semibold tracking-[-0.02em] text-[#EDEDEF]">
+          <h1 className="font-display text-[26px] font-semibold tracking-[-0.025em] text-[#F4F4F6]">
             Pages
           </h1>
-          <p className="mt-1 text-[14px] text-[#8E8E93]">
+          <p className="mt-1 text-[14px] text-[#9A9AA6]">
             Update headings, studio copy, and visible sections across your site.
           </p>
         </div>
@@ -58,8 +58,8 @@ export default function AdminPages({ pages, onSavePages }: AdminPagesProps) {
         </button>
       </div>
 
-      {/* Segmented Page Tabs */}
-      <div className="flex items-center gap-1 border-y border-white/[0.07] py-2.5">
+      {/* Segmented Page Switcher */}
+      <div className="mb-6 inline-flex items-center gap-1 rounded-[10px] border border-white/[0.08] bg-[#131317] p-1">
         {(
           [
             { id: 'home', label: 'Home' },
@@ -73,10 +73,10 @@ export default function AdminPages({ pages, onSavePages }: AdminPagesProps) {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`h-8 cursor-pointer rounded-[6px] px-3 text-[13px] font-medium transition-colors ${
+              className={`h-8 cursor-pointer rounded-[7px] px-4 text-[13px] font-medium transition-colors ${
                 active
-                  ? 'bg-white/[0.09] text-[#EDEDEF]'
-                  : 'text-[#8E8E93] hover:bg-white/[0.04] hover:text-[#D4D4D8]'
+                  ? 'bg-[#22222C] text-[#F4F4F6]'
+                  : 'text-[#9A9AA6] hover:text-[#E4E4EA]'
               }`}
             >
               {tab.label}
@@ -87,13 +87,13 @@ export default function AdminPages({ pages, onSavePages }: AdminPagesProps) {
 
       {/* Home Editor */}
       {activeTab === 'home' ? (
-        <div className="mt-8 space-y-10">
-          <section className="space-y-5">
+        <div className="space-y-6">
+          <section className={`${SURFACE_CLASS} space-y-5 p-6`}>
             <div>
-              <h2 className="font-display text-[15px] font-semibold text-[#EDEDEF]">
+              <h2 className="font-display text-[15px] font-semibold text-[#F4F4F6]">
                 Hero content
               </h2>
-              <p className="mt-0.5 text-[13px] text-[#8E8E93]">
+              <p className="mt-0.5 text-[13px] text-[#8E8E9A]">
                 First impression shown at the top of the home page.
               </p>
             </div>
@@ -237,12 +237,12 @@ export default function AdminPages({ pages, onSavePages }: AdminPagesProps) {
           </section>
 
           {/* Metrics Strip */}
-          <section className="border-t border-white/[0.07] pt-9">
+          <section className={`${SURFACE_CLASS} p-6`}>
             <div className="mb-4">
-              <h2 className="font-display text-[15px] font-semibold text-[#EDEDEF]">
+              <h2 className="font-display text-[15px] font-semibold text-[#F4F4F6]">
                 Key statistics
               </h2>
-              <p className="mt-0.5 text-[13px] text-[#8E8E93]">
+              <p className="mt-0.5 text-[13px] text-[#8E8E9A]">
                 Numbers displayed in the highlight row.
               </p>
             </div>
@@ -286,12 +286,12 @@ export default function AdminPages({ pages, onSavePages }: AdminPagesProps) {
           </section>
 
           {/* Section Visibility Toggles */}
-          <section className="border-t border-white/[0.07] pt-9">
+          <section className={`${SURFACE_CLASS} p-6`}>
             <div className="mb-4">
-              <h2 className="font-display text-[15px] font-semibold text-[#EDEDEF]">
+              <h2 className="font-display text-[15px] font-semibold text-[#F4F4F6]">
                 Section visibility
               </h2>
-              <p className="mt-0.5 text-[13px] text-[#8E8E93]">
+              <p className="mt-0.5 text-[13px] text-[#8E8E9A]">
                 Control which sections are displayed on the homepage.
               </p>
             </div>
@@ -339,7 +339,7 @@ export default function AdminPages({ pages, onSavePages }: AdminPagesProps) {
 
       {/* About Editor */}
       {activeTab === 'about' ? (
-        <div className="mt-8 space-y-5">
+        <div className={`${SURFACE_CLASS} space-y-5 p-6`}>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="about-title" className={LABEL_CLASS}>
@@ -435,7 +435,7 @@ export default function AdminPages({ pages, onSavePages }: AdminPagesProps) {
 
       {/* Contact Editor */}
       {activeTab === 'contact' ? (
-        <div className="mt-8 space-y-5">
+        <div className={`${SURFACE_CLASS} space-y-5 p-6`}>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="contact-title" className={LABEL_CLASS}>

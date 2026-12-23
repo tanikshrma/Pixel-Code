@@ -3,7 +3,7 @@
 To display your actual captured desktop or mobile website screenshots on the portfolio cards, place your image files here:
 
 1. `paris-lights-christmas-nights.jpg` (https://pl-christmas-felix.vercel.app)
-2. `christmas-doggie-bazaar.jpg` (https://felix-doggie-bazaar.vercel.app)
+2. `christmas-doggie-bazaar.jpg` (https://felix-doggie-bazaar-lp.vercel.app/)
 3. `christmas-carnival.jpg` (https://felix-christmas-carnival.vercel.app)
 4. `dandiya-festival.jpg` (https://felix-plaza-dandiya-festival.vercel.app)
 5. `raas-rhythm.jpg` (https://raas-rhythm-registration-felix.vercel.app)

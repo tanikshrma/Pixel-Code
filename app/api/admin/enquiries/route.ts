@@ -1,21 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getCmsData, saveCmsData, verifyAdminSessionToken } from '@/lib/cms';
+import { getCmsData, saveCmsData, type EnquiryStatus } from '@/lib/cms';
+import { requireAdminAuth } from '@/lib/admin-auth';
 
 export const dynamic = 'force-dynamic';
 
-function checkAuth(req: NextRequest, secret: string): boolean {
-  const authHeader = req.headers.get('authorization');
-  const cookieToken = req.cookies.get('pxc_admin_token')?.value;
-  const token = authHeader?.replace('Bearer ', '') || cookieToken;
-  return verifyAdminSessionToken(token, secret);
-}
+const ALLOWED_STATUSES: EnquiryStatus[] = [
+  'New',
+  'Contacted',
+  'In Progress',
+  'Completed',
+];
 
 export async function GET(req: NextRequest) {
+  if (!requireAdminAuth(req)) {
+    return NextResponse.json(
+      { ok: false, error: 'Unauthorized' },
+      { status: 401, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
   try {
     const data = await getCmsData();
-    if (!checkAuth(req, data.adminUser.tokenSecret)) {
-      return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 });
-    }
 
     const { searchParams } = new URL(req.url);
     const q = (searchParams.get('q') || '').toLowerCase().trim();
@@ -43,7 +48,10 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    return NextResponse.json({ ok: true, enquiries: results });
+    return NextResponse.json(
+      { ok: true, enquiries: results },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
   } catch (error) {
     console.error('[AdminEnquiries] GET error:', error);
     return NextResponse.json({ ok: false, error: 'Failed to fetch enquiries' }, { status: 500 });
@@ -51,17 +59,24 @@ export async function GET(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
+  if (!requireAdminAuth(req)) {
+    return NextResponse.json(
+      { ok: false, error: 'Unauthorized' },
+      { status: 401, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
   try {
     const data = await getCmsData();
-    if (!checkAuth(req, data.adminUser.tokenSecret)) {
-      return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 });
-    }
-
     const body = await req.json();
     const { id, status, internalNotes } = body;
 
-    if (!id) {
+    if (!id || typeof id !== 'string') {
       return NextResponse.json({ ok: false, error: 'Missing enquiry id' }, { status: 400 });
+    }
+
+    if (status !== undefined && !ALLOWED_STATUSES.includes(status as EnquiryStatus)) {
+      return NextResponse.json({ ok: false, error: 'Invalid status value' }, { status: 400 });
     }
 
     const enquiries = [...(data.enquiries || [])];
@@ -74,8 +89,11 @@ export async function PATCH(req: NextRequest) {
     const current = enquiries[index];
     enquiries[index] = {
       ...current,
-      status: status || current.status,
-      internalNotes: internalNotes !== undefined ? internalNotes : current.internalNotes,
+      status: status !== undefined ? (status as EnquiryStatus) : current.status,
+      internalNotes:
+        typeof internalNotes === 'string'
+          ? internalNotes.slice(0, 5000)
+          : current.internalNotes,
       updatedAt: new Date().toISOString(),
     };
 
@@ -90,11 +108,15 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  if (!requireAdminAuth(req)) {
+    return NextResponse.json(
+      { ok: false, error: 'Unauthorized' },
+      { status: 401, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
   try {
     const data = await getCmsData();
-    if (!checkAuth(req, data.adminUser.tokenSecret)) {
-      return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 });
-    }
 
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');

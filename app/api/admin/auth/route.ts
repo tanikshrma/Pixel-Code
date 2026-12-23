@@ -1,83 +1,104 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
-  getCmsData,
-  generateAdminSessionToken,
-  verifyAdminSessionToken,
-} from '@/lib/cms';
+  clearAdminSessionCookie,
+  clearFailedLogins,
+  getClientIp,
+  isRateLimited,
+  recordFailedLogin,
+  requireAdminAuth,
+  setAdminSessionCookie,
+  signAdminJwt,
+  verifyAdminCredentials,
+} from '@/lib/admin-auth';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const email = (body.email || '').trim().toLowerCase();
-    const pin = (body.pin || '').trim();
-
-    const data = await getCmsData();
-    const admin = data.adminUser;
-
-    const emailMatches =
-      email === admin.email.toLowerCase() || email === 'admin';
-    const pinMatches = pin === admin.pin;
-
-    if (!emailMatches || !pinMatches) {
+    const ip = getClientIp(req);
+    if (isRateLimited(ip)) {
       return NextResponse.json(
-        { ok: false, error: 'Invalid admin credentials or PIN.' },
-        { status: 401 }
+        { ok: false, error: 'Too many failed attempts. Please try again later.' },
+        { status: 429, headers: { 'Cache-Control': 'no-store' } }
       );
     }
 
-    const token = generateAdminSessionToken(admin.email, admin.tokenSecret);
+    const body = (await req.json()) as { email?: unknown; pin?: unknown };
+    const email = typeof body.email === 'string' ? body.email : '';
+    const pin = typeof body.pin === 'string' ? body.pin : '';
 
-    const response = NextResponse.json({
-      ok: true,
-      token,
-      user: {
-        email: admin.email,
-        name: admin.name,
+    const verification = verifyAdminCredentials(email, pin);
+    if (!verification.ok || !verification.user) {
+      if (verification.reason === 'not_configured') {
+        return NextResponse.json(
+          {
+            ok: false,
+            error:
+              'Admin authentication is not configured on the server. Set ADMIN_EMAIL and ADMIN_PIN environment variables.',
+          },
+          { status: 503, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
+
+      recordFailedLogin(ip);
+      return NextResponse.json(
+        { ok: false, error: 'Invalid admin credentials or PIN.' },
+        { status: 401, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+
+    clearFailedLogins(ip);
+    const jwt = signAdminJwt(verification.user);
+
+    const response = NextResponse.json(
+      {
+        ok: true,
+        user: {
+          email: verification.user.email,
+          name: verification.user.name,
+        },
       },
-    });
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
 
-    response.cookies.set('pxc_admin_token', token, {
-      httpOnly: false,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 7 * 24 * 60 * 60,
-    });
-
+    setAdminSessionCookie(response, req, jwt);
     return response;
   } catch (error) {
-    console.error('[AdminAuth] Error:', error);
+    console.error('[AdminAuth] Login error:', error instanceof Error ? error.message : 'Unknown');
     return NextResponse.json(
       { ok: false, error: 'Authentication failed.' },
-      { status: 500 }
+      { status: 500, headers: { 'Cache-Control': 'no-store' } }
     );
   }
 }
 
 export async function GET(req: NextRequest) {
-  try {
-    const authHeader = req.headers.get('authorization');
-    const cookieToken = req.cookies.get('pxc_admin_token')?.value;
-    const token = authHeader?.replace('Bearer ', '') || cookieToken;
+  const session = requireAdminAuth(req);
+  if (!session) {
+    return NextResponse.json(
+      { ok: false, authenticated: false },
+      { status: 401, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
 
-    const data = await getCmsData();
-    const isValid = verifyAdminSessionToken(token, data.adminUser.tokenSecret);
-
-    if (!isValid) {
-      return NextResponse.json({ ok: false, authenticated: false }, { status: 401 });
-    }
-
-    return NextResponse.json({
+  return NextResponse.json(
+    {
       ok: true,
       authenticated: true,
       user: {
-        email: data.adminUser.email,
-        name: data.adminUser.name,
+        email: session.sub,
+        name: session.name,
       },
-    });
-  } catch (err) {
-    return NextResponse.json({ ok: false, authenticated: false }, { status: 401 });
-  }
+    },
+    { headers: { 'Cache-Control': 'no-store' } }
+  );
+}
+
+export async function DELETE(req: NextRequest) {
+  const response = NextResponse.json(
+    { ok: true, message: 'Signed out' },
+    { headers: { 'Cache-Control': 'no-store' } }
+  );
+  clearAdminSessionCookie(response, req);
+  return response;
 }
