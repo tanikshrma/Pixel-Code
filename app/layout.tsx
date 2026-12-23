@@ -39,23 +39,26 @@ const ibmPlexMono = localFont({
   display: 'swap',
 });
 
-const SITE_TITLE = 'Pixel & Code — Independent Creative Web Studio';
+const SITE_TITLE =
+  'Pixel & Code — Tanik Sharma | Independent Website Designer & Developer';
 const SITE_DESCRIPTION =
-  'Independent creative web studio designing and building modern, responsive websites for businesses and brands. Think it. Design it. Build it.';
+  'Personal portfolio and creative brand of Tanik Sharma, an Independent Website Designer & Developer crafting custom websites, WordPress development, modern UI/UX design, responsive websites, and custom web solutions. Think it. Design it. Build it.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(STUDIO_CONFIG.siteUrl),
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
   keywords: [
+    'Tanik Sharma',
     'Pixel & Code',
-    'web design studio',
-    'website development',
-    'creative web studio',
-    'landing page design',
-    'responsive websites',
-    'event campaign websites',
-    'e-commerce websites',
+    'Independent Website Designer & Developer',
+    'Custom Website Design',
+    'Website Development',
+    'WordPress Development',
+    'Responsive Website Design',
+    'Modern UI/UX Design',
+    'Custom Web Solutions',
+    'freelance web designer',
   ],
   alternates: {
     canonical: '/',
@@ -80,7 +83,7 @@ export const metadata: Metadata = {
         url: '/images/hero_studio_visual_1797694259883.jpg',
         width: 1200,
         height: 630,
-        alt: 'Pixel & Code — Independent Creative Web Studio',
+        alt: 'Pixel & Code — Tanik Sharma, Independent Website Designer & Developer',
       },
     ],
   },
@@ -96,10 +99,16 @@ const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'ProfessionalService',
   name: STUDIO_CONFIG.name,
+  alternateName: 'Tanik Sharma — Pixel & Code',
   description: SITE_DESCRIPTION,
   url: STUDIO_CONFIG.siteUrl,
   telephone: STUDIO_CONFIG.phoneDisplay,
   slogan: STUDIO_CONFIG.tagline,
+  founder: {
+    '@type': 'Person',
+    name: 'Tanik Sharma',
+    jobTitle: 'Independent Website Designer & Developer',
+  },
   logo: `${STUDIO_CONFIG.siteUrl}/images/Logo.jpeg`,
   image: `${STUDIO_CONFIG.siteUrl}/images/hero_studio_visual_1797694259883.jpg`,
   sameAs: [

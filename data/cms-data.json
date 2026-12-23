@@ -16,13 +16,13 @@
       "tagline": "Think it. Design it. Build it."
     },
     "footer": {
-      "description": "Independent creative web studio designing and building modern, responsive websites for businesses, events, and growing brands.",
-      "copyright": "© 2026 Pixel & Code. All Rights Reserved."
+      "description": "Personal portfolio & creative brand of Tanik Sharma, Independent Website Designer & Developer building custom, responsive websites for businesses, brands, and individuals.",
+      "copyright": "© 2026 Pixel & Code by Tanik Sharma. All Rights Reserved."
     },
     "seo": {
-      "defaultTitle": "Pixel & Code — Web Design & Modern Frontend Development Studio",
-      "titleTemplate": "%s — Pixel & Code",
-      "defaultDescription": "Pixel & Code is an independent web studio by Tanik Sharma specializing in bespoke websites, event landing pages, WordPress development, and responsive digital experiences.",
+      "defaultTitle": "Tanik Sharma — Independent Website Designer & Developer | Pixel & Code",
+      "titleTemplate": "%s — Tanik Sharma · Pixel & Code",
+      "defaultDescription": "Personal portfolio of Tanik Sharma, Independent Website Designer & Developer at Pixel & Code. Custom Website Design, Website Development, WordPress Development, Responsive Design, Modern UI/UX, and Custom Web Solutions.",
       "ogImage": "/images/hero_studio_visual_1797694259883.jpg"
     }
   },
@@ -34,8 +34,8 @@
       "title": "Website Design",
       "shortTitle": "Website Design",
       "description": "Modern, intuitive, and visually engaging website experiences tailored to your brand.",
-      "detailedDescription": "We craft bespoke visual systems that balance clarity, hierarchy, and unmistakable brand character. From wireframes and typography systems to polished high-fidelity interfaces, every layout is designed to build instant trust and guide visitors smoothly toward action.",
-      "idealFor": "Growing brands, founders, studios, and businesses launching a new digital presence.",
+      "detailedDescription": "I craft bespoke visual systems that balance clarity, hierarchy, and unmistakable brand character. From wireframes and typography systems to polished high-fidelity interfaces, every layout is designed to build instant trust and guide visitors smoothly toward action.",
+      "idealFor": "Growing brands, founders, creators, and businesses launching a new digital presence.",
       "deliverables": [
         "Discovery & visual direction",
         "Information architecture & wireframing",
@@ -75,7 +75,7 @@
       "title": "Website Development",
       "shortTitle": "Website Development",
       "description": "Responsive, fast, and functional websites built with clean, modern web technologies.",
-      "detailedDescription": "Great design deserves dependable engineering. We build production-ready websites with semantic markup, smooth subtle interactions, fast load performance, SEO foundations, and clean codebases that remain straightforward to maintain and scale.",
+      "detailedDescription": "Great design deserves dependable engineering. I build production-ready websites with semantic markup, smooth subtle interactions, fast load performance, SEO foundations, and clean codebases that remain straightforward to maintain and scale.",
       "idealFor": "Businesses seeking custom-coded marketing sites, portals, or multi-page platforms.",
       "deliverables": [
         "Modern React / Next.js front-end build",
@@ -115,9 +115,9 @@
       "slug": "wordpress-development",
       "title": "WordPress Development",
       "shortTitle": "WordPress Development",
-      "description": "Flexible, custom-styled WordPress websites built to be effortless for your team to manage.",
-      "detailedDescription": "When your team wants full editorial independence without sacrificing visual polish, we deliver streamlined WordPress builds. Clean page structures, custom styling, fast assets, and intuitive editing workflows let you publish updates confidently without relying on bloated templates.",
-      "idealFor": "Service businesses, blogs, organizations, and teams updating content regularly.",
+      "description": "Flexible, custom-styled WordPress websites built to be effortless for you to manage.",
+      "detailedDescription": "When you want full editorial independence without sacrificing visual polish, I deliver streamlined WordPress builds. Clean page structures, custom styling, fast assets, and intuitive editing workflows let you publish updates confidently without relying on bloated templates.",
+      "idealFor": "Service businesses, blogs, organizations, and clients updating content regularly.",
       "deliverables": [
         "Custom theme styling & block layouts",
         "Easy-to-edit CMS content architecture",
@@ -157,7 +157,7 @@
       "title": "Landing Page Design",
       "shortTitle": "Landing Page Design",
       "description": "Conversion-focused landing pages engineered for product launches, events, and campaigns.",
-      "detailedDescription": "Whether you are promoting a seasonal event, launching a service, or capturing leads from paid campaigns, we structure every headline, proof point, and call-to-action to minimize friction and convert visitor attention into real inquiries or registrations.",
+      "detailedDescription": "Whether you are promoting a seasonal event, launching a service, or capturing leads from paid campaigns, I structure every headline, proof point, and call-to-action to minimize friction and convert visitor attention into real inquiries or registrations.",
       "idealFor": "Event campaigns, ad funnels, product launches, and workshop registrations.",
       "deliverables": [
         "Conversion-first section strategy",
@@ -198,7 +198,7 @@
       "title": "E-commerce Website Development",
       "shortTitle": "E-commerce Development",
       "description": "Online stores designed around clear product discovery and smooth checkout experiences.",
-      "detailedDescription": "We build calm, trustworthy online storefronts that put your products front and center. Thoughtful category navigation, clear product storytelling, mobile-friendly carts, and seamless checkout integration help turn browsers into repeat customers.",
+      "detailedDescription": "I build calm, trustworthy online storefronts that put your products front and center. Thoughtful category navigation, clear product storytelling, mobile-friendly carts, and seamless checkout integration help turn browsers into repeat customers.",
       "idealFor": "D2C brands, wellness & healthcare stores, artisans, and retail businesses selling online.",
       "deliverables": [
         "Storefront UI & product catalogue structure",
@@ -239,7 +239,7 @@
       "title": "Responsive Website Design",
       "shortTitle": "Responsive Design",
       "description": "Fluid, mobile-first layouts crafted to look sharp and feel effortless on every screen size.",
-      "detailedDescription": "Your audience moves seamlessly between phones, tablets, laptops, and wide desktop displays. We design and refine every breakpoint intentionally—adjusting spacing, typography scale, image framing, and touch targets so nothing feels cramped, clipped, or neglected.",
+      "detailedDescription": "Your audience moves seamlessly between phones, tablets, laptops, and wide desktop displays. I design and refine every breakpoint intentionally—adjusting spacing, typography scale, image framing, and touch targets so nothing feels cramped, clipped, or neglected.",
       "idealFor": "New builds and existing websites struggling with mobile usability or layout overflow.",
       "deliverables": [
         "Mobile-first breakpoint architecture",
@@ -709,11 +709,11 @@
   "pages": {
     "home": {
       "hero": {
-        "eyebrow": "Web Design & Development Studio",
+        "eyebrow": "Tanik Sharma · Independent Website Designer & Developer",
         "titleStart": "Crafting Modern Websites with",
         "titleHighlight": "Precision & Character",
-        "description": "Pixel & Code is an independent web studio led by Tanik Sharma. We design and build distinctive websites, conversion-focused landing pages, and responsive web platforms that turn visitors into clients.",
-        "primaryCtaText": "Explore Selected Work",
+        "description": "I'm Tanik Sharma, an Independent Website Designer & Developer creating websites under my portfolio brand Pixel & Code. I independently design and build custom websites, WordPress platforms, and responsive digital experiences for businesses, brands, and individuals.",
+        "primaryCtaText": "Explore My Work",
         "primaryCtaLink": "/work",
         "secondaryCtaText": "Start Your Project",
         "secondaryCtaLink": "/contact"
@@ -747,12 +747,12 @@
       }
     },
     "about": {
-      "eyebrow": "About Pixel & Code",
-      "title": "Built with Intention,",
-      "accent": "Delivered with Craft.",
-      "intro": "Pixel & Code is an independent web design and development studio founded by Tanik Sharma. We combine creative direction with meticulous front-end engineering to build websites that feel effortless to navigate and hard to forget.",
-      "story": "We started Pixel & Code with a simple belief: businesses deserve websites built around their unique voice, not bloated templates or impersonal agency layers. When you collaborate with us, you work directly with the person designing every frame and writing every line of code.",
-      "mission": "Our mission is to help founders, local businesses, creators, and ambitious brands command trust online through purposeful typography, rock-solid responsiveness, and modern design standards."
+      "eyebrow": "About Me · Pixel & Code",
+      "title": "Tanik Sharma —",
+      "accent": "Independent Designer & Developer.",
+      "intro": "I'm Tanik Sharma, an Independent Website Designer & Developer. Pixel & Code is my personal portfolio and creative brand where every website is independently designed and developed by me for businesses, brands, and individuals.",
+      "story": "I work directly with clients from first concept to final launch—no middlemen, no agency handoffs, and no bloated templates. Whether building Custom Website Design, Website Development, WordPress Development, Responsive Website Design, Modern UI/UX Design, or Custom Web Solutions, you work directly with the person crafting every screen and line of code.",
+      "mission": "My focus is helping founders, growing brands, local businesses, and individuals earn trust online through purposeful typography, clean code, and responsive modern design."
     },
     "contact": {
       "eyebrow": "Contact & Inquiries",

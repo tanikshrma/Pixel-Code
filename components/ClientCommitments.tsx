@@ -17,7 +17,7 @@ export default function ClientCommitments() {
             <div className="max-w-2xl">
               <div className="mb-4 flex items-center gap-3 text-[12px] font-medium tracking-[0.12em] text-[#A1A1A1] uppercase">
                 <span className="h-px w-6 bg-[#F5B942]" aria-hidden="true" />
-                <span>How We Earn Trust</span>
+                <span>How I Earn Trust</span>
               </div>
               <h2
                 id="commitments-heading"
@@ -26,8 +26,9 @@ export default function ClientCommitments() {
                 Real Standards, <span className="text-[#F5B942]">Not Fake Reviews.</span>
               </h2>
               <p className="mt-4 max-w-xl text-[15.5px] leading-[1.7] text-[#A1A1A1]">
-                We believe trust is built through clear communication, live work
-                you can click through, and delivering exactly what we promise.
+                I believe trust is built through clear 1-on-1 communication,
+                live work you can click through, and delivering personally on
+                every promise.
               </p>
             </div>
 

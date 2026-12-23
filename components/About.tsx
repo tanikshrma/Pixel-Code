@@ -31,34 +31,41 @@ export default function About({ showCta = true }: AboutProps) {
             </div>
           </Reveal>
 
-          {/* Studio Story */}
+          {/* About Me Story */}
           <Reveal delay={0.1} className="flex flex-col justify-center lg:col-span-6">
             <div>
               <div className="mb-4 flex items-center gap-3 text-[12px] font-medium tracking-[0.12em] text-[#A1A1A1] uppercase">
                 <span className="h-px w-6 bg-[#F5B942]" aria-hidden="true" />
-                <span>About Pixel &amp; Code</span>
+                <span>About Me</span>
               </div>
 
               <h2
                 id="about-heading"
                 className="font-display text-[clamp(2rem,3.4vw,3rem)] leading-[1.1] font-semibold tracking-[-0.025em] text-[#F5F5F5]"
               >
-                Small Studio. <span className="text-[#F5B942]">Big Ideas.</span>
+                Tanik Sharma. <span className="text-[#F5B942]">Independent Craft.</span>
               </h2>
+              <p className="mt-2.5 font-mono text-[12.5px] tracking-[0.08em] text-[#F5B942] uppercase">
+                Independent Website Designer &amp; Developer
+              </p>
 
               <div className="mt-6 space-y-4 text-[15.5px] leading-[1.7] text-[#B3B3B3]">
                 <p>
-                  Pixel &amp; Code is an independent creative web studio focused
-                  on designing and developing modern digital experiences.
+                  I&apos;m Tanik Sharma, an Independent Website Designer &amp;
+                  Developer. Pixel &amp; Code is my personal portfolio and
+                  creative brand where every project is handled personally by me
+                  from first concept to launch—with no agency layers or handoffs.
                 </p>
                 <p>
-                  We believe a great website is more than just good design. It
-                  should communicate clearly, create trust, and help businesses
-                  move forward.
+                  I independently design and develop complete websites for
+                  businesses, growing brands, and individuals—combining clear
+                  communication with responsive interfaces built to earn trust
+                  and deliver real results.
                 </p>
                 <p>
-                  From creative concepts to functional development, we bring
-                  ideas to life with attention to every detail.
+                  My work focuses on Custom Website Design, Website Development,
+                  WordPress Development, Responsive Website Design, Modern UI/UX
+                  Design, and Custom Web Solutions tailored around your goals.
                 </p>
               </div>
 
@@ -75,7 +82,7 @@ export default function About({ showCta = true }: AboutProps) {
                     href="/about"
                     className="inline-flex min-h-[46px] items-center gap-2.5 bg-[#F5B942] px-6 py-3 text-[14px] font-semibold text-[#0B0B0B] whitespace-nowrap transition-colors hover:bg-[#F7C966]"
                   >
-                    <span>More About Us</span>
+                    <span>More About Me</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 </div>

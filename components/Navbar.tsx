@@ -19,7 +19,7 @@ import { STUDIO_CONFIG } from '@/lib/studio-config';
 
 const NAV_ITEMS = [
   { label: 'Home', href: '/', index: '01' },
-  { label: 'Our Work', href: '/work', index: '02' },
+  { label: 'My Work', href: '/work', index: '02' },
   { label: 'Services', href: '/services', index: '03' },
   { label: 'About', href: '/about', index: '04' },
   { label: 'Contact', href: '/contact', index: '05' },
@@ -285,7 +285,7 @@ export default function Navbar() {
                     className="inline-flex items-center gap-1.5 transition-colors hover:text-[#F5B942]"
                   >
                     <Mail className="h-3.5 w-3.5 text-[#F5B942]" aria-hidden="true" />
-                    <span>Email Us</span>
+                    <span>Email Me</span>
                   </a>
                   <a
                     href={STUDIO_CONFIG.instagramUrl}

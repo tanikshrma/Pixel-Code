@@ -44,13 +44,13 @@ export const WHY_WORK_WITH_US: WhyPoint[] = [
     number: '02',
     title: 'Built Around Your Business',
     description:
-      'No cookie-cutter agency templates. Layouts and structure are shaped around your real goals and audience.',
+      'No cookie-cutter templates. Layouts and structure are shaped around your real goals and audience.',
   },
   {
     number: '03',
     title: 'Responsive Across Devices',
     description:
-      'Tested thoughtfully from compact mobile screens up to wide studio monitors so every visitor gets a smooth experience.',
+      'Tested thoughtfully from compact mobile screens up to wide desktop displays so every visitor gets a smooth experience.',
   },
   {
     number: '04',
@@ -79,7 +79,7 @@ export const FREELANCE_COMMITMENTS: CommitmentItem[] = [
     number: '02',
     title: 'Upfront Scope & Pricing',
     description:
-      'Before anything starts, we agree on pages, features, timeline, and budget in writing so there are no surprises later.',
+      'Before anything starts, I outline every page, feature, timeline, and budget in writing so there are no surprises later.',
     highlight: 'Transparent Process',
   },
   {

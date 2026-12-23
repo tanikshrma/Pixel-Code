@@ -7,24 +7,24 @@ import CtaBanner from '@/components/CtaBanner';
 import Footer from '@/components/Footer';
 
 export const metadata: Metadata = {
-  title: 'Our Work — Pixel & Code',
+  title: 'Selected Work — Pixel & Code',
   description:
-    'Explore all 13 live website projects by Pixel & Code across event campaigns, healthcare e-commerce, art communities, political branding, astrology, and hospitality.',
+    'Explore all 13 live website projects designed and developed by Tanik Sharma under Pixel & Code across event campaigns, healthcare e-commerce, art communities, civic branding, and hospitality.',
   alternates: {
     canonical: '/work',
   },
   openGraph: {
-    title: 'Our Work — Pixel & Code',
+    title: 'Selected Work — Pixel & Code',
     description:
-      'Explore all 13 live website projects by Pixel & Code across event campaigns, healthcare e-commerce, art communities, political branding, astrology, and hospitality.',
+      'Explore all 13 live website projects designed and developed by Tanik Sharma under Pixel & Code across event campaigns, healthcare e-commerce, art communities, civic branding, and hospitality.',
     url: '/work',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Our Work — Pixel & Code',
+    title: 'Selected Work — Pixel & Code',
     description:
-      'Explore all 13 live website projects by Pixel & Code across event campaigns, healthcare e-commerce, art communities, political branding, astrology, and hospitality.',
+      'Explore all 13 live website projects designed and developed by Tanik Sharma under Pixel & Code across event campaigns, healthcare e-commerce, art communities, civic branding, and hospitality.',
   },
 };
 
@@ -37,10 +37,10 @@ export default function WorkPage() {
       <Navbar />
       <main>
         <PageHeader
-          eyebrow="Our Work"
+          eyebrow="Portfolio"
           title="Built for Real Brands,"
           accent="Live on the Web."
-          description="Browse our full portfolio of websites designed and developed by Pixel & Code. Filter by category, open quick previews, read case studies, or jump straight to each live site."
+          description="Browse my portfolio of websites designed and developed personally under Pixel & Code. Filter by category, open quick previews, read case studies, or jump straight to each live site."
           meta={[
             { label: 'Projects Shipped', value: `${PROJECTS.length}` },
             { label: 'Live Deployments', value: `${liveCount}` },
@@ -54,7 +54,7 @@ export default function WorkPage() {
           eyebrow="Your Project Next"
           heading="Like what you see? Let's build"
           accentWord="yours."
-          description="Share your goals and references—we will propose a clear design direction, timeline, and budget tailored to your business."
+          description="Share your goals and references—I will propose a clear design direction, timeline, and budget tailored to your project."
           primaryLabel="Request a Quote"
           primaryHref="/contact"
         />

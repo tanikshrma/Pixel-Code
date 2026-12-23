@@ -23,7 +23,7 @@ export default function HomePage() {
           eyebrow="Let's Work Together"
           heading="Have a website idea ready to"
           accentWord="bring to life?"
-          description="Whether you need a brand website, an event campaign page, or an online store, we design and build experiences made to last."
+          description="Whether you need a brand website, an event campaign page, or an online store, I personally design and build websites made to last."
           primaryLabel="Start a Conversation"
           primaryHref="/contact"
           surface="canvas"

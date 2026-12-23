@@ -44,7 +44,7 @@ export default function Hero() {
               className="mb-6 flex items-center gap-3 text-[12px] font-medium tracking-[0.14em] text-[#D4D4D4] uppercase"
             >
               <span className="h-px w-8 bg-[#F5B942]" aria-hidden="true" />
-              <span>Independent Creative Web Studio</span>
+              <span>Tanik Sharma &middot; Independent Website Designer &amp; Developer</span>
             </motion.div>
 
             <motion.h1
@@ -63,9 +63,9 @@ export default function Hero() {
               transition={{ duration: 0.6, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
               className="mt-6 max-w-xl text-[16px] leading-[1.68] text-[#B8B8B8] md:text-[17px]"
             >
-              We design and develop thoughtful digital experiences that help
-              businesses build their presence, connect with their audience, and
-              grow online.
+              I&apos;m Tanik Sharma, the Independent Website Designer &amp;
+              Developer behind Pixel &amp; Code. I design and build custom,
+              responsive websites for businesses, brands, and individuals.
             </motion.p>
 
             <motion.div
@@ -86,7 +86,7 @@ export default function Hero() {
                 href="/work"
                 className="inline-flex min-h-[50px] w-full items-center justify-center gap-2.5 border border-white/20 bg-[#0B0B0B]/55 px-7 py-3.5 text-[14px] font-medium text-[#F5F5F5] whitespace-nowrap backdrop-blur-sm transition-colors duration-200 hover:border-[#F5B942] hover:text-[#F5B942] sm:w-auto"
               >
-                <span>Explore Our Work</span>
+                <span>Explore My Work</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </motion.div>
@@ -115,7 +115,7 @@ export default function Hero() {
           <span className="hidden text-white/20 sm:inline" aria-hidden="true">/</span>
           <span>13+ Launched Projects</span>
           <span className="hidden text-white/20 sm:inline" aria-hidden="true">/</span>
-          <span>Direct Studio Collaboration</span>
+          <span>Direct 1-on-1 Collaboration</span>
         </div>
 
         <Link

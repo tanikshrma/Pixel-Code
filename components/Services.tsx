@@ -32,12 +32,12 @@ export default function Services({
                   id="services-heading"
                   className="font-display text-[clamp(2rem,3.4vw,3rem)] leading-[1.1] font-semibold tracking-[-0.025em] text-[#F5F5F5]"
                 >
-                  What We Create
+                  What I Build
                 </h2>
                 <p className="mt-5 max-w-sm text-[15.5px] leading-[1.68] text-[#A1A1A1]">
-                  From the first idea to the final launch, we build websites
-                  that look intentional, load fast, and work reliably on every
-                  device.
+                  From the first concept to the final launch, I independently
+                  design and build websites that look intentional, load fast, and
+                  work reliably on every device.
                 </p>
               </div>
 

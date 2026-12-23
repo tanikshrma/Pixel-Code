@@ -13,7 +13,7 @@ export default function Process() {
           <div className="max-w-2xl">
             <div className="mb-4 flex items-center gap-3 text-[12px] font-medium tracking-[0.12em] text-[#A1A1A1] uppercase">
               <span className="h-px w-6 bg-[#F5B942]" aria-hidden="true" />
-              <span>Our Process</span>
+              <span>My Process</span>
             </div>
             <h2
               id="process-heading"

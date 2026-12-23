@@ -8,24 +8,24 @@ import Reveal from '@/components/Reveal';
 import Footer from '@/components/Footer';
 
 export const metadata: Metadata = {
-  title: 'Contact — Pixel & Code',
+  title: 'Contact Tanik Sharma — Pixel & Code',
   description:
-    'Start your website project with Pixel & Code. Submit a project inquiry online or call us directly at +91 98822 19766.',
+    'Start your website project directly with Tanik Sharma (Pixel & Code). Submit a project inquiry online or call +91 98822 19766.',
   alternates: {
     canonical: '/contact',
   },
   openGraph: {
-    title: 'Contact — Pixel & Code',
+    title: 'Contact Tanik Sharma — Pixel & Code',
     description:
-      'Start your website project with Pixel & Code. Submit a project inquiry online or call us directly at +91 98822 19766.',
+      'Start your website project directly with Tanik Sharma (Pixel & Code). Submit a project inquiry online or call +91 98822 19766.',
     url: '/contact',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Contact — Pixel & Code',
+    title: 'Contact Tanik Sharma — Pixel & Code',
     description:
-      'Start your website project with Pixel & Code. Submit a project inquiry online or call us directly at +91 98822 19766.',
+      'Start your website project directly with Tanik Sharma (Pixel & Code). Submit a project inquiry online or call +91 98822 19766.',
   },
 };
 
@@ -38,18 +38,18 @@ const INQUIRY_HIGHLIGHTS = [
     icon: Clock,
     title: '24-Hour Response',
     description:
-      'Every project brief is reviewed personally with a thoughtful reply within one business day.',
+      'Every project brief is reviewed personally by Tanik Sharma with a thoughtful reply within one business day.',
   },
   {
     icon: Phone,
     title: 'Direct Phone Access',
-    description: `Prefer a quick conversation? Speak with us directly at ${STUDIO_CONFIG.phoneDisplay}.`,
+    description: `Prefer a quick conversation? Speak directly with me at ${STUDIO_CONFIG.phoneDisplay}.`,
   },
   {
     icon: ShieldCheck,
     title: 'Clear Scope & Estimate',
     description:
-      'We outline recommended deliverables, realistic timelines, and transparent pricing before kickoff.',
+      'I outline recommended deliverables, realistic timelines, and transparent pricing before kickoff.',
   },
 ];
 
@@ -64,7 +64,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
           eyebrow="Contact & Inquiries"
           title="Let's Talk About"
           accent="Your Next Website."
-          description="Share your project requirements using the inquiry form below, or call us directly for a fast conversation about your goals."
+          description="Share your project requirements using the inquiry form below, or call directly for a fast one-on-one conversation about your goals."
         />
 
         {/* Business Inquiry Highlights Strip */}

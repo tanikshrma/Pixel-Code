@@ -237,13 +237,16 @@ export async function getCmsData(): Promise<CmsData> {
         tagline: 'Think it. Design it. Build it.',
       },
       footer: {
-        description: 'Independent creative web studio designing and building modern, responsive websites.',
-        copyright: '© 2026 Pixel & Code. All Rights Reserved.',
+        description:
+          'Personal portfolio & creative brand of Tanik Sharma, Independent Website Designer & Developer building custom, responsive websites.',
+        copyright: '© 2026 Pixel & Code by Tanik Sharma. All Rights Reserved.',
       },
       seo: {
-        defaultTitle: 'Pixel & Code — Web Design & Frontend Development Studio',
-        titleTemplate: '%s — Pixel & Code',
-        defaultDescription: 'Pixel & Code creates bespoke websites, landing pages, and responsive web platforms.',
+        defaultTitle:
+          'Tanik Sharma — Independent Website Designer & Developer | Pixel & Code',
+        titleTemplate: '%s — Tanik Sharma · Pixel & Code',
+        defaultDescription:
+          'Personal portfolio of Tanik Sharma, Independent Website Designer & Developer creating custom websites, WordPress builds, and modern UI/UX under Pixel & Code.',
         ogImage: '/images/hero_studio_visual_1797694259883.jpg',
       },
     },
@@ -253,11 +256,12 @@ export async function getCmsData(): Promise<CmsData> {
     pages: {
       home: {
         hero: {
-          eyebrow: 'Web Design & Development Studio',
+          eyebrow: 'Tanik Sharma · Independent Website Designer & Developer',
           titleStart: 'Crafting Modern Websites with',
           titleHighlight: 'Precision & Character',
-          description: 'Pixel & Code is an independent web studio led by Tanik Sharma.',
-          primaryCtaText: 'Explore Selected Work',
+          description:
+            "I'm Tanik Sharma, an Independent Website Designer & Developer creating custom websites under Pixel & Code.",
+          primaryCtaText: 'Explore My Work',
           primaryCtaLink: '/work',
           secondaryCtaText: 'Start Your Project',
           secondaryCtaLink: '/contact',
@@ -266,9 +270,9 @@ export async function getCmsData(): Promise<CmsData> {
         sectionsVisibility: {},
       },
       about: {
-        eyebrow: 'About Pixel & Code',
-        title: 'Built with Intention,',
-        accent: 'Delivered with Craft.',
+        eyebrow: 'About Me · Pixel & Code',
+        title: 'Tanik Sharma —',
+        accent: 'Independent Designer & Developer.',
         intro: '',
         story: '',
         mission: '',

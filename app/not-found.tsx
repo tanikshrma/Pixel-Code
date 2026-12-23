@@ -15,7 +15,7 @@ export default function NotFound() {
           This Page Does Not Exist
         </h1>
         <p className="mt-4 max-w-md text-base text-[#A1A1A1]">
-          The page you are looking for might have been moved or does not exist. Explore our projects or return to the homepage.
+          The page you are looking for might have been moved or does not exist. Explore my projects or return to the homepage.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
           <Link

@@ -11,7 +11,7 @@ import { STUDIO_CONFIG } from '@/lib/studio-config';
 
 const FOOTER_LINKS = [
   { label: 'Home', href: '/' },
-  { label: 'Our Work', href: '/work' },
+  { label: 'My Work', href: '/work' },
   { label: 'Services', href: '/services' },
   { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
@@ -32,7 +32,7 @@ const SOCIAL_LINKS = [
     hoverClass: 'hover:border-[#F5B942]/60 hover:text-[#F5B942]',
   },
   {
-    label: 'Email Us',
+    label: 'Email Me',
     href: `mailto:${STUDIO_CONFIG.email}`,
     icon: Mail,
     hoverClass: 'hover:border-[#F5B942]/60 hover:text-[#F5B942]',
@@ -50,8 +50,9 @@ export default function Footer() {
               <BrandMark showTagline />
             </Link>
             <p className="mt-5 max-w-sm text-[14px] leading-[1.7] text-[#A1A1A1]">
-              Independent creative web studio designing and building modern,
-              responsive websites for businesses, events, and growing brands.
+              Personal portfolio &amp; creative brand of Tanik Sharma, Independent
+              Website Designer &amp; Developer building custom, responsive websites
+              for businesses, brands, and individuals.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <a
@@ -131,8 +132,8 @@ export default function Footer() {
 
         <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-6 text-[12.5px] text-[#7A7A7A] sm:flex-row sm:items-center">
           <p>
-            &copy; {STUDIO_CONFIG.copyrightYear} {STUDIO_CONFIG.name}. All
-            Rights Reserved.
+            &copy; {STUDIO_CONFIG.copyrightYear} {STUDIO_CONFIG.name} by Tanik
+            Sharma. All Rights Reserved.
           </p>
           <p>{STUDIO_CONFIG.tagline}</p>
         </div>

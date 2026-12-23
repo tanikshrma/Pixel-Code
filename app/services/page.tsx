@@ -13,14 +13,14 @@ import Footer from '@/components/Footer';
 export const metadata: Metadata = {
   title: 'Services — Pixel & Code',
   description:
-    'Web design, custom development, WordPress builds, landing pages, e-commerce development, and responsive website design crafted by Pixel & Code.',
+    'Custom website design, website development, WordPress development, responsive design, modern UI/UX design, and custom web solutions by Tanik Sharma (Pixel & Code).',
   alternates: {
     canonical: '/services',
   },
   openGraph: {
     title: 'Services — Pixel & Code',
     description:
-      'Web design, custom development, WordPress builds, landing pages, e-commerce development, and responsive website design crafted by Pixel & Code.',
+      'Custom website design, website development, WordPress development, responsive design, modern UI/UX design, and custom web solutions by Tanik Sharma (Pixel & Code).',
     url: '/services',
     type: 'website',
   },
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Services — Pixel & Code',
     description:
-      'Web design, custom development, WordPress builds, landing pages, e-commerce development, and responsive website design crafted by Pixel & Code.',
+      'Custom website design, website development, WordPress development, responsive design, modern UI/UX design, and custom web solutions by Tanik Sharma (Pixel & Code).',
   },
 };
 
@@ -41,7 +41,7 @@ export default function ServicesPage() {
           eyebrow="Services"
           title="Design & Development"
           accent="Built Around Your Goals."
-          description="Every business needs a website that fits its audience, workflow, and growth stage. Here is how Pixel & Code helps turn ideas into fast, polished digital experiences."
+          description="Every business, brand, and individual needs a website built around their real goals. Here is how I help turn ideas into fast, thoughtful digital experiences."
           meta={[
             { label: 'Core Services', value: '06' },
             { label: 'Discovery to Launch', value: '4 Steps' },
@@ -136,7 +136,7 @@ export default function ServicesPage() {
           eyebrow="Custom Scope"
           heading="Not sure which service fits"
           accentWord="best?"
-          description="Tell us what you are building and what success looks like. We will recommend the simplest, most effective approach."
+          description="Tell me what you are building and what success looks like. I will recommend the simplest, most effective approach."
           primaryLabel="Talk Through Your Project"
           primaryHref="/contact"
           surface="canvas"

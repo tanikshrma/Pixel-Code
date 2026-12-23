@@ -46,7 +46,7 @@ export default function SelectedWork({
             <div className="max-w-2xl">
               <div className="mb-4 flex items-center gap-3 text-[12px] font-medium tracking-[0.12em] text-[#A1A1A1] uppercase">
                 <span className="h-px w-6 bg-[#F5B942]" aria-hidden="true" />
-                <span>Our Work</span>
+                <span>My Work</span>
               </div>
               <h2
                 id="selected-work-heading"
@@ -55,8 +55,9 @@ export default function SelectedWork({
                 Selected Work
               </h2>
               <p className="mt-4 max-w-xl text-[16px] leading-[1.65] text-[#A1A1A1]">
-                A curated showcase of {PROJECTS.length} website projects designed and developed
-                by Pixel &amp; Code. Explore event campaigns, e-commerce &amp; healthcare,
+                A curated portfolio of {PROJECTS.length} website projects
+                personally designed and developed by Tanik Sharma under Pixel
+                &amp; Code. Explore event campaigns, e-commerce &amp; healthcare,
                 art communities, political portals, astrology, and luxury dining.
               </p>
             </div>

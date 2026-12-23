@@ -27,8 +27,8 @@ export const SERVICES: ServiceItem[] = [
     description:
       'Modern, intuitive, and visually engaging website experiences tailored to your brand.',
     detailedDescription:
-      'We craft bespoke visual systems that balance clarity, hierarchy, and unmistakable brand character. From wireframes and typography systems to polished high-fidelity interfaces, every layout is designed to build instant trust and guide visitors smoothly toward action.',
-    idealFor: 'Growing brands, founders, studios, and businesses launching a new digital presence.',
+      'I craft bespoke visual systems that balance clarity, hierarchy, and unmistakable brand character. From wireframes and typography systems to polished high-fidelity interfaces, every layout is designed to build instant trust and guide visitors smoothly toward action.',
+    idealFor: 'Growing brands, founders, creators, and businesses launching a new digital presence.',
     deliverables: [
       'Discovery & visual direction',
       'Information architecture & wireframing',
@@ -47,7 +47,7 @@ export const SERVICES: ServiceItem[] = [
     description:
       'Responsive, fast, and functional websites built with clean, modern web technologies.',
     detailedDescription:
-      'Great design deserves dependable engineering. We build production-ready websites with semantic markup, smooth subtle interactions, fast load performance, SEO foundations, and clean codebases that remain straightforward to maintain and scale.',
+      'Great design deserves dependable engineering. I build production-ready websites with semantic markup, smooth subtle interactions, fast load performance, SEO foundations, and clean codebases that remain straightforward to maintain and scale.',
     idealFor: 'Businesses seeking custom-coded marketing sites, portals, or multi-page platforms.',
     deliverables: [
       'Modern React / Next.js front-end build',
@@ -65,10 +65,10 @@ export const SERVICES: ServiceItem[] = [
     title: 'WordPress Development',
     shortTitle: 'WordPress Development',
     description:
-      'Flexible, custom-styled WordPress websites built to be effortless for your team to manage.',
+      'Flexible, custom-styled WordPress websites built to be effortless for you to manage.',
     detailedDescription:
-      'When your team wants full editorial independence without sacrificing visual polish, we deliver streamlined WordPress builds. Clean page structures, custom styling, fast assets, and intuitive editing workflows let you publish updates confidently without relying on bloated templates.',
-    idealFor: 'Service businesses, blogs, organizations, and teams updating content regularly.',
+      'When you want full editorial independence without sacrificing visual polish, I deliver streamlined WordPress builds. Clean page structures, custom styling, fast assets, and intuitive editing workflows let you publish updates confidently without relying on bloated templates.',
+    idealFor: 'Service businesses, blogs, organizations, and clients updating content regularly.',
     deliverables: [
       'Custom theme styling & block layouts',
       'Easy-to-edit CMS content architecture',
@@ -87,7 +87,7 @@ export const SERVICES: ServiceItem[] = [
     description:
       'Conversion-focused landing pages engineered for product launches, events, and campaigns.',
     detailedDescription:
-      'Whether you are promoting a seasonal event, launching a service, or capturing leads from paid campaigns, we structure every headline, proof point, and call-to-action to minimize friction and convert visitor attention into real inquiries or registrations.',
+      'Whether you are promoting a seasonal event, launching a service, or capturing leads from paid campaigns, I structure every headline, proof point, and call-to-action to minimize friction and convert visitor attention into real inquiries or registrations.',
     idealFor: 'Event campaigns, ad funnels, product launches, and workshop registrations.',
     deliverables: [
       'Conversion-first section strategy',
@@ -107,7 +107,7 @@ export const SERVICES: ServiceItem[] = [
     description:
       'Online stores designed around clear product discovery and smooth checkout experiences.',
     detailedDescription:
-      'We build calm, trustworthy online storefronts that put your products front and center. Thoughtful category navigation, clear product storytelling, mobile-friendly carts, and seamless checkout integration help turn browsers into repeat customers.',
+      'I build calm, trustworthy online storefronts that put your products front and center. Thoughtful category navigation, clear product storytelling, mobile-friendly carts, and seamless checkout integration help turn browsers into repeat customers.',
     idealFor: 'D2C brands, wellness & healthcare stores, artisans, and retail businesses selling online.',
     deliverables: [
       'Storefront UI & product catalogue structure',
@@ -127,7 +127,7 @@ export const SERVICES: ServiceItem[] = [
     description:
       'Fluid, mobile-first layouts crafted to look sharp and feel effortless on every screen size.',
     detailedDescription:
-      'Your audience moves seamlessly between phones, tablets, laptops, and wide desktop displays. We design and refine every breakpoint intentionally—adjusting spacing, typography scale, image framing, and touch targets so nothing feels cramped, clipped, or neglected.',
+      'Your audience moves seamlessly between phones, tablets, laptops, and wide desktop displays. I design and refine every breakpoint intentionally—adjusting spacing, typography scale, image framing, and touch targets so nothing feels cramped, clipped, or neglected.',
     idealFor: 'New builds and existing websites struggling with mobile usability or layout overflow.',
     deliverables: [
       'Mobile-first breakpoint architecture',

@@ -19,7 +19,7 @@ export default function CtaBanner({
   eyebrow = 'Start a Project',
   heading = 'Ready to build something',
   accentWord = 'thoughtful?',
-  description = 'Tell us about your website goals, timeline, or idea. We respond directly within 24 hours with a clear next step.',
+  description = 'Tell me about your website goals, timeline, or idea. I respond directly within 24 hours with a clear next step.',
   primaryLabel = 'Start Your Project',
   primaryHref = '/contact',
   secondaryLabel = STUDIO_CONFIG.phoneDisplay,

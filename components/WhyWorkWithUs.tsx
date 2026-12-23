@@ -12,7 +12,7 @@ export default function WhyWorkWithUs() {
           <Reveal className="lg:col-span-4">
             <div className="mb-4 flex items-center gap-3 text-[12px] font-medium tracking-[0.12em] text-[#A1A1A1] uppercase">
               <span className="h-px w-6 bg-[#F5B942]" aria-hidden="true" />
-              <span>Why Work With Us</span>
+              <span>Why Work With Me</span>
             </div>
             <h2
               id="why-heading"
