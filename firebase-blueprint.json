@@ -166,6 +166,57 @@
         "seo",
         "updatedAt"
       ]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Portfolio website project created or updated through the /admin CMS dashboard.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "index": { "type": "string", "maxLength": 16 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 120 },
+        "filterGroup": { "type": "string", "maxLength": 120 },
+        "clientBrand": { "type": "string", "maxLength": 120 },
+        "isFelixPlaza": { "type": "boolean" },
+        "shortDescription": { "type": "string", "maxLength": 800 },
+        "overview": { "type": "string", "maxLength": 3000 },
+        "focusAreas": { "type": "array" },
+        "deliverables": { "type": "array" },
+        "liveUrl": { "type": "string", "maxLength": 400 },
+        "domain": { "type": "string", "maxLength": 200 },
+        "screenshotSlotPath": { "type": "string", "maxLength": 300 },
+        "imageSrc": { "type": "string", "maxLength": 1000 },
+        "accentTone": { "type": "string", "maxLength": 32 },
+        "visualTheme": { "type": "string", "maxLength": 64 },
+        "order": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "slug",
+        "index",
+        "title",
+        "category",
+        "filterGroup",
+        "clientBrand",
+        "isFelixPlaza",
+        "shortDescription",
+        "overview",
+        "focusAreas",
+        "deliverables",
+        "liveUrl",
+        "domain",
+        "screenshotSlotPath",
+        "imageSrc",
+        "accentTone",
+        "visualTheme",
+        "order",
+        "published",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -180,6 +231,10 @@
     "/settings/{settingId}": {
       "schema": { "$ref": "#/entities/SiteSettings" },
       "description": "Global studio settings document (settings/global) managed strictly by verified admins."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Portfolio projects managed by verified admins; published projects are publicly readable for display on the website."
     }
   }
 }

@@ -135,7 +135,11 @@ export default function AdminPage() {
         const [enqRes, svcRes, projRes, pageRes, setRes] = await Promise.all([
           fetch('/api/admin/enquiries', reqOpts),
           fetch('/api/admin/services', reqOpts),
-          fetch('/api/admin/projects', reqOpts),
+          fetch('/api/admin/projects', {
+            credentials: 'same-origin',
+            headers: settingsHeaders,
+            cache: 'no-store',
+          }),
           fetch('/api/admin/pages', reqOpts),
           fetch('/api/admin/settings', {
             credentials: 'same-origin',
@@ -292,6 +296,38 @@ export default function AdminPage() {
     }
   }, [getFirebaseIdToken]);
 
+  const refreshProjects = useCallback(async () => {
+    if (!cloudConnectedRef.current) return;
+    try {
+      const firebaseIdToken = await getFirebaseIdToken();
+      if (!firebaseIdToken) return;
+
+      const res = await fetch('/api/admin/projects', {
+        credentials: 'same-origin',
+        headers: {
+          ...ADMIN_HEADERS,
+          'X-Firebase-Id-Token': firebaseIdToken,
+        },
+        cache: 'no-store',
+      });
+      if (res.status === 401) {
+        setAuthenticated(false);
+        setCmsData(null);
+        return;
+      }
+      if (res.ok) {
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.projects)) {
+          setCmsData((prev) =>
+            prev ? { ...prev, projects: data.projects } : prev
+          );
+        }
+      }
+    } catch (err) {
+      console.warn('[AdminPage] Firestore projects sync refresh failed:', err);
+    }
+  }, [getFirebaseIdToken]);
+
   useEffect(() => {
     if (!auth) return;
     const unsubscribe = onAuthStateChanged(auth, (fbUser) => {
@@ -305,10 +341,11 @@ export default function AdminPage() {
       if (isAuthorized) {
         void refreshEnquiries();
         void refreshSettings();
+        void refreshProjects();
       }
     });
     return () => unsubscribe();
-  }, [refreshEnquiries, refreshSettings]);
+  }, [refreshEnquiries, refreshSettings, refreshProjects]);
 
   const handleConnectCloudSync = async () => {
     if (!auth || !isFirebaseClientConfigured) {
@@ -332,7 +369,7 @@ export default function AdminPage() {
       }
       cloudConnectedRef.current = true;
       setCloudConnected(true);
-      await Promise.all([refreshEnquiries(), refreshSettings()]);
+      await Promise.all([refreshEnquiries(), refreshSettings(), refreshProjects()]);
       notify('Google Cloud Sync connected');
     } catch {
       notify('Google sign-in was cancelled or failed.', 'error');
@@ -598,44 +635,88 @@ export default function AdminPage() {
   };
 
   // Projects Operations
-  const handleSaveProject = async (project: CmsProject) => {
+  const handleSaveProject = async (
+    project: CmsProject
+  ): Promise<{ ok: boolean; project?: CmsProject; error?: string }> => {
     try {
       const exists = (cmsData?.projects || []).some((p) => p.id === project.id);
+      const firebaseIdToken = await getFirebaseIdToken();
+      const headers: Record<string, string> = firebaseIdToken
+        ? { ...ADMIN_JSON_HEADERS, 'X-Firebase-Id-Token': firebaseIdToken }
+        : ADMIN_JSON_HEADERS;
+
       const res = await fetch('/api/admin/projects', {
         method: exists ? 'PUT' : 'POST',
         credentials: 'same-origin',
-        headers: ADMIN_JSON_HEADERS,
+        headers,
         body: JSON.stringify(project),
       });
-      if (res.ok) {
-        const data = await res.json();
+
+      if (res.status === 401) {
+        setAuthenticated(false);
+        setCmsData(null);
+        const msg = 'Your admin session expired. Please sign in again.';
+        notify(msg, 'error');
+        return { ok: false, error: msg };
+      }
+
+      let data: { ok?: boolean; project?: CmsProject; error?: string; message?: string } = {};
+      try {
+        data = (await res.json()) as typeof data;
+      } catch {
+        // Non-JSON response
+      }
+
+      if (res.ok && data.ok && data.project) {
+        const savedProject = data.project;
         setCmsData((prev) => {
           if (!prev) return prev;
           const list = prev.projects || [];
           return {
             ...prev,
             projects: exists
-              ? list.map((p) => (p.id === project.id ? data.project : p))
-              : [...list, data.project],
+              ? list.map((p) => (p.id === project.id ? savedProject : p))
+              : [...list, savedProject],
           };
         });
-        notify(exists ? 'Project updated' : 'Project added');
-      } else {
-        notify('Failed to save project.', 'error');
+        notify(data.message || (exists ? 'Project updated' : 'Project added'));
+        return { ok: true, project: savedProject };
       }
-    } catch {
-      notify('Network error saving project.', 'error');
+
+      const errorMsg = data.error || `Failed to save project (HTTP ${res.status}).`;
+      notify(errorMsg, 'error');
+      return { ok: false, error: errorMsg };
+    } catch (err) {
+      const errorMsg =
+        err instanceof Error && err.message
+          ? `Network error saving project: ${err.message}`
+          : 'Network error saving project.';
+      notify(errorMsg, 'error');
+      return { ok: false, error: errorMsg };
     }
   };
 
   const handleDeleteProject = async (id: string) => {
     try {
+      const firebaseIdToken = await getFirebaseIdToken();
+      const headers: Record<string, string> = firebaseIdToken
+        ? { ...ADMIN_HEADERS, 'X-Firebase-Id-Token': firebaseIdToken }
+        : ADMIN_HEADERS;
+
       const res = await fetch(`/api/admin/projects?id=${encodeURIComponent(id)}`, {
         method: 'DELETE',
         credentials: 'same-origin',
-        headers: ADMIN_HEADERS,
+        headers,
       });
-      if (res.ok) {
+
+      let data: { ok?: boolean; error?: string } = {};
+      try {
+        data = (await res.json()) as typeof data;
+      } catch {
+        // ignore
+      }
+
+      if (res.ok && data.ok) {
         setCmsData((prev) =>
           prev
             ? {
@@ -646,7 +727,7 @@ export default function AdminPage() {
         );
         notify('Project deleted');
       } else {
-        notify('Failed to delete project.', 'error');
+        notify(data.error || 'Failed to delete project.', 'error');
       }
     } catch {
       notify('Network error deleting project.', 'error');
@@ -858,6 +939,7 @@ export default function AdminPage() {
               {!cloudConnected &&
                 (currentTab === 'overview' ||
                   currentTab === 'enquiries' ||
+                  currentTab === 'projects' ||
                   currentTab === 'settings') && (
                 <div className="mx-auto max-w-[1280px] px-5 pt-6 sm:px-8">
                   <div className="flex flex-col justify-between gap-3 rounded-[10px] border border-[#F5B942]/25 bg-[#131317] px-4 py-3 sm:flex-row sm:items-center">
@@ -916,6 +998,7 @@ export default function AdminPage() {
                   projects={cmsData.projects || []}
                   onSaveProject={handleSaveProject}
                   onDeleteProject={handleDeleteProject}
+                  getFirebaseIdToken={getFirebaseIdToken}
                 />
               )}
 

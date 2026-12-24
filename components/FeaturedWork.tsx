@@ -1,9 +1,10 @@
 'use client';
 
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { PROJECTS } from '@/data/projects';
+import { PROJECTS, type ProjectItem } from '@/data/projects';
 import ProjectVisual from '@/components/ProjectVisual';
 import Reveal from '@/components/Reveal';
 
@@ -16,10 +17,40 @@ const FEATURED_SLUGS = [
   'jyotish-now',
 ];
 
-export default function FeaturedWork() {
-  const featured = FEATURED_SLUGS.map((slug) =>
-    PROJECTS.find((p) => p.slug === slug)
-  ).filter((p): p is NonNullable<typeof p> => Boolean(p));
+const STATIC_SLUGS = new Set(PROJECTS.map((p) => p.slug));
+
+interface FeaturedWorkProps {
+  initialProjects?: ProjectItem[];
+}
+
+export default function FeaturedWork({
+  initialProjects = PROJECTS,
+}: FeaturedWorkProps) {
+  const [projects, setProjects] = useState<ProjectItem[]>(initialProjects);
+
+  useEffect(() => {
+    let ignore = false;
+    fetch('/api/cms/projects', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { ok?: boolean; projects?: ProjectItem[] } | null) => {
+        if (!ignore && data?.ok && Array.isArray(data.projects) && data.projects.length > 0) {
+          setProjects(data.projects);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  const featured = useMemo(() => {
+    const newCmsProjects = projects.filter((p) => !STATIC_SLUGS.has(p.slug));
+    const defaultHighlights = FEATURED_SLUGS.map((slug) =>
+      projects.find((p) => p.slug === slug)
+    ).filter((p): p is ProjectItem => Boolean(p));
+
+    return [...newCmsProjects, ...defaultHighlights].slice(0, 6);
+  }, [projects]);
 
   return (
     <section
@@ -50,7 +81,7 @@ export default function FeaturedWork() {
               href="/work"
               className="inline-flex w-fit items-center gap-2 border-b border-[#F5B942]/60 pb-1.5 text-[14px] font-medium text-[#F5F5F5] whitespace-nowrap transition-colors hover:border-[#F5B942] hover:text-[#F5B942]"
             >
-              <span>View All {PROJECTS.length} Projects</span>
+              <span>View All {projects.length} Projects</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>

@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
-import { PROJECTS } from '@/data/projects';
+import { getPublishedProjects } from '@/lib/public-projects';
 import Navbar from '@/components/Navbar';
 import PageHeader from '@/components/PageHeader';
 import SelectedWork from '@/components/SelectedWork';
 import CtaBanner from '@/components/CtaBanner';
 import Footer from '@/components/Footer';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Selected Work — Pixel & Code',
@@ -28,9 +30,10 @@ export const metadata: Metadata = {
   },
 };
 
-export default function WorkPage() {
-  const categoriesCount = new Set(PROJECTS.map((p) => p.filterGroup)).size;
-  const liveCount = PROJECTS.filter((p) => Boolean(p.liveUrl)).length;
+export default async function WorkPage() {
+  const projects = await getPublishedProjects();
+  const categoriesCount = new Set(projects.map((p) => p.filterGroup)).size;
+  const liveCount = projects.filter((p) => Boolean(p.liveUrl)).length;
 
   return (
     <div className="min-h-screen bg-[#0B0B0B] text-[#F5F5F5]">
@@ -42,14 +45,18 @@ export default function WorkPage() {
           accent="Live on the Web."
           description="Browse my portfolio of websites designed and developed personally under Pixel & Code. Filter by category, open quick previews, read case studies, or jump straight to each live site."
           meta={[
-            { label: 'Projects Shipped', value: `${PROJECTS.length}` },
+            { label: 'Projects Shipped', value: `${projects.length}` },
             { label: 'Live Deployments', value: `${liveCount}` },
             { label: 'Industries Covered', value: `${categoriesCount}` },
             { label: 'Mobile Responsive', value: '100%' },
           ]}
           action={{ label: 'Start Your Project', href: '/contact' }}
         />
-        <SelectedWork showHeaderLink={false} sectionId="all-projects" />
+        <SelectedWork
+          showHeaderLink={false}
+          sectionId="all-projects"
+          initialProjects={projects}
+        />
         <CtaBanner
           eyebrow="Your Project Next"
           heading="Like what you see? Let's build"

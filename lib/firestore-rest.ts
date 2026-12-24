@@ -1,17 +1,20 @@
 import crypto from 'crypto';
 import firebaseConfig from '../firebase-applet-config.json';
 import type { EnquiryPayload } from './studio-config';
-import type { CmsGlobalSettings } from './cms';
+import type { CmsGlobalSettings, CmsProject } from './cms';
 import { normalizeGlobalSettings } from './settings-schema';
+import { normalizeCmsProject } from './project-schema';
 
 export const ENQUIRIES_COLLECTION = 'enquiries';
 export const SETTINGS_COLLECTION = 'settings';
 export const SETTINGS_DOC_ID = 'global';
+export const PROJECTS_COLLECTION = 'projects';
 
 interface FirestoreRestConfig {
   projectId: string;
   databaseId: string;
   apiKey: string;
+  storageBucket: string;
 }
 
 function readEnv(key: string): string {
@@ -30,13 +33,17 @@ function readEnv(key: string): string {
 
 export function getFirestoreRestConfig(): FirestoreRestConfig {
   return {
-    projectId: readEnv('FIREBASE_PROJECT_ID') || firebaseConfig.projectId,
+    projectId: firebaseConfig.projectId || readEnv('FIREBASE_PROJECT_ID'),
     databaseId:
-      readEnv('FIREBASE_DATABASE_ID') || firebaseConfig.firestoreDatabaseId || '(default)',
+      firebaseConfig.firestoreDatabaseId ||
+      readEnv('FIREBASE_DATABASE_ID') ||
+      '(default)',
     apiKey:
+      firebaseConfig.apiKey ||
       readEnv('FIREBASE_API_KEY') ||
-      readEnv('NEXT_PUBLIC_FIREBASE_API_KEY') ||
-      firebaseConfig.apiKey,
+      readEnv('NEXT_PUBLIC_FIREBASE_API_KEY'),
+    storageBucket:
+      firebaseConfig.storageBucket || readEnv('FIREBASE_STORAGE_BUCKET') || '',
   };
 }
 
@@ -132,6 +139,11 @@ interface FirestoreFieldValue {
   stringValue?: string;
   integerValue?: string;
   doubleValue?: number;
+  booleanValue?: boolean;
+  nullValue?: null;
+  arrayValue?: {
+    values?: FirestoreFieldValue[];
+  };
   mapValue?: {
     fields?: Record<string, FirestoreFieldValue>;
   };
@@ -156,6 +168,25 @@ function readFsInt(
   }
   const dbl = fields?.[key]?.doubleValue;
   return typeof dbl === 'number' && Number.isFinite(dbl) ? Math.trunc(dbl) : undefined;
+}
+
+function readFsBool(
+  fields: Record<string, FirestoreFieldValue> | undefined,
+  key: string
+): boolean | undefined {
+  const val = fields?.[key]?.booleanValue;
+  return typeof val === 'boolean' ? val : undefined;
+}
+
+function readFsStringArray(
+  fields: Record<string, FirestoreFieldValue> | undefined,
+  key: string
+): string[] {
+  const values = fields?.[key]?.arrayValue?.values;
+  if (!Array.isArray(values)) return [];
+  return values
+    .map((v) => v?.stringValue)
+    .filter((s): s is string => typeof s === 'string');
 }
 
 /**
@@ -381,4 +412,353 @@ export async function upsertSettingsInFirestoreRest(
     clearTimeout(timeout);
   }
 }
+
+function parseProjectFields(
+  fields: Record<string, FirestoreFieldValue> | undefined
+): CmsProject | null {
+  if (!fields) return null;
+  const title = readFsString(fields, 'title');
+  const id = readFsString(fields, 'id');
+  if (!title || !id) return null;
+
+  return normalizeCmsProject({
+    id,
+    slug: readFsString(fields, 'slug') || id,
+    index: readFsString(fields, 'index') || '01',
+    title,
+    category: readFsString(fields, 'category') || '',
+    filterGroup: readFsString(fields, 'filterGroup') || '',
+    clientBrand: readFsString(fields, 'clientBrand') || '',
+    isFelixPlaza: readFsBool(fields, 'isFelixPlaza') ?? false,
+    shortDescription: readFsString(fields, 'shortDescription') || '',
+    overview: readFsString(fields, 'overview') || '',
+    focusAreas: readFsStringArray(fields, 'focusAreas'),
+    deliverables: readFsStringArray(fields, 'deliverables'),
+    liveUrl: readFsString(fields, 'liveUrl') ?? null,
+    domain: readFsString(fields, 'domain') || '',
+    screenshotSlotPath: readFsString(fields, 'screenshotSlotPath') || '',
+    imageSrc: readFsString(fields, 'imageSrc') || '',
+    accentTone: readFsString(fields, 'accentTone') || '#F5B942',
+    visualTheme: readFsString(fields, 'visualTheme') || 'custom',
+    order: readFsInt(fields, 'order') ?? 1,
+    published: readFsBool(fields, 'published') ?? true,
+  });
+}
+
+/**
+ * Lists projects from Firestore via runQuery.
+ * - If firebaseIdToken is provided (admin), reads all projects including drafts.
+ * - Otherwise (public site), queries published == true projects cleanly.
+ */
+export async function listProjectsFromFirestoreRest(
+  firebaseIdToken?: string
+): Promise<CmsProject[]> {
+  const { projectId, databaseId, apiKey } = getFirestoreRestConfig();
+  if (!projectId) return [];
+
+  const baseUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+    projectId
+  )}/databases/${encodeURIComponent(databaseId)}/documents:runQuery`;
+  const url = apiKey ? `${baseUrl}?key=${encodeURIComponent(apiKey)}` : baseUrl;
+
+  const structuredQuery: Record<string, unknown> = {
+    from: [{ collectionId: PROJECTS_COLLECTION }],
+    limit: 200,
+  };
+
+  if (!firebaseIdToken) {
+    structuredQuery.where = {
+      fieldFilter: {
+        field: { fieldPath: 'published' },
+        op: 'EQUAL',
+        value: { booleanValue: true },
+      },
+    };
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+
+  try {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    if (firebaseIdToken) {
+      headers.Authorization = `Bearer ${firebaseIdToken}`;
+    }
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ structuredQuery }),
+      signal: controller.signal,
+      cache: 'no-store',
+    });
+
+    if (!res.ok) {
+      let statusLabel = `HTTP_${res.status}`;
+      let detail = `HTTP ${res.status}`;
+      try {
+        const rawErrJson = (await res.json()) as
+          | { error?: { status?: string; message?: string } }
+          | Array<{ error?: { status?: string; message?: string } }>;
+        const errObj = Array.isArray(rawErrJson)
+          ? rawErrJson[0]?.error
+          : rawErrJson?.error;
+        if (errObj) {
+          statusLabel = errObj.status || statusLabel;
+          detail = `${statusLabel}: ${errObj.message || 'Read rejected'}`;
+        }
+      } catch {
+        // ignore
+      }
+      const err = new Error(`Firestore projects read failed (${detail})`);
+      (err as NodeJS.ErrnoException).code =
+        res.status === 403 || statusLabel === 'PERMISSION_DENIED'
+          ? 'FIRESTORE_PERMISSION_DENIED'
+          : `FIRESTORE_${res.status}`;
+      throw err;
+    }
+
+    const rows = (await res.json()) as Array<{
+      document?: { fields?: Record<string, FirestoreFieldValue> };
+    }>;
+    if (!Array.isArray(rows)) return [];
+
+    return rows
+      .map((row) => parseProjectFields(row.document?.fields))
+      .filter((p): p is CmsProject => Boolean(p))
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+export async function upsertProjectInFirestoreRest(
+  project: CmsProject,
+  firebaseIdToken: string
+): Promise<CmsProject> {
+  const { projectId, databaseId, apiKey } = getFirestoreRestConfig();
+  if (!projectId) {
+    throw new Error('Firestore configuration is missing (projectId).');
+  }
+  if (!firebaseIdToken) {
+    const err = new Error('Google Cloud Sync authentication token is missing.');
+    (err as NodeJS.ErrnoException).code = 'FIRESTORE_AUTH_REQUIRED';
+    throw err;
+  }
+
+  const normalized = normalizeCmsProject(project);
+  const documentName = `projects/${projectId}/databases/${databaseId}/documents/${PROJECTS_COLLECTION}/${normalized.id}`;
+  const baseUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+    projectId
+  )}/databases/${encodeURIComponent(databaseId)}/documents:commit`;
+  const url = apiKey ? `${baseUrl}?key=${encodeURIComponent(apiKey)}` : baseUrl;
+
+  const body = {
+    writes: [
+      {
+        update: {
+          name: documentName,
+          fields: {
+            id: { stringValue: normalized.id },
+            slug: { stringValue: normalized.slug },
+            index: { stringValue: normalized.index },
+            title: { stringValue: normalized.title },
+            category: { stringValue: normalized.category },
+            filterGroup: { stringValue: normalized.filterGroup },
+            clientBrand: { stringValue: normalized.clientBrand },
+            isFelixPlaza: { booleanValue: normalized.isFelixPlaza },
+            shortDescription: { stringValue: normalized.shortDescription },
+            overview: { stringValue: normalized.overview },
+            focusAreas: {
+              arrayValue: {
+                values: (normalized.focusAreas || []).map((v) => ({ stringValue: v })),
+              },
+            },
+            deliverables: {
+              arrayValue: {
+                values: (normalized.deliverables || []).map((v) => ({ stringValue: v })),
+              },
+            },
+            liveUrl: normalized.liveUrl
+              ? { stringValue: normalized.liveUrl }
+              : { nullValue: null },
+            domain: { stringValue: normalized.domain },
+            screenshotSlotPath: { stringValue: normalized.screenshotSlotPath },
+            imageSrc: { stringValue: normalized.imageSrc || '' },
+            accentTone: { stringValue: normalized.accentTone },
+            visualTheme: { stringValue: normalized.visualTheme },
+            order: { integerValue: String(normalized.order) },
+            published: { booleanValue: normalized.published },
+          },
+        },
+        updateTransforms: [
+          { fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME' },
+        ],
+      },
+    ],
+  };
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${firebaseIdToken}`,
+      },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+      cache: 'no-store',
+    });
+
+    if (!res.ok) {
+      let statusLabel = `HTTP_${res.status}`;
+      let detail = `HTTP ${res.status}`;
+      try {
+        const errJson = (await res.json()) as {
+          error?: { status?: string; message?: string };
+        };
+        if (errJson?.error) {
+          statusLabel = errJson.error.status || statusLabel;
+          detail = errJson.error.message || detail;
+        }
+      } catch {
+        // ignore
+      }
+      const err = new Error(`Firestore project save failed (${statusLabel}: ${detail})`);
+      (err as NodeJS.ErrnoException).code =
+        res.status === 403 || statusLabel === 'PERMISSION_DENIED'
+          ? 'FIRESTORE_PERMISSION_DENIED'
+          : res.status === 401
+            ? 'FIRESTORE_UNAUTHORIZED'
+            : `FIRESTORE_${res.status}`;
+      throw err;
+    }
+
+    return normalized;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+export async function deleteProjectInFirestoreRest(
+  projectDocId: string,
+  firebaseIdToken: string
+): Promise<void> {
+  const { projectId, databaseId, apiKey } = getFirestoreRestConfig();
+  if (!projectId || !firebaseIdToken) return;
+
+  const baseUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+    projectId
+  )}/databases/${encodeURIComponent(databaseId)}/documents/${PROJECTS_COLLECTION}/${encodeURIComponent(projectDocId)}`;
+  const url = apiKey ? `${baseUrl}?key=${encodeURIComponent(apiKey)}` : baseUrl;
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch(url, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${firebaseIdToken}`,
+      },
+      signal: controller.signal,
+      cache: 'no-store',
+    });
+    if (!res.ok && res.status !== 404) {
+      const err = new Error(`Firestore project delete failed (HTTP ${res.status})`);
+      (err as NodeJS.ErrnoException).code =
+        res.status === 403 ? 'FIRESTORE_PERMISSION_DENIED' : `FIRESTORE_${res.status}`;
+      throw err;
+    }
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+/**
+ * Uploads an image buffer directly to Firebase Storage using the admin's Firebase ID token.
+ * Returns the permanent download URL with access token.
+ */
+export async function uploadProjectImageToFirebaseStorageRest(
+  buffer: Buffer,
+  filename: string,
+  mimeType: string,
+  firebaseIdToken: string
+): Promise<string> {
+  const { storageBucket } = getFirestoreRestConfig();
+  if (!storageBucket) {
+    const err = new Error('Firebase storageBucket is not configured.');
+    (err as NodeJS.ErrnoException).code = 'STORAGE_NOT_CONFIGURED';
+    throw err;
+  }
+  if (!firebaseIdToken) {
+    const err = new Error('Google Cloud Sync authentication token is missing.');
+    (err as NodeJS.ErrnoException).code = 'STORAGE_AUTH_REQUIRED';
+    throw err;
+  }
+
+  const objectName = `projects/${filename}`;
+  const url = `https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(
+    storageBucket
+  )}/o?uploadType=media&name=${encodeURIComponent(objectName)}`;
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20000);
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${firebaseIdToken}`,
+        'Content-Type': mimeType,
+      },
+      body: new Uint8Array(buffer),
+      signal: controller.signal,
+      cache: 'no-store',
+    });
+
+    if (!res.ok) {
+      let detail = `HTTP ${res.status}`;
+      try {
+        const errJson = (await res.json()) as {
+          error?: { message?: string; status?: string };
+        };
+        if (errJson?.error?.message) {
+          detail = errJson.error.message;
+        }
+      } catch {
+        // ignore
+      }
+      const err = new Error(`Firebase Storage upload failed (${detail})`);
+      (err as NodeJS.ErrnoException).code =
+        res.status === 403 || res.status === 401
+          ? 'STORAGE_PERMISSION_DENIED'
+          : `STORAGE_${res.status}`;
+      throw err;
+    }
+
+    const meta = (await res.json()) as {
+      name?: string;
+      downloadTokens?: string;
+    };
+    const finalName = meta.name || objectName;
+    const token = meta.downloadTokens ? meta.downloadTokens.split(',')[0] : '';
+    const encodedName = encodeURIComponent(finalName);
+
+    return token
+      ? `https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(
+          storageBucket
+        )}/o/${encodedName}?alt=media&token=${encodeURIComponent(token)}`
+      : `https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(
+          storageBucket
+        )}/o/${encodedName}?alt=media`;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 

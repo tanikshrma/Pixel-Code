@@ -34,7 +34,8 @@ export default function ProjectVisual({
   className = '',
   mode = 'card',
 }: ProjectVisualProps) {
-  const [imgError, setImgError] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const imgError = Boolean(project.imageSrc && failedSrc === project.imageSrc);
 
   // Real website screenshot presentation
   if (project.imageSrc && !imgError) {
@@ -76,6 +77,7 @@ export default function ProjectVisual({
         {mode === 'scrollable' ? (
           <div className="relative flex-1 overflow-y-auto overscroll-contain bg-[#0B0B0B]">
             <Image
+              key={project.imageSrc}
               src={project.imageSrc}
               alt={`${project.title} full live website screenshot`}
               width={natW}
@@ -84,7 +86,7 @@ export default function ProjectVisual({
               sizes={sizes}
               quality={90}
               referrerPolicy="no-referrer"
-              onError={() => setImgError(true)}
+              onError={() => setFailedSrc(project.imageSrc || null)}
               className="block h-auto w-full"
             />
           </div>
@@ -92,6 +94,7 @@ export default function ProjectVisual({
           /* Card Mode for Tall Full-Page Screenshots: Pixel-exact hero crop + smooth hover scroll */
           <div className="relative flex-1 overflow-hidden bg-[#0B0B0B] [container-type:size]">
             <Image
+              key={project.imageSrc}
               src={project.imageSrc}
               alt={`${project.title} live website preview`}
               width={natW}
@@ -100,7 +103,7 @@ export default function ProjectVisual({
               sizes={sizes}
               quality={85}
               referrerPolicy="no-referrer"
-              onError={() => setImgError(true)}
+              onError={() => setFailedSrc(project.imageSrc || null)}
               style={{
                 transitionDuration: `${Math.min(
                   18000,
@@ -116,13 +119,14 @@ export default function ProjectVisual({
         ) : (
           <div className="relative flex-1 overflow-hidden bg-[#0B0B0B]">
             <Image
+              key={project.imageSrc}
               src={project.imageSrc}
               alt={`${project.title} live website screenshot`}
               fill
               priority={priority}
               sizes={sizes}
               referrerPolicy="no-referrer"
-              onError={() => setImgError(true)}
+              onError={() => setFailedSrc(project.imageSrc || null)}
               className="object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
             />
           </div>
@@ -519,6 +523,33 @@ function renderWebsiteMockup(project: ProjectItem) {
       );
 
     default:
-      return null;
+      return (
+        <div className="relative flex h-full w-full flex-col justify-between bg-gradient-to-br from-[#121215] via-[#16161B] to-[#0B0B0D] p-5 text-[#F5F5F5]">
+          <div className="relative flex items-center justify-between border-b border-white/10 pb-2 text-[10px]">
+            <span className="font-display font-bold tracking-wider text-[#F5B942]">
+              {project.clientBrand || 'PIXEL & CODE'}
+            </span>
+            <span className="text-[#A1A1A1]">{project.filterGroup || project.category}</span>
+          </div>
+          <div className="relative my-auto space-y-2 py-3">
+            <p className="font-display text-lg font-bold leading-tight tracking-tight text-[#FFFFFF]">
+              {project.title}
+            </p>
+            {project.shortDescription ? (
+              <p className="line-clamp-2 text-[11px] leading-relaxed text-[#A1A1AA]">
+                {project.shortDescription}
+              </p>
+            ) : null}
+          </div>
+          <div className="relative flex items-center justify-between pt-2">
+            <span className="border border-[#F5B942]/40 bg-[#F5B942]/10 px-2.5 py-1 text-[10px] font-medium text-[#F5B942]">
+              View Project
+            </span>
+            <span className="font-mono text-[10px] text-[#A1A1A1]">
+              {project.domain || project.index}
+            </span>
+          </div>
+        </div>
+      );
   }
 }

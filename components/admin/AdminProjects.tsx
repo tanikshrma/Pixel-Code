@@ -1,14 +1,17 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import {
+  AlertCircle,
   ExternalLink,
   Image as ImageIcon,
   LayoutGrid,
   List,
   Plus,
   Search,
+  Trash2,
+  Upload,
   X,
 } from 'lucide-react';
 import type { CmsProject } from '@/lib/cms';
@@ -22,10 +25,17 @@ import {
   ToggleSwitch,
 } from './AdminPrimitives';
 
+interface ProjectSaveResult {
+  ok: boolean;
+  project?: CmsProject;
+  error?: string;
+}
+
 interface AdminProjectsProps {
   projects: CmsProject[];
-  onSaveProject: (project: CmsProject) => Promise<void>;
+  onSaveProject: (project: CmsProject) => Promise<ProjectSaveResult>;
   onDeleteProject: (id: string) => Promise<void>;
+  getFirebaseIdToken?: () => Promise<string | null>;
 }
 
 interface MediaOption {
@@ -33,10 +43,26 @@ interface MediaOption {
   path: string;
 }
 
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const ALLOWED_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'webp']);
+const ALLOWED_MIME_TYPES = new Set([
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'image/webp',
+]);
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
 export default function AdminProjects({
   projects,
   onSaveProject,
   onDeleteProject,
+  getFirebaseIdToken,
 }: AdminProjectsProps) {
   const [viewMode, setViewMode] = useState<'table' | 'grid'>('table');
   const [searchTerm, setSearchTerm] = useState('');
@@ -44,8 +70,55 @@ export default function AdminProjects({
   const [editing, setEditing] = useState<CmsProject | null>(null);
   const [isNew, setIsNew] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [showMediaPicker, setShowMediaPicker] = useState(false);
   const [mediaOptions, setMediaOptions] = useState<MediaOption[]>([]);
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const previewUrlRef = useRef<string | null>(null);
+
+  const clearPendingUpload = useCallback(() => {
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = null;
+    }
+    setPreviewUrl(null);
+    setPendingFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+        previewUrlRef.current = null;
+      }
+    };
+  }, []);
+
+  const closeDrawer = useCallback(() => {
+    if (saving || uploadingImage) return;
+    clearPendingUpload();
+    setFormError(null);
+    setShowMediaPicker(false);
+    setEditing(null);
+    setIsNew(false);
+  }, [clearPendingUpload, saving, uploadingImage]);
+
+  const openEditor = useCallback(
+    (proj: CmsProject) => {
+      clearPendingUpload();
+      setFormError(null);
+      setShowMediaPicker(false);
+      setEditing({ ...proj });
+      setIsNew(false);
+    },
+    [clearPendingUpload]
+  );
 
   const categories = [
     'All',
@@ -88,6 +161,8 @@ export default function AdminProjects({
 
   const handleNew = () => {
     const nextIndex = String(projects.length + 1).padStart(2, '0');
+    clearPendingUpload();
+    setFormError(null);
     setEditing({
       id: `proj-${Date.now()}`,
       slug: '',
@@ -104,7 +179,7 @@ export default function AdminProjects({
       liveUrl: '',
       domain: '',
       screenshotSlotPath: '',
-      imageSrc: '/images/hero_studio_visual_1797694259883.jpg',
+      imageSrc: '',
       accentTone: '#F5B942',
       visualTheme: 'custom',
       order: projects.length + 1,
@@ -114,23 +189,137 @@ export default function AdminProjects({
     setShowMediaPicker(false);
   };
 
+  const handleFileSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const ext = file.name.split('.').pop()?.toLowerCase() || '';
+    const mime = file.type.toLowerCase();
+    if (!ALLOWED_EXTENSIONS.has(ext) && !ALLOWED_MIME_TYPES.has(mime)) {
+      setFormError('Unsupported file format. Please select a JPG, JPEG, PNG, or WEBP image.');
+      e.target.value = '';
+      return;
+    }
+
+    if (file.size <= 0) {
+      setFormError('The selected image file is empty.');
+      e.target.value = '';
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_BYTES) {
+      setFormError('Image size must be 5 MB or smaller.');
+      e.target.value = '';
+      return;
+    }
+
+    setFormError(null);
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+    }
+    const nextUrl = URL.createObjectURL(file);
+    previewUrlRef.current = nextUrl;
+    setPreviewUrl(nextUrl);
+    setPendingFile(file);
+    setShowMediaPicker(false);
+  };
+
+  const handleRemoveImage = () => {
+    clearPendingUpload();
+    setFormError(null);
+    setEditing((prev) => (prev ? { ...prev, imageSrc: '' } : prev));
+  };
+
   const handleSave = async () => {
     if (!editing || !editing.title.trim()) return;
+    setFormError(null);
     setSaving(true);
-    const cleaned: CmsProject = {
-      ...editing,
-      slug:
+
+    try {
+      const computedSlug =
         editing.slug ||
         editing.title
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, '-')
-          .replace(/(^-|-$)/g, ''),
-      liveUrl: editing.liveUrl?.trim() ? editing.liveUrl.trim() : null,
-    };
-    await onSaveProject(cleaned);
-    setSaving(false);
-    setEditing(null);
-    setIsNew(false);
+          .replace(/(^-|-$)/g, '');
+
+      let resolvedImageSrc = (editing.imageSrc || '').trim();
+
+      if (pendingFile) {
+        setUploadingImage(true);
+        try {
+          const formData = new FormData();
+          formData.append('file', pendingFile);
+          formData.append('slug', computedSlug || 'project');
+
+          const firebaseIdToken = getFirebaseIdToken
+            ? await getFirebaseIdToken()
+            : null;
+          const uploadHeaders: Record<string, string> = {
+            'X-Requested-With': 'XMLHttpRequest',
+          };
+          if (firebaseIdToken) {
+            uploadHeaders['X-Firebase-Id-Token'] = firebaseIdToken;
+          }
+
+          const uploadRes = await fetch('/api/admin/projects/upload', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: uploadHeaders,
+            body: formData,
+          });
+
+          let uploadJson: { ok?: boolean; imageUrl?: string; error?: string } = {};
+          try {
+            uploadJson = (await uploadRes.json()) as typeof uploadJson;
+          } catch {
+            // Non-JSON response
+          }
+
+          if (!uploadRes.ok || !uploadJson.ok || !uploadJson.imageUrl) {
+            setFormError(
+              uploadJson.error || `Failed to upload project image (HTTP ${uploadRes.status}).`
+            );
+            return;
+          }
+
+          resolvedImageSrc = uploadJson.imageUrl;
+          clearPendingUpload();
+          setEditing((prev) =>
+            prev ? { ...prev, imageSrc: resolvedImageSrc } : prev
+          );
+        } finally {
+          setUploadingImage(false);
+        }
+      }
+
+      const cleaned: CmsProject = {
+        ...editing,
+        slug: computedSlug,
+        imageSrc: resolvedImageSrc,
+        liveUrl: editing.liveUrl?.trim() ? editing.liveUrl.trim() : null,
+      };
+
+      const result = await onSaveProject(cleaned);
+      if (!result.ok) {
+        setFormError(result.error || 'Failed to save project.');
+        return;
+      }
+
+      clearPendingUpload();
+      setEditing(null);
+      setIsNew(false);
+      setShowMediaPicker(false);
+    } catch (err) {
+      setFormError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Unexpected error saving project.'
+      );
+    } finally {
+      setSaving(false);
+      setUploadingImage(false);
+    }
   };
 
   return (
@@ -235,11 +424,7 @@ export default function AdminProjects({
               {filtered.map((proj) => (
                 <tr
                   key={proj.id}
-                  onClick={() => {
-                    setEditing({ ...proj });
-                    setIsNew(false);
-                    setShowMediaPicker(false);
-                  }}
+                  onClick={() => openEditor(proj)}
                   className="cursor-pointer transition-colors hover:bg-white/[0.03]"
                 >
                   <td className="py-3.5 pr-4 pl-6">
@@ -315,11 +500,7 @@ export default function AdminProjects({
                     <div className="inline-flex items-center gap-1">
                       <button
                         type="button"
-                        onClick={() => {
-                          setEditing({ ...proj });
-                          setIsNew(false);
-                          setShowMediaPicker(false);
-                        }}
+                        onClick={() => openEditor(proj)}
                         className="h-7 cursor-pointer rounded-[5px] px-2.5 text-[12.5px] text-[#A1A1AA] transition-colors hover:bg-white/[0.06] hover:text-[#EDEDEF]"
                       >
                         Edit
@@ -341,11 +522,7 @@ export default function AdminProjects({
           {filtered.map((proj) => (
             <div key={proj.id} className="group">
               <div
-                onClick={() => {
-                  setEditing({ ...proj });
-                  setIsNew(false);
-                  setShowMediaPicker(false);
-                }}
+                onClick={() => openEditor(proj)}
                 className="relative aspect-[16/10] cursor-pointer overflow-hidden rounded-[8px] bg-[#0E0E12]"
               >
                 {proj.imageSrc ? (
@@ -364,11 +541,7 @@ export default function AdminProjects({
                 <div className="min-w-0">
                   <button
                     type="button"
-                    onClick={() => {
-                      setEditing({ ...proj });
-                      setIsNew(false);
-                      setShowMediaPicker(false);
-                    }}
+                    onClick={() => openEditor(proj)}
                     className="block truncate text-left text-[14px] font-medium text-[#EDEDEF] cursor-pointer transition-colors hover:text-[#F5B942]"
                   >
                     {proj.title}
@@ -402,7 +575,7 @@ export default function AdminProjects({
         <div className="fixed inset-0 z-50 flex justify-end">
           <div
             className="fixed inset-0 bg-black/75 backdrop-blur-[2px]"
-            onClick={() => setEditing(null)}
+            onClick={closeDrawer}
             aria-hidden="true"
           />
           <div className="relative z-10 flex h-full w-full max-w-lg flex-col border-l border-white/[0.1] bg-[#131317] shadow-2xl">
@@ -412,7 +585,7 @@ export default function AdminProjects({
               </h2>
               <button
                 type="button"
-                onClick={() => setEditing(null)}
+                onClick={closeDrawer}
                 aria-label="Close drawer"
                 className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[6px] text-[#8E8E93] hover:bg-white/[0.06] hover:text-[#EDEDEF]"
               >
@@ -421,11 +594,45 @@ export default function AdminProjects({
             </div>
 
             <div className="flex-1 overflow-y-auto px-6 py-6 space-y-5">
-              {/* Thumbnail Preview + Picker */}
+              {formError ? (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2.5 rounded-[8px] border border-red-500/35 bg-red-500/10 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-red-200"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" aria-hidden="true" />
+                  <span>{formError}</span>
+                </div>
+              ) : null}
+
+              {/* Upload Project Image + Thumbnail Preview + Picker */}
               <div>
-                <span className={LABEL_CLASS}>Preview image</span>
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <label htmlFor="proj-image-upload" className={`${LABEL_CLASS} mb-0`}>
+                    Upload Project Image
+                  </label>
+                  <span className="text-[11.5px] text-[#7A7A85]">
+                    JPG, JPEG, PNG, WEBP · Max 5 MB
+                  </span>
+                </div>
+
+                <input
+                  id="proj-image-upload"
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                  onChange={handleFileSelected}
+                  className="sr-only"
+                />
+
                 <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[6px] border border-white/[0.08] bg-[#0A0A0B]">
-                  {editing.imageSrc ? (
+                  {previewUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={previewUrl}
+                      alt={editing.title || 'Selected project preview'}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : editing.imageSrc ? (
                     <Image
                       src={editing.imageSrc}
                       alt={editing.title || 'Project preview'}
@@ -434,25 +641,74 @@ export default function AdminProjects({
                       referrerPolicy="no-referrer"
                       className="object-cover"
                     />
+                  ) : (
+                    <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-[#6E6E78]">
+                      <ImageIcon className="h-6 w-6" aria-hidden="true" />
+                      <span className="text-[12px]">No image selected</span>
+                    </div>
+                  )}
+
+                  {pendingFile ? (
+                    <div className="absolute top-2.5 left-2.5 rounded-[4px] border border-[#F5B942]/45 bg-[#0B0B0B]/85 px-2 py-0.5 text-[11px] font-medium text-[#F5B942] backdrop-blur-sm">
+                      Ready to upload
+                    </div>
                   ) : null}
                 </div>
-                <div className="mt-2.5 flex gap-2">
+
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={saving || uploadingImage}
+                    onClick={() => fileInputRef.current?.click()}
+                    className={`${BTN_SECONDARY} h-8 text-[12px]`}
+                  >
+                    <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      {pendingFile || editing.imageSrc ? 'Replace image' : 'Choose image'}
+                    </span>
+                  </button>
+
+                  {pendingFile || editing.imageSrc ? (
+                    <button
+                      type="button"
+                      disabled={saving || uploadingImage}
+                      onClick={handleRemoveImage}
+                      className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] border border-white/[0.1] bg-transparent px-3 text-[12px] font-medium text-[#A1A1AA] transition-colors hover:border-red-500/40 hover:text-red-300 disabled:opacity-50"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Remove</span>
+                    </button>
+                  ) : null}
+
+                  <button
+                    type="button"
+                    disabled={saving || uploadingImage}
+                    onClick={() => setShowMediaPicker((v) => !v)}
+                    className={`${BTN_SECONDARY} ml-auto h-8 text-[12px]`}
+                  >
+                    {showMediaPicker ? 'Hide library' : 'Media library'}
+                  </button>
+                </div>
+
+                {pendingFile ? (
+                  <p className="mt-2 truncate text-[12px] text-[#9A9AA6]">
+                    Selected file: <span className="text-[#E4E4EA]">{pendingFile.name}</span>{' '}
+                    ({formatFileSize(pendingFile.size)})
+                  </p>
+                ) : null}
+
+                <div className="mt-2.5">
                   <input
                     type="text"
                     value={editing.imageSrc || ''}
-                    onChange={(e) =>
-                      setEditing({ ...editing, imageSrc: e.target.value })
-                    }
-                    placeholder="/images/project.webp"
+                    onChange={(e) => {
+                      if (pendingFile) clearPendingUpload();
+                      setEditing({ ...editing, imageSrc: e.target.value });
+                    }}
+                    placeholder="/images/project.webp or uploaded URL"
+                    aria-label="Project image path or URL"
                     className={`${INPUT_CLASS} h-8 font-mono text-[12px]`}
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowMediaPicker((v) => !v)}
-                    className={`${BTN_SECONDARY} h-8 text-[12px]`}
-                  >
-                    {showMediaPicker ? 'Hide' : 'Browse'}
-                  </button>
                 </div>
 
                 {showMediaPicker && mediaOptions.length > 0 ? (
@@ -462,11 +718,12 @@ export default function AdminProjects({
                         key={m.path}
                         type="button"
                         onClick={() => {
+                          clearPendingUpload();
                           setEditing({ ...editing, imageSrc: m.path });
                           setShowMediaPicker(false);
                         }}
                         className={`relative aspect-[16/10] cursor-pointer overflow-hidden rounded-[4px] border transition-colors ${
-                          editing.imageSrc === m.path
+                          !pendingFile && editing.imageSrc === m.path
                             ? 'border-[#F5B942]'
                             : 'border-white/[0.08] hover:border-white/30'
                         }`}
@@ -648,18 +905,25 @@ export default function AdminProjects({
             <div className="flex shrink-0 items-center justify-between border-t border-white/[0.07] px-6 py-3.5">
               <button
                 type="button"
-                onClick={() => setEditing(null)}
+                disabled={saving || uploadingImage}
+                onClick={closeDrawer}
                 className={BTN_SECONDARY}
               >
                 Cancel
               </button>
               <button
                 type="button"
-                disabled={saving || !editing.title.trim()}
+                disabled={saving || uploadingImage || !editing.title.trim()}
                 onClick={handleSave}
                 className={BTN_PRIMARY}
               >
-                {saving ? 'Saving...' : isNew ? 'Create project' : 'Save changes'}
+                {uploadingImage
+                  ? 'Uploading image...'
+                  : saving
+                    ? 'Saving...'
+                    : isNew
+                      ? 'Create project'
+                      : 'Save changes'}
               </button>
             </div>
           </div>

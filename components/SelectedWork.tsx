@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import { ArrowRight, ArrowUpRight, ExternalLink } from 'lucide-react';
@@ -17,21 +17,69 @@ import Reveal from '@/components/Reveal';
 interface SelectedWorkProps {
   showHeaderLink?: boolean;
   sectionId?: string;
+  initialProjects?: ProjectItem[];
 }
+
+const FILTER_DISPLAY_BASE: { prefix: string; group: ProjectFilterGroup }[] = [
+  { prefix: 'All Projects', group: 'All' },
+  { prefix: 'Felix Plaza Events', group: 'Event & Campaign' },
+  { prefix: 'Art & Community', group: 'Art & Community' },
+  { prefix: 'Political & Personal', group: 'Political & Personal' },
+  { prefix: 'Healthcare & E-com', group: 'Healthcare & E-com' },
+  { prefix: 'Restaurant & Hospitality', group: 'Restaurant & Hospitality' },
+  { prefix: 'Astrology & Spiritual', group: 'Astrology & Spiritual' },
+];
 
 export default function SelectedWork({
   showHeaderLink = true,
   sectionId = 'work',
+  initialProjects = PROJECTS,
 }: SelectedWorkProps) {
+  const [projects, setProjects] = useState<ProjectItem[]>(initialProjects);
   const [activeFilter, setActiveFilter] = useState<ProjectFilterGroup>('All');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
     null
   );
 
+  useEffect(() => {
+    let ignore = false;
+    fetch('/api/cms/projects', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { ok?: boolean; projects?: ProjectItem[] } | null) => {
+        if (!ignore && data?.ok && Array.isArray(data.projects) && data.projects.length > 0) {
+          setProjects(data.projects);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  const filters = useMemo(() => {
+    if (projects.length === 0) return PROJECT_FILTERS;
+    return FILTER_DISPLAY_BASE.map((item) => {
+      const count =
+        item.group === 'All'
+          ? projects.length
+          : projects.filter(
+              (p) => p.filterGroup === item.group || p.category === item.group
+            ).length;
+      return {
+        label: `${item.prefix} (${count})`,
+        group: item.group,
+      };
+    });
+  }, [projects]);
+
   const filteredProjects =
     activeFilter === 'All'
-      ? PROJECTS
-      : PROJECTS.filter((project) => project.filterGroup === activeFilter);
+      ? projects
+      : projects.filter(
+          (project) =>
+            project.filterGroup === activeFilter ||
+            project.category === activeFilter
+        );
 
   return (
     <section
@@ -55,7 +103,7 @@ export default function SelectedWork({
                 Selected Work
               </h2>
               <p className="mt-4 max-w-xl text-[16px] leading-[1.65] text-[#A1A1A1]">
-                A curated portfolio of {PROJECTS.length} website projects
+                A curated portfolio of {projects.length} website projects
                 personally designed and developed by Tanik Sharma under Pixel
                 &amp; Code. Explore event campaigns, e-commerce &amp; healthcare,
                 art communities, political portals, astrology, and luxury dining.
@@ -81,7 +129,7 @@ export default function SelectedWork({
             aria-label="Filter projects by category"
             className="mt-10 flex flex-wrap items-center gap-2 border-b border-white/10 pb-5"
           >
-            {PROJECT_FILTERS.map((item) => {
+            {filters.map((item) => {
               const isActive = activeFilter === item.group;
               return (
                 <button
@@ -237,7 +285,7 @@ export default function SelectedWork({
             <p className="flex items-center gap-2">
               <ExternalLink className="h-3.5 w-3.5 text-[#F5B942]" aria-hidden="true" />
               <span>
-                All {PROJECTS.length} projects are live website builds. Click &ldquo;View Project&rdquo; to open live deployments in a new tab.
+                All {projects.length} projects are live website builds. Click &ldquo;View Project&rdquo; to open live deployments in a new tab.
               </span>
             </p>
             {showHeaderLink ? (

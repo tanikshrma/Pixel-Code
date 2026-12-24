@@ -1,3 +1,4 @@
+import { getPublishedProjects } from '@/lib/public-projects';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import About from '@/components/About';
@@ -8,7 +9,11 @@ import ClientCommitments from '@/components/ClientCommitments';
 import CtaBanner from '@/components/CtaBanner';
 import Footer from '@/components/Footer';
 
-export default function HomePage() {
+export const dynamic = 'force-dynamic';
+
+export default async function HomePage() {
+  const projects = await getPublishedProjects();
+
   return (
     <div className="min-h-screen bg-[#0B0B0B] text-[#F5F5F5]">
       <Navbar />
@@ -16,7 +21,7 @@ export default function HomePage() {
         <Hero />
         <About />
         <Services />
-        <FeaturedWork />
+        <FeaturedWork initialProjects={projects} />
         <WhyWorkWithUs />
         <ClientCommitments />
         <CtaBanner

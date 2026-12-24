@@ -8,10 +8,13 @@ import {
   FolderOpen,
   Globe,
 } from 'lucide-react';
-import { getProjectBySlug, PROJECTS } from '@/data/projects';
+import { PROJECTS } from '@/data/projects';
+import { getPublishedProjects } from '@/lib/public-projects';
 import Navbar from '@/components/Navbar';
 import ProjectVisual from '@/components/ProjectVisual';
 import Footer from '@/components/Footer';
+
+export const dynamic = 'force-dynamic';
 
 interface ProjectDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -25,7 +28,8 @@ export async function generateMetadata({
   params,
 }: ProjectDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
+  const projects = await getPublishedProjects();
+  const project = projects.find((item) => item.slug === slug);
   if (!project) {
     return { title: 'Project Not Found — Pixel & Code' };
   }
@@ -66,13 +70,14 @@ export default async function ProjectDetailPage({
   params,
 }: ProjectDetailPageProps) {
   const { slug } = await params;
-  const currentIndex = PROJECTS.findIndex((item) => item.slug === slug);
+  const projects = await getPublishedProjects();
+  const currentIndex = projects.findIndex((item) => item.slug === slug);
   if (currentIndex === -1) notFound();
 
-  const project = PROJECTS[currentIndex];
+  const project = projects[currentIndex];
   const prevProject =
-    PROJECTS[(currentIndex - 1 + PROJECTS.length) % PROJECTS.length];
-  const nextProject = PROJECTS[(currentIndex + 1) % PROJECTS.length];
+    projects[(currentIndex - 1 + projects.length) % projects.length];
+  const nextProject = projects[(currentIndex + 1) % projects.length];
 
   return (
     <div className="min-h-screen bg-[#0B0B0B] text-[#F5F5F5]">

@@ -27,7 +27,7 @@ export interface ProjectItem {
   index: string;
   title: string;
   category: string;
-  filterGroup: Exclude<ProjectFilterGroup, 'All'>;
+  filterGroup: Exclude<ProjectFilterGroup, 'All'> | string;
   clientBrand: string;
   isFelixPlaza: boolean;
   shortDescription: string;
@@ -44,7 +44,7 @@ export interface ProjectItem {
   imageHeight?: number;
   isFullPageScreenshot?: boolean;
   accentTone: string;
-  visualTheme: VisualTheme;
+  visualTheme: VisualTheme | string;
 }
 
 export const PROJECTS: ProjectItem[] = [
