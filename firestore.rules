@@ -203,10 +203,10 @@ service cloud.firestore {
       allow delete: if isValidId(adminUid) && isAdmin();
     }
 
-    // Global Studio Settings & SEO (admin-only get/create/update)
+    // Global Studio Settings & SEO (admin-only read, list, create, update, delete)
     match /settings/{settingId} {
       allow get: if isValidId(settingId) && settingId == 'global' && isAdmin();
-      allow list: if false;
+      allow list: if isAdmin();
 
       allow create: if isAdmin() &&
         isValidId(settingId) &&
@@ -220,7 +220,7 @@ service cloud.firestore {
         isValidSettings(incoming()) &&
         incoming().updatedAt == request.time;
 
-      allow delete: if false;
+      allow delete: if isValidId(settingId) && settingId == 'global' && isAdmin();
     }
   }
 }
