@@ -92,7 +92,7 @@
     },
     "AdminMember": {
       "title": "AdminMember",
-      "description": "Explicitly authorized studio admin UID allowed to manage enquiries in Firestore.",
+      "description": "Explicitly authorized studio admin UID allowed to manage enquiries and settings in Firestore.",
       "type": "object",
       "properties": {
         "email": {
@@ -107,6 +107,65 @@
         }
       },
       "required": ["email", "createdAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global studio brand details, contact channels, footer text, and search engine metadata managed in /admin Settings & SEO.",
+      "type": "object",
+      "properties": {
+        "siteName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 200 },
+        "siteUrl": { "type": "string", "maxLength": 300 },
+        "phoneDisplay": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "phoneTel": { "type": "string", "maxLength": 50 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "facebookUrl": { "type": "string", "maxLength": 300 },
+        "copyrightYear": { "type": "integer", "minimum": 2000, "maximum": 2100 },
+        "header": {
+          "type": "object",
+          "properties": {
+            "ctaText": { "type": "string", "maxLength": 80 },
+            "ctaLink": { "type": "string", "maxLength": 200 },
+            "tagline": { "type": "string", "maxLength": 200 }
+          },
+          "required": ["ctaText", "ctaLink", "tagline"]
+        },
+        "footer": {
+          "type": "object",
+          "properties": {
+            "description": { "type": "string", "maxLength": 600 },
+            "copyright": { "type": "string", "maxLength": 240 }
+          },
+          "required": ["description", "copyright"]
+        },
+        "seo": {
+          "type": "object",
+          "properties": {
+            "defaultTitle": { "type": "string", "maxLength": 200 },
+            "titleTemplate": { "type": "string", "maxLength": 160 },
+            "defaultDescription": { "type": "string", "maxLength": 500 },
+            "ogImage": { "type": "string", "maxLength": 300 }
+          },
+          "required": ["defaultTitle", "titleTemplate", "defaultDescription", "ogImage"]
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "siteName",
+        "tagline",
+        "siteUrl",
+        "phoneDisplay",
+        "phoneTel",
+        "email",
+        "instagramUrl",
+        "facebookUrl",
+        "copyrightYear",
+        "header",
+        "footer",
+        "seo",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -117,6 +176,10 @@
     "/admins/{adminUid}": {
       "schema": { "$ref": "#/entities/AdminMember" },
       "description": "Trusted admin allowlist managed only by existing verified admins."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Global studio settings document (settings/global) managed strictly by verified admins."
     }
   }
 }

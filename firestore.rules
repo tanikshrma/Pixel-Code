@@ -89,6 +89,80 @@ service cloud.firestore {
         data.createdAt is timestamp;
     }
 
+    function isValidSettingsHeader(h) {
+      return h is map &&
+        h.keys().hasAll(['ctaText', 'ctaLink', 'tagline']) &&
+        h.keys().hasOnly(['ctaText', 'ctaLink', 'tagline']) &&
+        h.ctaText is string && h.ctaText.size() <= 80 &&
+        h.ctaLink is string && h.ctaLink.size() <= 200 &&
+        h.tagline is string && h.tagline.size() <= 200;
+    }
+
+    function isValidSettingsFooter(f) {
+      return f is map &&
+        f.keys().hasAll(['description', 'copyright']) &&
+        f.keys().hasOnly(['description', 'copyright']) &&
+        f.description is string && f.description.size() <= 600 &&
+        f.copyright is string && f.copyright.size() <= 240;
+    }
+
+    function isValidSettingsSeo(s) {
+      return s is map &&
+        s.keys().hasAll(['defaultTitle', 'titleTemplate', 'defaultDescription', 'ogImage']) &&
+        s.keys().hasOnly(['defaultTitle', 'titleTemplate', 'defaultDescription', 'ogImage']) &&
+        s.defaultTitle is string && s.defaultTitle.size() <= 200 &&
+        s.titleTemplate is string && s.titleTemplate.size() <= 160 &&
+        s.defaultDescription is string && s.defaultDescription.size() <= 500 &&
+        s.ogImage is string && s.ogImage.size() <= 300;
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll([
+          'siteName',
+          'tagline',
+          'siteUrl',
+          'phoneDisplay',
+          'phoneTel',
+          'email',
+          'instagramUrl',
+          'facebookUrl',
+          'copyrightYear',
+          'header',
+          'footer',
+          'seo',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'siteName',
+          'tagline',
+          'siteUrl',
+          'phoneDisplay',
+          'phoneTel',
+          'email',
+          'instagramUrl',
+          'facebookUrl',
+          'copyrightYear',
+          'header',
+          'footer',
+          'seo',
+          'updatedAt'
+        ]) &&
+        data.siteName is string && data.siteName.size() >= 2 && data.siteName.size() <= 120 &&
+        data.tagline is string && data.tagline.size() <= 200 &&
+        data.siteUrl is string && data.siteUrl.size() <= 300 &&
+        data.phoneDisplay is string && data.phoneDisplay.size() >= 6 && data.phoneDisplay.size() <= 40 &&
+        data.phoneTel is string && data.phoneTel.size() <= 50 &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$') &&
+        data.instagramUrl is string && data.instagramUrl.size() <= 300 &&
+        data.facebookUrl is string && data.facebookUrl.size() <= 300 &&
+        data.copyrightYear is int && data.copyrightYear >= 2000 && data.copyrightYear <= 2100 &&
+        isValidSettingsHeader(data.header) &&
+        isValidSettingsFooter(data.footer) &&
+        isValidSettingsSeo(data.seo) &&
+        data.updatedAt is timestamp;
+    }
+
     // Contact form enquiries (contains PII: email, phone, brief)
     // - create: public contact form submissions, strictly schema/value/timestamp locked
     // - get / list / update / delete: strictly verified admins only
@@ -127,6 +201,26 @@ service cloud.firestore {
 
       allow update: if false;
       allow delete: if isValidId(adminUid) && isAdmin();
+    }
+
+    // Global Studio Settings & SEO (admin-only get/create/update)
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'global' && isAdmin();
+      allow list: if false;
+
+      allow create: if isAdmin() &&
+        isValidId(settingId) &&
+        settingId == 'global' &&
+        isValidSettings(incoming()) &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(settingId) &&
+        settingId == 'global' &&
+        isValidSettings(incoming()) &&
+        incoming().updatedAt == request.time;
+
+      allow delete: if false;
     }
   }
 }

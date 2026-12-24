@@ -173,7 +173,7 @@ export function AdminToast({
     <div
       role="status"
       aria-live="polite"
-      className={`fixed right-5 bottom-5 z-50 flex items-center gap-3 rounded-[10px] border bg-[#16161B] px-4 py-3 text-[13px] font-medium text-[#F4F4F6] shadow-[0_16px_40px_rgba(0,0,0,0.6)] ${
+      className={`fixed right-5 bottom-5 z-50 flex max-w-[calc(100vw-2.5rem)] items-center gap-3 rounded-[10px] border bg-[#16161B] px-4 py-3 text-[13px] font-medium text-[#F4F4F6] shadow-[0_16px_40px_rgba(0,0,0,0.6)] sm:max-w-[460px] ${
         isError ? 'border-rose-500/35' : 'border-white/[0.12]'
       }`}
     >
@@ -182,7 +182,7 @@ export function AdminToast({
       ) : (
         <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
       )}
-      <span>{toast.text}</span>
+      <span className="leading-snug">{toast.text}</span>
       <button
         type="button"
         onClick={onDismiss}

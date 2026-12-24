@@ -15,6 +15,8 @@ import {
   listEnquiriesFromFirestore,
   updateEnquiryInFirestore,
 } from '@/lib/firestore-enquiries';
+import { getSettingsFromFirestore } from '@/lib/firestore-settings';
+import { normalizeGlobalSettings } from '@/lib/settings-schema';
 import AdminLogin from '@/components/admin/AdminLogin';
 import AdminSidebar, { type AdminTab } from '@/components/admin/AdminSidebar';
 import AdminOverview from '@/components/admin/AdminOverview';
@@ -88,13 +90,26 @@ export default function AdminPage() {
   const [cloudConnected, setCloudConnected] = useState(false);
   const [connectingCloud, setConnectingCloud] = useState(false);
   const cloudConnectedRef = useRef(false);
+  const [settingsVersion, setSettingsVersion] = useState(0);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const notify = useCallback((text: string, tone: 'success' | 'error' = 'success') => {
     if (toastTimer.current) clearTimeout(toastTimer.current);
     setToast({ id: Date.now(), text, tone });
-    toastTimer.current = setTimeout(() => setToast(null), 2800);
+    toastTimer.current = setTimeout(
+      () => setToast(null),
+      tone === 'error' ? 6000 : 3000
+    );
+  }, []);
+
+  const getFirebaseIdToken = useCallback(async (): Promise<string | null> => {
+    if (!cloudConnectedRef.current || !auth?.currentUser) return null;
+    try {
+      return await auth.currentUser.getIdToken();
+    } catch {
+      return null;
+    }
   }, []);
 
   const loadAllData = useCallback(
@@ -107,17 +122,26 @@ export default function AdminPage() {
       }
 
       try {
+        const firebaseIdToken = await getFirebaseIdToken();
         const reqOpts: RequestInit = {
           credentials: 'same-origin',
           headers: ADMIN_HEADERS,
           cache: 'no-store',
         };
+        const settingsHeaders: Record<string, string> = firebaseIdToken
+          ? { ...ADMIN_HEADERS, 'X-Firebase-Id-Token': firebaseIdToken }
+          : ADMIN_HEADERS;
+
         const [enqRes, svcRes, projRes, pageRes, setRes] = await Promise.all([
           fetch('/api/admin/enquiries', reqOpts),
           fetch('/api/admin/services', reqOpts),
           fetch('/api/admin/projects', reqOpts),
           fetch('/api/admin/pages', reqOpts),
-          fetch('/api/admin/settings', reqOpts),
+          fetch('/api/admin/settings', {
+            credentials: 'same-origin',
+            headers: settingsHeaders,
+            cache: 'no-store',
+          }),
         ]);
 
         if (
@@ -144,12 +168,27 @@ export default function AdminPage() {
           setEmailDelivery(setData.emailDelivery);
         }
 
+        let resolvedSettings = normalizeGlobalSettings(
+          setData.ok ? setData.settings : undefined
+        );
+
         let firestoreEnquiries: CmsEnquiry[] = [];
         if (cloudConnectedRef.current) {
           try {
             firestoreEnquiries = await listEnquiriesFromFirestore();
           } catch (fsErr) {
             console.warn('[AdminPage] Firestore enquiries fetch failed:', fsErr);
+          }
+
+          if (setData.source !== 'firestore') {
+            try {
+              const fsSettings = await getSettingsFromFirestore(resolvedSettings);
+              if (fsSettings) {
+                resolvedSettings = fsSettings;
+              }
+            } catch (fsSettingsErr) {
+              console.warn('[AdminPage] Firestore settings fetch failed:', fsSettingsErr);
+            }
           }
         }
         const localEnquiries: CmsEnquiry[] = enqData.ok && Array.isArray(enqData.enquiries) ? enqData.enquiries : [];
@@ -160,8 +199,9 @@ export default function AdminPage() {
           services: svcData.ok ? svcData.services : [],
           projects: projData.ok ? projData.projects : [],
           pages: pageData.ok ? pageData.pages : ({} as CmsPages),
-          settings: setData.ok ? setData.settings : ({} as CmsGlobalSettings),
+          settings: resolvedSettings,
         });
+        setSettingsVersion((v) => v + 1);
       } catch (err) {
         console.warn('[AdminPage] Failed to fetch CMS data:', err);
         notify('Could not load studio data.', 'error');
@@ -170,7 +210,7 @@ export default function AdminPage() {
         setRefreshing(false);
       }
     },
-    [notify]
+    [getFirebaseIdToken, notify]
   );
 
   const refreshEnquiries = useCallback(async () => {
@@ -209,6 +249,49 @@ export default function AdminPage() {
     }
   }, []);
 
+  const refreshSettings = useCallback(async () => {
+    if (!cloudConnectedRef.current) return;
+    try {
+      const firebaseIdToken = await getFirebaseIdToken();
+      let nextSettings: CmsGlobalSettings | null = null;
+
+      if (firebaseIdToken) {
+        const res = await fetch('/api/admin/settings', {
+          credentials: 'same-origin',
+          headers: {
+            ...ADMIN_HEADERS,
+            'X-Firebase-Id-Token': firebaseIdToken,
+          },
+          cache: 'no-store',
+        });
+        if (res.status === 401) {
+          setAuthenticated(false);
+          setCmsData(null);
+          return;
+        }
+        if (res.ok) {
+          const data = await res.json();
+          if (data.ok && data.settings) {
+            nextSettings = normalizeGlobalSettings(data.settings);
+          }
+        }
+      }
+
+      if (!nextSettings) {
+        nextSettings = await getSettingsFromFirestore();
+      }
+
+      if (nextSettings) {
+        setCmsData((prev) =>
+          prev ? { ...prev, settings: nextSettings } : prev
+        );
+        setSettingsVersion((v) => v + 1);
+      }
+    } catch (err) {
+      console.warn('[AdminPage] Firestore settings sync refresh failed:', err);
+    }
+  }, [getFirebaseIdToken]);
+
   useEffect(() => {
     if (!auth) return;
     const unsubscribe = onAuthStateChanged(auth, (fbUser) => {
@@ -221,10 +304,11 @@ export default function AdminPage() {
       setCloudConnected(isAuthorized);
       if (isAuthorized) {
         void refreshEnquiries();
+        void refreshSettings();
       }
     });
     return () => unsubscribe();
-  }, [refreshEnquiries]);
+  }, [refreshEnquiries, refreshSettings]);
 
   const handleConnectCloudSync = async () => {
     if (!auth || !isFirebaseClientConfigured) {
@@ -243,13 +327,13 @@ export default function AdminPage() {
         fbUser.email?.toLowerCase() !== ADMIN_AUTHORIZED_EMAIL.toLowerCase()
       ) {
         await signOut(auth);
-        notify(`Please sign in with ${ADMIN_AUTHORIZED_EMAIL} to sync enquiries.`, 'error');
+        notify(`Please sign in with ${ADMIN_AUTHORIZED_EMAIL} to connect Google Cloud Sync.`, 'error');
         return;
       }
       cloudConnectedRef.current = true;
       setCloudConnected(true);
-      await refreshEnquiries();
-      notify('Cloud enquiry sync connected');
+      await Promise.all([refreshEnquiries(), refreshSettings()]);
+      notify('Google Cloud Sync connected');
     } catch {
       notify('Google sign-in was cancelled or failed.', 'error');
     } finally {
@@ -589,22 +673,67 @@ export default function AdminPage() {
     }
   };
 
-  const handleSaveSettings = async (settings: CmsGlobalSettings) => {
+  const handleSaveSettings = async (
+    settings: CmsGlobalSettings
+  ): Promise<{ ok: boolean; error?: string; message?: string }> => {
     try {
+      const firebaseIdToken = await getFirebaseIdToken();
+      const headers: Record<string, string> = firebaseIdToken
+        ? { ...ADMIN_JSON_HEADERS, 'X-Firebase-Id-Token': firebaseIdToken }
+        : ADMIN_JSON_HEADERS;
+
       const res = await fetch('/api/admin/settings', {
         method: 'PUT',
         credentials: 'same-origin',
-        headers: ADMIN_JSON_HEADERS,
+        headers,
         body: JSON.stringify(settings),
       });
-      if (res.ok) {
-        setCmsData((prev) => (prev ? { ...prev, settings } : prev));
-        notify('Settings saved');
-      } else {
-        notify('Failed to save settings.', 'error');
+
+      if (res.status === 401) {
+        setAuthenticated(false);
+        setCmsData(null);
+        const msg = 'Your admin session expired. Please sign in again.';
+        notify(msg, 'error');
+        return { ok: false, error: msg };
       }
-    } catch {
-      notify('Network error saving settings.', 'error');
+
+      let data: {
+        ok?: boolean;
+        settings?: CmsGlobalSettings;
+        error?: string;
+        message?: string;
+      } = {};
+      try {
+        data = (await res.json()) as typeof data;
+      } catch {
+        // Non-JSON response body
+      }
+
+      if (res.ok && data.ok) {
+        const savedSettings = normalizeGlobalSettings(
+          data.settings || settings,
+          cmsData?.settings
+        );
+        const successMsg = data.message || 'Settings saved';
+        setCmsData((prev) =>
+          prev ? { ...prev, settings: savedSettings } : prev
+        );
+        setSettingsVersion((v) => v + 1);
+        notify(successMsg, 'success');
+        return { ok: true, message: successMsg };
+      }
+
+      const errorMsg =
+        data.error || `Failed to save settings (HTTP ${res.status}).`;
+      notify(errorMsg, 'error');
+      return { ok: false, error: errorMsg };
+    } catch (err) {
+      const errorMsg =
+        err instanceof Error && err.message
+          ? `Network error saving settings: ${err.message}`
+          : 'Network error saving settings. Please check your connection.';
+      notify(errorMsg, 'error');
+      return { ok: false, error: errorMsg };
     }
   };
 
@@ -726,14 +855,17 @@ export default function AdminPage() {
             </div>
           ) : (
             <>
-              {!cloudConnected && (currentTab === 'overview' || currentTab === 'enquiries') && (
+              {!cloudConnected &&
+                (currentTab === 'overview' ||
+                  currentTab === 'enquiries' ||
+                  currentTab === 'settings') && (
                 <div className="mx-auto max-w-[1280px] px-5 pt-6 sm:px-8">
                   <div className="flex flex-col justify-between gap-3 rounded-[10px] border border-[#F5B942]/25 bg-[#131317] px-4 py-3 sm:flex-row sm:items-center">
                     <div className="flex items-center gap-2.5 text-[13px] text-[#C8C8D2]">
                       <Cloud className="h-4 w-4 shrink-0 text-[#F5B942]" aria-hidden="true" />
                       <span>
                         {isFirebaseClientConfigured
-                          ? `Connect Google Cloud Sync (${ADMIN_AUTHORIZED_EMAIL}) to load and manage live website enquiries from Firestore.`
+                          ? `Connect Google Cloud Sync (${ADMIN_AUTHORIZED_EMAIL}) to load and save live website enquiries and Settings & SEO in Firestore.`
                           : `Firebase Web API key required: add NEXT_PUBLIC_FIREBASE_API_KEY (from Firebase Project pixelncode-a6a48) to connect Google Cloud Sync (${ADMIN_AUTHORIZED_EMAIL}).`}
                       </span>
                     </div>
@@ -796,6 +928,7 @@ export default function AdminPage() {
 
               {currentTab === 'settings' && (
                 <AdminSettings
+                  key={settingsVersion}
                   settings={cmsData.settings}
                   emailDelivery={emailDelivery}
                   onSaveSettings={handleSaveSettings}

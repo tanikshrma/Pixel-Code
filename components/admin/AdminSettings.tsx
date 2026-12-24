@@ -4,16 +4,28 @@ import { useState } from 'react';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
 import type { CmsGlobalSettings } from '@/lib/cms';
 import {
+  normalizeGlobalSettings,
+  validateGlobalSettings,
+} from '@/lib/settings-schema';
+import {
   BTN_PRIMARY,
   INPUT_CLASS,
   LABEL_CLASS,
   SURFACE_CLASS,
 } from './AdminPrimitives';
 
+export interface SaveSettingsResult {
+  ok: boolean;
+  error?: string;
+  message?: string;
+}
+
 interface AdminSettingsProps {
   settings: CmsGlobalSettings;
   emailDelivery?: { configured: boolean; host: string; port: number } | null;
-  onSaveSettings: (settings: CmsGlobalSettings) => Promise<void>;
+  onSaveSettings: (
+    settings: CmsGlobalSettings
+  ) => Promise<SaveSettingsResult | void>;
 }
 
 export default function AdminSettings({
@@ -21,13 +33,50 @@ export default function AdminSettings({
   emailDelivery,
   onSaveSettings,
 }: AdminSettingsProps) {
-  const [state, setState] = useState<CmsGlobalSettings>(settings);
+  const [state, setState] = useState<CmsGlobalSettings>(() =>
+    normalizeGlobalSettings(settings)
+  );
   const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState<{
+    tone: 'success' | 'error';
+    text: string;
+  } | null>(null);
 
   const handleSave = async () => {
+    const normalized = normalizeGlobalSettings(state, settings);
+    const validation = validateGlobalSettings(normalized);
+    if (!validation.ok) {
+      setFeedback({ tone: 'error', text: validation.error });
+      return;
+    }
+
     setSaving(true);
-    await onSaveSettings(state);
-    setSaving(false);
+    setFeedback(null);
+    try {
+      const result = await onSaveSettings(normalized);
+      if (result && !result.ok) {
+        setFeedback({
+          tone: 'error',
+          text: result.error || 'Failed to save settings.',
+        });
+      } else if (result && result.ok) {
+        setState(normalized);
+        setFeedback({
+          tone: 'success',
+          text: result.message || 'Settings saved.',
+        });
+      }
+    } catch (err) {
+      setFeedback({
+        tone: 'error',
+        text:
+          err instanceof Error && err.message
+            ? err.message
+            : 'Unexpected error while saving settings.',
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
   const previewUrl = (state.siteUrl || 'https://pixelncode-kappa.vercel.app')
@@ -55,6 +104,25 @@ export default function AdminSettings({
           {saving ? 'Saving...' : 'Save changes'}
         </button>
       </div>
+
+      {feedback ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className={`mb-6 flex items-start gap-2.5 rounded-[10px] border px-4 py-3 text-[13px] ${
+            feedback.tone === 'error'
+              ? 'border-rose-500/35 bg-rose-500/10 text-rose-200'
+              : 'border-emerald-500/35 bg-emerald-500/10 text-emerald-200'
+          }`}
+        >
+          {feedback.tone === 'error' ? (
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+          ) : (
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+          )}
+          <span className="leading-snug">{feedback.text}</span>
+        </div>
+      ) : null}
 
       <div className="space-y-6">
         {/* Brand Identity */}
