@@ -1,15 +1,13 @@
 import crypto from 'crypto';
-import fs from 'fs';
 import path from 'path';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdminAuth } from '@/lib/admin-auth';
-import { uploadProjectImageToFirebaseStorageRest } from '@/lib/firestore-rest';
 
 export const dynamic = 'force-dynamic';
 
 const NO_STORE_HEADERS = { 'Cache-Control': 'no-store' };
-const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
-const READ_ONLY_FS_CODES = new Set(['EROFS', 'EACCES', 'EPERM']);
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB (fits safely within Vercel 4.5 MB request limit)
+const CLOUDINARY_FOLDER = 'pixel-and-code/projects';
 
 type AllowedImageExt = 'jpg' | 'jpeg' | 'png' | 'webp';
 
@@ -19,6 +17,14 @@ const ALLOWED_MIME: Record<string, AllowedImageExt> = {
   'image/png': 'png',
   'image/webp': 'webp',
 };
+
+interface CloudinaryUploadResult {
+  secureUrl: string;
+  publicId: string;
+  width?: number;
+  height?: number;
+  format?: string;
+}
 
 function detectImageTypeFromBytes(
   buf: Buffer
@@ -57,25 +63,71 @@ function detectImageTypeFromBytes(
 
 function getEnvTrimmed(key: string): string {
   const raw = process.env[key];
-  return typeof raw === 'string' ? raw.trim() : '';
+  if (typeof raw !== 'string') return '';
+  let value = raw.trim();
+  if (
+    value.length >= 2 &&
+    ((value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'")))
+  ) {
+    value = value.slice(1, -1).trim();
+  }
+  return value;
+}
+
+function resolveCloudinaryCredentials(): {
+  cloudName: string;
+  apiKey: string;
+  apiSecret: string;
+} {
+  let cloudName = getEnvTrimmed('CLOUDINARY_CLOUD_NAME');
+  let apiKey = getEnvTrimmed('CLOUDINARY_API_KEY');
+  let apiSecret = getEnvTrimmed('CLOUDINARY_API_SECRET');
+
+  // Optional fallback if only CLOUDINARY_URL (cloudinary://api_key:api_secret@cloud_name) is defined
+  if (!cloudName || !apiKey || !apiSecret) {
+    const rawUrl = getEnvTrimmed('CLOUDINARY_URL');
+    if (rawUrl) {
+      try {
+        const parsed = new URL(rawUrl);
+        if (parsed.protocol === 'cloudinary:') {
+          cloudName = cloudName || decodeURIComponent(parsed.hostname || '');
+          apiKey = apiKey || decodeURIComponent(parsed.username || '');
+          apiSecret = apiSecret || decodeURIComponent(parsed.password || '');
+        }
+      } catch {
+        // Ignore invalid CLOUDINARY_URL format and validate missing fields below
+      }
+    }
+  }
+
+  const missing: string[] = [];
+  if (!cloudName) missing.push('CLOUDINARY_CLOUD_NAME');
+  if (!apiKey) missing.push('CLOUDINARY_API_KEY');
+  if (!apiSecret) missing.push('CLOUDINARY_API_SECRET');
+
+  if (missing.length > 0) {
+    const err = new Error(
+      `Cloudinary credentials are missing in server environment variables: ${missing.join(', ')}. Configure them in Vercel Environment Variables and redeploy.`
+    );
+    (err as NodeJS.ErrnoException).code = 'CLOUDINARY_NOT_CONFIGURED';
+    throw err;
+  }
+
+  return { cloudName, apiKey, apiSecret };
 }
 
 async function uploadToCloudinary(
   buffer: Buffer,
   mimeType: string,
+  ext: string,
   publicId: string
-): Promise<string | null> {
-  const cloudName = getEnvTrimmed('CLOUDINARY_CLOUD_NAME');
-  const apiKey = getEnvTrimmed('CLOUDINARY_API_KEY');
-  const apiSecret = getEnvTrimmed('CLOUDINARY_API_SECRET');
-
-  if (!cloudName || !apiKey || !apiSecret) {
-    return null;
-  }
+): Promise<CloudinaryUploadResult> {
+  const { cloudName, apiKey, apiSecret } = resolveCloudinaryCredentials();
 
   const timestamp = Math.floor(Date.now() / 1000);
-  const folder = 'pixel-and-code/projects';
-  const paramsToSign = `folder=${folder}&public_id=${publicId}&timestamp=${timestamp}${apiSecret}`;
+  // Cloudinary requires signed parameters sorted alphabetically
+  const paramsToSign = `folder=${CLOUDINARY_FOLDER}&public_id=${publicId}&timestamp=${timestamp}${apiSecret}`;
   const signature = crypto
     .createHash('sha1')
     .update(paramsToSign)
@@ -85,11 +137,11 @@ async function uploadToCloudinary(
   form.append(
     'file',
     new Blob([new Uint8Array(buffer)], { type: mimeType }),
-    `${publicId}`
+    `${publicId}.${ext}`
   );
   form.append('api_key', apiKey);
   form.append('timestamp', String(timestamp));
-  form.append('folder', folder);
+  form.append('folder', CLOUDINARY_FOLDER);
   form.append('public_id', publicId);
   form.append('signature', signature);
 
@@ -107,18 +159,46 @@ async function uploadToCloudinary(
       }
     );
 
-    const json = (await res.json()) as {
+    let json: {
       secure_url?: string;
+      public_id?: string;
+      width?: number;
+      height?: number;
+      format?: string;
       error?: { message?: string };
-    };
+    } = {};
 
-    if (!res.ok || !json.secure_url) {
-      throw new Error(
-        json?.error?.message || `Cloudinary upload failed (HTTP ${res.status})`
-      );
+    try {
+      json = (await res.json()) as typeof json;
+    } catch {
+      // Non-JSON upstream error response
     }
 
-    return json.secure_url;
+    if (!res.ok || !json.secure_url) {
+      const rawMessage =
+        json?.error?.message || `Cloudinary upload failed (HTTP ${res.status})`;
+      const isPermissionIssue =
+        res.status === 403 ||
+        rawMessage.toLowerCase().includes('missing permissions');
+
+      const message = isPermissionIssue
+        ? `Cloudinary rejected the upload (${rawMessage}). In Cloudinary Console -> Settings -> API Keys / Access Control, ensure the API key has upload ("create" / Admin) permission for this product environment.`
+        : rawMessage;
+
+      const err = new Error(message);
+      (err as NodeJS.ErrnoException).code = isPermissionIssue
+        ? 'CLOUDINARY_PERMISSION_DENIED'
+        : 'CLOUDINARY_UPLOAD_FAILED';
+      throw err;
+    }
+
+    return {
+      secureUrl: json.secure_url,
+      publicId: json.public_id || `${CLOUDINARY_FOLDER}/${publicId}`,
+      width: typeof json.width === 'number' ? json.width : undefined,
+      height: typeof json.height === 'number' ? json.height : undefined,
+      format: typeof json.format === 'string' ? json.format : undefined,
+    };
   } finally {
     clearTimeout(timeout);
   }
@@ -178,7 +258,7 @@ export async function POST(req: NextRequest) {
       {
         ok: false,
         code: 'FILE_TOO_LARGE',
-        error: 'Image size must be 5 MB or smaller.',
+        error: 'Image size must be 4 MB or smaller.',
       },
       { status: 400, headers: NO_STORE_HEADERS }
     );
@@ -224,128 +304,53 @@ export async function POST(req: NextRequest) {
       : '';
   const uniqueId = `${safeBase || 'project'}-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`;
   const finalExt = extFromName === 'jpeg' ? 'jpeg' : detected.ext;
-  const filename = `${uniqueId}.${finalExt}`;
 
-  // 1. Cloudinary (if configured in server environment)
   try {
-    const cloudinaryUrl = await uploadToCloudinary(buffer, detected.mime, uniqueId);
-    if (cloudinaryUrl) {
-      return NextResponse.json(
-        { ok: true, imageUrl: cloudinaryUrl, storage: 'cloudinary' },
-        { headers: NO_STORE_HEADERS }
-      );
-    }
-  } catch (cloudErr) {
-    console.error('[ProjectUpload] Cloudinary error:', cloudErr);
-    return NextResponse.json(
-      {
-        ok: false,
-        code: 'CLOUDINARY_UPLOAD_FAILED',
-        error:
-          cloudErr instanceof Error
-            ? cloudErr.message
-            : 'Failed to upload image to Cloudinary.',
-      },
-      { status: 502, headers: NO_STORE_HEADERS }
+    const uploaded = await uploadToCloudinary(
+      buffer,
+      detected.mime,
+      finalExt,
+      uniqueId
     );
-  }
-
-  // 2. Firebase Storage (when authenticated via Google Cloud Sync)
-  const firebaseIdToken = req.headers.get('x-firebase-id-token')?.trim() || '';
-  let storageError: { code?: string; message?: string } | null = null;
-
-  if (firebaseIdToken) {
-    try {
-      const firebaseUrl = await uploadProjectImageToFirebaseStorageRest(
-        buffer,
-        filename,
-        detected.mime,
-        firebaseIdToken
-      );
-      return NextResponse.json(
-        { ok: true, imageUrl: firebaseUrl, storage: 'firebase_storage' },
-        { headers: NO_STORE_HEADERS }
-      );
-    } catch (fbErr) {
-      const code =
-        fbErr && typeof fbErr === 'object' && 'code' in fbErr
-          ? String((fbErr as { code?: unknown }).code || '')
-          : '';
-      storageError = {
-        code,
-        message: fbErr instanceof Error ? fbErr.message : String(fbErr),
-      };
-      console.warn('[ProjectUpload] Firebase Storage upload skipped/failed:', storageError);
-    }
-  }
-
-  // 3. Local writable filesystem fallback (/public/images/uploads/<filename>)
-  try {
-    const uploadsDir = path.resolve(process.cwd(), 'public', 'images', 'uploads');
-    if (!fs.existsSync(uploadsDir)) {
-      fs.mkdirSync(uploadsDir, { recursive: true });
-    }
-    const resolvedTarget = path.resolve(uploadsDir, filename);
-    if (!resolvedTarget.startsWith(uploadsDir + path.sep)) {
-      return NextResponse.json(
-        {
-          ok: false,
-          code: 'INVALID_FILENAME',
-          error: 'Could not generate a safe destination filename.',
-        },
-        { status: 400, headers: NO_STORE_HEADERS }
-      );
-    }
-
-    fs.writeFileSync(resolvedTarget, buffer);
     return NextResponse.json(
       {
         ok: true,
-        imageUrl: `/images/uploads/${filename}`,
-        storage: 'local',
+        imageUrl: uploaded.secureUrl,
+        secure_url: uploaded.secureUrl,
+        publicId: uploaded.publicId,
+        width: uploaded.width,
+        height: uploaded.height,
+        format: uploaded.format,
+        storage: 'cloudinary',
       },
       { headers: NO_STORE_HEADERS }
     );
-  } catch (diskErr) {
-    const fsCode =
-      diskErr && typeof diskErr === 'object' && 'code' in diskErr
-        ? String((diskErr as NodeJS.ErrnoException).code || '')
-        : '';
+  } catch (cloudErr) {
+    const code =
+      cloudErr && typeof cloudErr === 'object' && 'code' in cloudErr
+        ? String((cloudErr as { code?: unknown }).code || 'CLOUDINARY_UPLOAD_FAILED')
+        : 'CLOUDINARY_UPLOAD_FAILED';
+    const message =
+      cloudErr instanceof Error
+        ? cloudErr.message
+        : 'Failed to upload image to Cloudinary.';
 
-    if (storageError) {
-      return NextResponse.json(
-        {
-          ok: false,
-          code: storageError.code || 'STORAGE_UPLOAD_FAILED',
-          error:
-            storageError.code === 'STORAGE_PERMISSION_DENIED'
-              ? 'Firebase Storage rejected this upload. Enable Firebase Storage and allow verified admin uploads in Storage Rules for project pixelncode-a6a48 (or configure Cloudinary env vars).'
-              : storageError.message || 'Failed to upload image to Firebase Storage.',
-        },
-        { status: storageError.code === 'STORAGE_PERMISSION_DENIED' ? 403 : 502, headers: NO_STORE_HEADERS }
-      );
-    }
+    console.error('[ProjectUpload] Cloudinary error:', { code, message });
 
-    if (READ_ONLY_FS_CODES.has(fsCode) && !firebaseIdToken) {
-      return NextResponse.json(
-        {
-          ok: false,
-          code: 'CLOUD_STORAGE_REQUIRED',
-          error:
-            'Production storage is read-only. Click "Connect Google" above to upload images to Firebase Storage, or configure Cloudinary environment variables.',
-        },
-        { status: 422, headers: NO_STORE_HEADERS }
-      );
-    }
+    const status =
+      code === 'CLOUDINARY_NOT_CONFIGURED'
+        ? 500
+        : code === 'CLOUDINARY_PERMISSION_DENIED'
+          ? 403
+          : 502;
 
-    console.error('[ProjectUpload] Disk write error:', diskErr);
     return NextResponse.json(
       {
         ok: false,
-        code: 'UPLOAD_FAILED',
-        error: 'Could not store the uploaded image. Please try again.',
+        code,
+        error: message,
       },
-      { status: 500, headers: NO_STORE_HEADERS }
+      { status, headers: NO_STORE_HEADERS }
     );
   }
 }

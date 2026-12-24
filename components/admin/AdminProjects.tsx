@@ -35,7 +35,6 @@ interface AdminProjectsProps {
   projects: CmsProject[];
   onSaveProject: (project: CmsProject) => Promise<ProjectSaveResult>;
   onDeleteProject: (id: string) => Promise<void>;
-  getFirebaseIdToken?: () => Promise<string | null>;
 }
 
 interface MediaOption {
@@ -43,7 +42,7 @@ interface MediaOption {
   path: string;
 }
 
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 const ALLOWED_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'webp']);
 const ALLOWED_MIME_TYPES = new Set([
   'image/jpeg',
@@ -62,7 +61,6 @@ export default function AdminProjects({
   projects,
   onSaveProject,
   onDeleteProject,
-  getFirebaseIdToken,
 }: AdminProjectsProps) {
   const [viewMode, setViewMode] = useState<'table' | 'grid'>('table');
   const [searchTerm, setSearchTerm] = useState('');
@@ -208,7 +206,7 @@ export default function AdminProjects({
     }
 
     if (file.size > MAX_IMAGE_BYTES) {
-      setFormError('Image size must be 5 MB or smaller.');
+      setFormError('Image size must be 4 MB or smaller.');
       e.target.value = '';
       return;
     }
@@ -252,38 +250,41 @@ export default function AdminProjects({
           formData.append('file', pendingFile);
           formData.append('slug', computedSlug || 'project');
 
-          const firebaseIdToken = getFirebaseIdToken
-            ? await getFirebaseIdToken()
-            : null;
-          const uploadHeaders: Record<string, string> = {
-            'X-Requested-With': 'XMLHttpRequest',
-          };
-          if (firebaseIdToken) {
-            uploadHeaders['X-Firebase-Id-Token'] = firebaseIdToken;
-          }
-
           const uploadRes = await fetch('/api/admin/projects/upload', {
             method: 'POST',
             credentials: 'same-origin',
-            headers: uploadHeaders,
+            headers: {
+              'X-Requested-With': 'XMLHttpRequest',
+            },
             body: formData,
           });
 
-          let uploadJson: { ok?: boolean; imageUrl?: string; error?: string } = {};
+          let uploadJson: {
+            ok?: boolean;
+            imageUrl?: string;
+            secure_url?: string;
+            error?: string;
+          } = {};
           try {
             uploadJson = (await uploadRes.json()) as typeof uploadJson;
           } catch {
             // Non-JSON response
           }
 
-          if (!uploadRes.ok || !uploadJson.ok || !uploadJson.imageUrl) {
+          if (uploadRes.status === 413) {
+            setFormError('Image file is too large for upload. Please choose an image 4 MB or smaller.');
+            return;
+          }
+
+          const uploadedUrl = uploadJson.secure_url || uploadJson.imageUrl;
+          if (!uploadRes.ok || !uploadJson.ok || !uploadedUrl) {
             setFormError(
               uploadJson.error || `Failed to upload project image (HTTP ${uploadRes.status}).`
             );
             return;
           }
 
-          resolvedImageSrc = uploadJson.imageUrl;
+          resolvedImageSrc = uploadedUrl;
           clearPendingUpload();
           setEditing((prev) =>
             prev ? { ...prev, imageSrc: resolvedImageSrc } : prev
@@ -611,7 +612,7 @@ export default function AdminProjects({
                     Upload Project Image
                   </label>
                   <span className="text-[11.5px] text-[#7A7A85]">
-                    JPG, JPEG, PNG, WEBP · Max 5 MB
+                    JPG, JPEG, PNG, WEBP · Max 4 MB
                   </span>
                 </div>
 

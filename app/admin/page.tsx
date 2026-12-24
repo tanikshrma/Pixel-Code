@@ -998,7 +998,6 @@ export default function AdminPage() {
                   projects={cmsData.projects || []}
                   onSaveProject={handleSaveProject}
                   onDeleteProject={handleDeleteProject}
-                  getFirebaseIdToken={getFirebaseIdToken}
                 />
               )}
 

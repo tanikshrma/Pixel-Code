@@ -14,7 +14,6 @@ interface FirestoreRestConfig {
   projectId: string;
   databaseId: string;
   apiKey: string;
-  storageBucket: string;
 }
 
 function readEnv(key: string): string {
@@ -42,8 +41,6 @@ export function getFirestoreRestConfig(): FirestoreRestConfig {
       firebaseConfig.apiKey ||
       readEnv('FIREBASE_API_KEY') ||
       readEnv('NEXT_PUBLIC_FIREBASE_API_KEY'),
-    storageBucket:
-      firebaseConfig.storageBucket || readEnv('FIREBASE_STORAGE_BUCKET') || '',
   };
 }
 
@@ -679,86 +676,6 @@ export async function deleteProjectInFirestoreRest(
   }
 }
 
-/**
- * Uploads an image buffer directly to Firebase Storage using the admin's Firebase ID token.
- * Returns the permanent download URL with access token.
- */
-export async function uploadProjectImageToFirebaseStorageRest(
-  buffer: Buffer,
-  filename: string,
-  mimeType: string,
-  firebaseIdToken: string
-): Promise<string> {
-  const { storageBucket } = getFirestoreRestConfig();
-  if (!storageBucket) {
-    const err = new Error('Firebase storageBucket is not configured.');
-    (err as NodeJS.ErrnoException).code = 'STORAGE_NOT_CONFIGURED';
-    throw err;
-  }
-  if (!firebaseIdToken) {
-    const err = new Error('Google Cloud Sync authentication token is missing.');
-    (err as NodeJS.ErrnoException).code = 'STORAGE_AUTH_REQUIRED';
-    throw err;
-  }
 
-  const objectName = `projects/${filename}`;
-  const url = `https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(
-    storageBucket
-  )}/o?uploadType=media&name=${encodeURIComponent(objectName)}`;
-
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 20000);
-
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${firebaseIdToken}`,
-        'Content-Type': mimeType,
-      },
-      body: new Uint8Array(buffer),
-      signal: controller.signal,
-      cache: 'no-store',
-    });
-
-    if (!res.ok) {
-      let detail = `HTTP ${res.status}`;
-      try {
-        const errJson = (await res.json()) as {
-          error?: { message?: string; status?: string };
-        };
-        if (errJson?.error?.message) {
-          detail = errJson.error.message;
-        }
-      } catch {
-        // ignore
-      }
-      const err = new Error(`Firebase Storage upload failed (${detail})`);
-      (err as NodeJS.ErrnoException).code =
-        res.status === 403 || res.status === 401
-          ? 'STORAGE_PERMISSION_DENIED'
-          : `STORAGE_${res.status}`;
-      throw err;
-    }
-
-    const meta = (await res.json()) as {
-      name?: string;
-      downloadTokens?: string;
-    };
-    const finalName = meta.name || objectName;
-    const token = meta.downloadTokens ? meta.downloadTokens.split(',')[0] : '';
-    const encodedName = encodeURIComponent(finalName);
-
-    return token
-      ? `https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(
-          storageBucket
-        )}/o/${encodedName}?alt=media&token=${encodeURIComponent(token)}`
-      : `https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(
-          storageBucket
-        )}/o/${encodedName}?alt=media`;
-  } finally {
-    clearTimeout(timeout);
-  }
-}
 
 
